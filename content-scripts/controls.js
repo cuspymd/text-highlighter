@@ -1438,6 +1438,13 @@ function showSelectionControls(mouseX, mouseY) {
   selectionControlsContainer.style.left = `${leftPosition}px`;
   selectionControlsContainer.style.top = `${topPosition}px`;
   selectionControlsContainer.style.visibility = 'visible';
+  // Take presses from the moment the bar is in place, not only once the
+  // 'visible' class lands on its timer below. The press that opened it is
+  // still down, and on Firefox for Android it can lift inside that gap: the
+  // pointerup and mouse events then fall through to the page, the mousedown
+  // collapses the selection and the click closes the bar before it was ever
+  // usable. The justShown guard below still keeps that lift from painting.
+  selectionControlsContainer.style.pointerEvents = 'auto';
   enableTouchDragForControls(selectionControlsContainer);
   // cloneNode dropped the scroll listener along with the rest.
   bindColorScrollHints(selectionControlsContainer);
