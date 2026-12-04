@@ -6,7 +6,7 @@ A cross-browser extension that allows you to highlight and manage text on web pa
 
 - Text Highlighting: Select and highlight text on web pages with multiple colors
 - Highlight Management: Manage and review highlighted text per page
-- Cross-Device Sync: Sync highlights across devices using browser `storage.sync`
+- Cross-Device Sync: Use browser `storage.sync` where available, or opt in to encrypted Cloud Sync (Beta), including on Firefox for Android
 - Minimap: View highlighted positions at a glance with a minimap on the right side of the page
 - Multilingual Support: Available in English, Korean, Japanese, and Chinese
 - Cross-Browser Support: Works on Chrome, Firefox, and Firefox for Android
@@ -44,9 +44,11 @@ On Firefox for Android, the following desktop-only APIs are unavailable and hand
 - **Context Menus** (`contextMenus`): Not supported. Use the selection icon and color palette instead (always shown on mobile).
 - **Keyboard Shortcuts** (`commands`): Not supported. Use the selection icon and color palette instead.
 - **Windows API** (`windows`): Not supported. The extension uses the Tabs API as a fallback.
-- **Sync Storage** (`storage.sync`): Sync currently works between Firefox desktop devices, but Firefox for Android does not sync highlight data.
+- **Browser sync** (`storage.sync`): Available on Firefox desktop, but not on Firefox for Android.
 
 The Selection Controls feature (floating highlight icon on text selection) is automatically enabled on mobile devices, providing a touch-friendly alternative to context menus and keyboard shortcuts.
+
+To sync highlights on Firefox for Android, open **Settings → Cloud Sync (Beta)**. Choose **Generate New Code** on one device, then enter that code under **Cloud Sync (Beta)** on the other device and select **Connect**. This is optional and separate from browser sync. Highlights are encrypted on your device before upload, and the code is needed to decrypt them.
 
 ## Development
 
