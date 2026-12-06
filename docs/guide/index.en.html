@@ -239,20 +239,33 @@
 
             <section id="sync">
                 <h2>Synchronization</h2>
-                <p>Syncs highlight data across devices via your logged-in Google (Chrome) or Firefox account.</p>
+                <table class="sync-comparison">
+                    <caption>Sync by platform</caption>
+                    <thead>
+                        <tr><th scope="col">Platform</th><th scope="col">Browser-native sync</th><th scope="col"><a href="#cloud-sync">Cloud Sync (Beta)</a></th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><th scope="row">Chrome desktop</th><td>Supported</td><td>Supported</td></tr>
+                        <tr><th scope="row">Firefox desktop</th><td>Supported</td><td>Supported</td></tr>
+                        <tr><th scope="row">Firefox for Android</th><td>Not supported</td><td>Supported</td></tr>
+                    </tbody>
+                </table>
+
+                <h3>Browser-native sync</h3>
+                <p>In Chrome or Firefox on desktop, sign in to your browser account and enable browser sync to keep highlights in sync across your devices.</p>
 
                 <h3>How it Works</h3>
                 <p>Adding or deleting highlights on one device automatically reflects on other devices logged in with the same account. In case of data conflicts, the most recent change is preserved.</p>
 
                 <h3>Limitations</h3>
                 <ul>
-                    <li><strong>Storage Limit:</strong> Sync storage has a <strong>total limit of 100KB</strong>, and a single highlight item cannot exceed <strong>8KB</strong>.</li>
+                    <li><strong>Per-page storage limit:</strong> If all highlights and metadata for one page URL exceed 8 KB, browser-native sync skips that page. Its local data is kept.</li>
                     <li><strong>Eviction Policy:</strong> When storage is full, sync data for the oldest updated pages is automatically removed to make space. (Local data is preserved.)</li>
-                    <li><strong>Mobile Unsupported:</strong> Sync is not supported on Firefox for Android.</li>
                 </ul>
 
                 <h3 id="cloud-sync">Cloud Sync (Beta)</h3>
-                <p>A separate feature for environments that don't support browser-native sync, such as Firefox for Android. Devices are linked using a <strong>sync code</strong> instead of an account login, and highlight data is encrypted on your device before upload, so the server never has access to the actual content.</p>
+                <p>An optional feature available on Chrome, Firefox desktop, and Firefox for Android. Pair devices using a <strong>sync code</strong> instead of an account. Highlight data is encrypted on your device before upload, so the server cannot read its contents.</p>
+                <p><strong>Cloud storage limit:</strong> If encrypted sync data exceeds 1 MB, the oldest pages are left out of the cloud copy first. They stay on the original device but are not downloaded to a newly paired device. Export a JSON file for a full backup.</p>
 
                 <h4>How to Use</h4>
                 <ol>
@@ -282,6 +295,10 @@
                     <li><strong>Export:</strong> Download all currently saved highlight data as a JSON file.</li>
                     <li><strong>Import:</strong> Restore data by selecting a previously exported JSON file.</li>
                 </ul>
+                <div class="warning">
+                    <span class="warning-title">Before importing</span>
+                    If pages overlap and you confirm the import, existing highlights on those pages are replaced by the imported data. Highlights on other pages are kept. Export your current data to JSON first.
+                </div>
             </section>
         </main>
     </div>

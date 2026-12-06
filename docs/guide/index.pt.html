@@ -239,20 +239,33 @@
 
             <section id="sync">
                 <h2>Sincronização</h2>
-                <p>Sincroniza os dados de destaque entre dispositivos por meio da sua conta Google (Chrome) ou Firefox conectada.</p>
+                <table class="sync-comparison">
+                    <caption>Sincronização por plataforma</caption>
+                    <thead>
+                        <tr><th scope="col">Plataforma</th><th scope="col">Sincronização nativa</th><th scope="col"><a href="#cloud-sync">Sincronização na nuvem (beta)</a></th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><th scope="row">Chrome para desktop</th><td>Compatível</td><td>Compatível</td></tr>
+                        <tr><th scope="row">Firefox para desktop</th><td>Compatível</td><td>Compatível</td></tr>
+                        <tr><th scope="row">Firefox para Android</th><td>Incompatível</td><td>Compatível</td></tr>
+                    </tbody>
+                </table>
+
+                <h3>Sincronização nativa</h3>
+                <p>No Chrome ou no Firefox para desktop, entre na sua conta do navegador e ative a sincronização para compartilhar destaques entre os seus dispositivos.</p>
 
                 <h3>Como funciona</h3>
                 <p>Ao adicionar ou excluir destaques em um dispositivo, a alteração é refletida automaticamente nos outros dispositivos conectados com a mesma conta. Em caso de conflito, a alteração mais recente é mantida.</p>
 
                 <h3>Limitações</h3>
                 <ul>
-                    <li><strong>Limite de armazenamento:</strong> o armazenamento de sincronização tem um <strong>limite total de 100 KB</strong>, e um único destaque não pode passar de <strong>8 KB</strong>.</li>
+                    <li><strong>Limite por página:</strong> se todos os destaques e metadados de um URL excederem 8 KB, a sincronização nativa ignora essa página. Os dados locais são mantidos.</li>
                     <li><strong>Limpeza de dados antigos:</strong> quando o armazenamento enche, os dados sincronizados das páginas atualizadas há mais tempo são removidos automaticamente para abrir espaço. (Os dados locais são preservados.)</li>
-                    <li><strong>Sem suporte no celular:</strong> a sincronização não é compatível com o Firefox para Android.</li>
                 </ul>
 
                 <h3 id="cloud-sync">Sincronização na nuvem (Beta)</h3>
-                <p>Um recurso à parte para ambientes que não têm a sincronização nativa do navegador, como o Firefox para Android. Os dispositivos são vinculados por um <strong>código de sincronização</strong> em vez de login com conta, e os dados de destaque são criptografados no seu dispositivo antes do envio, de modo que o servidor nunca tem acesso ao conteúdo real.</p>
+                <p>Recurso opcional disponível no Chrome, no Firefox para desktop e no Firefox para Android. Vincule dispositivos com um <strong>código de sincronização</strong>, sem precisar entrar em uma conta. Os destaques são criptografados no seu dispositivo antes do envio, de modo que o servidor não pode ler seu conteúdo.</p>
+                <p><strong>Limite na nuvem:</strong> quando os dados criptografados excedem 1 MB, as páginas mais antigas ficam de fora da cópia na nuvem primeiro. Elas permanecem no dispositivo original, mas não são baixadas em um dispositivo recém-vinculado. Exporte um arquivo JSON para ter uma cópia completa.</p>
 
                 <h4>Como usar</h4>
                 <ol>
@@ -282,6 +295,10 @@
                     <li><strong>Exportar:</strong> baixa todos os dados de destaque salvos como um arquivo JSON.</li>
                     <li><strong>Importar:</strong> restaura os dados selecionando um arquivo JSON exportado anteriormente.</li>
                 </ul>
+                <div class="warning">
+                    <span class="warning-title">Antes de importar</span>
+                    Se houver páginas coincidentes e você confirmar a importação, os destaques existentes nessas páginas serão substituídos pelos dados importados. Os destaques de outras páginas são mantidos. Exporte primeiro os dados atuais para JSON.
+                </div>
             </section>
         </main>
     </div>
