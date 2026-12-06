@@ -239,20 +239,33 @@
 
             <section id="sync">
                 <h2>同步功能 (Synchronization)</h2>
-                <p>通过登录的 Google (Chrome) 或 Firefox 账户，在多个设备间同步高亮数据。</p>
+                <table class="sync-comparison">
+                    <caption>各平台支持的同步方式</caption>
+                    <thead>
+                        <tr><th scope="col">平台</th><th scope="col">浏览器自带同步</th><th scope="col"><a href="#cloud-sync">云同步（测试版）</a></th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><th scope="row">桌面版 Chrome</th><td>支持</td><td>支持</td></tr>
+                        <tr><th scope="row">桌面版 Firefox</th><td>支持</td><td>支持</td></tr>
+                        <tr><th scope="row">Android 版 Firefox</th><td>不支持</td><td>支持</td></tr>
+                    </tbody>
+                </table>
+
+                <h3>浏览器自带同步</h3>
+                <p>在桌面版 Chrome 或 Firefox 中登录浏览器账户并开启浏览器同步，即可在设备之间同步高亮。</p>
 
                 <h3>工作原理</h3>
                 <p>在一个设备上添加或删除高亮，会自动反映到使用同一账户登录的其他设备上。如果数据发生冲突，将保留最近修改的内容。</p>
 
                 <h3>限制</h3>
                 <ul>
-                    <li><strong>容量限制:</strong> 同步存储的<strong>总容量限制为 100KB</strong>，单个高亮项目不能超过 <strong>8KB</strong>。</li>
+                    <li><strong>每页容量限制：</strong>同一页面 URL 的全部高亮和元数据合计超过 8 KB 时，浏览器自带同步会跳过该页。本地数据仍会保留。</li>
                     <li><strong>清理旧数据:</strong> 当容量已满时，最久未更新页面的同步数据将被自动删除以腾出空间。（本地数据将保留。）</li>
-                    <li><strong>移动端不支持:</strong> Firefox Android 版本不支持同步功能。</li>
                 </ul>
 
                 <h3 id="cloud-sync">云同步 (测试版)</h3>
-                <p>专为不支持浏览器自带同步功能的环境（例如 Android 版 Firefox）提供的独立功能。设备之间不需要账号登录，只需通过<strong>同步代码</strong>即可连接；高亮数据会在上传前于本机完成加密，服务器无法获知实际内容。</p>
+                <p>Chrome、桌面版 Firefox 和 Android 版 Firefox 均可选择启用此功能。设备通过<strong>同步代码</strong>连接，无需登录账户。高亮数据会在上传前在设备上加密，服务器无法读取内容。</p>
+                <p><strong>云端容量限制：</strong>加密后的同步数据超过 1 MB 时，云端副本会优先排除较早更新的页面。原设备仍会保留这些页面，但新连接的设备不会下载它们。请使用 JSON 导出进行完整备份。</p>
 
                 <h4>使用方法</h4>
                 <ol>
@@ -282,6 +295,10 @@
                     <li><strong>导出 (Export):</strong> 将当前保存的所有高亮数据作为 JSON 文件下载。</li>
                     <li><strong>导入 (Import):</strong> 选择之前导出的 JSON 文件以恢复数据。</li>
                 </ul>
+                <div class="warning">
+                    <span class="warning-title">导入前请注意</span>
+                    如果有重叠页面，确认导入后，这些页面上的现有高亮会被导入的数据替换。其他页面的高亮会保留。请先将当前数据导出为 JSON。
+                </div>
             </section>
         </main>
     </div>

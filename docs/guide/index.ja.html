@@ -239,20 +239,33 @@
 
             <section id="sync">
                 <h2>同期機能 (Synchronization)</h2>
-                <p>ログインしているGoogleアカウント(Chrome)またはFirefoxアカウントを通じて、複数のデバイス間でハイライトデータを同期します。</p>
+                <table class="sync-comparison">
+                    <caption>環境別の同期対応</caption>
+                    <thead>
+                        <tr><th scope="col">プラットフォーム</th><th scope="col">ブラウザー標準の同期</th><th scope="col"><a href="#cloud-sync">クラウド同期（ベータ）</a></th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><th scope="row">デスクトップ版Chrome</th><td>対応</td><td>対応</td></tr>
+                        <tr><th scope="row">デスクトップ版Firefox</th><td>対応</td><td>対応</td></tr>
+                        <tr><th scope="row">Android版Firefox</th><td>非対応</td><td>対応</td></tr>
+                    </tbody>
+                </table>
+
+                <h3>ブラウザー標準の同期</h3>
+                <p>Chromeとデスクトップ版Firefoxでは、ブラウザーのアカウントにログインして同期を有効にすると、端末間でハイライトを同期できます。</p>
 
                 <h3>動作の仕組み</h3>
                 <p>あるデバイスでハイライトを追加または削除すると、同じアカウントでログインしている他のデバイスにも自動的に反映されます。データの競合が発生した場合、最も最近修正された内容が維持されます。</p>
 
                 <h3>制限事項</h3>
                 <ul>
-                    <li><strong>容量制限:</strong> 同期ストレージには<strong>合計100KB</strong>の容量制限があり、ハイライト項目1つにつき<strong>8KB</strong>を超えることはできません。</li>
+                    <li><strong>ページごとの容量制限：</strong>1つのページURLのハイライト全体とメタデータが8 KBを超えると、そのページはブラウザー標準の同期の対象外となります。ローカルデータは保持されます。</li>
                     <li><strong>古いデータの整理:</strong> 容量がいっぱいになると、最も古くに更新されたページの同期データから自動的に削除されます。（ローカルデータは維持されます。）</li>
-                    <li><strong>モバイル未対応:</strong> Firefox Android版では同期機能はサポートされていません。</li>
                 </ul>
 
                 <h3 id="cloud-sync">クラウド同期 (ベータ)</h3>
-                <p>Firefox for Androidのようにブラウザ自体の同期機能に対応していない環境向けに、別途提供される機能です。アカウントへのログインではなく<strong>同期コード</strong>だけでデバイスを接続し、ハイライトデータはアップロード前にデバイス上で暗号化されるため、サーバーは実際の内容を把握できません。</p>
+                <p>Chrome、デスクトップ版Firefox、Android版Firefoxで利用できる任意の機能です。アカウントの代わりに<strong>同期コード</strong>で端末を接続します。ハイライトはアップロード前に端末で暗号化されるため、サーバーは内容を読み取れません。</p>
+                <p><strong>クラウドの容量制限：</strong>暗号化された同期データが1 MBを超えると、古いページからクラウドのコピーの対象外になります。元の端末には残りますが、新しく接続した端末にはダウンロードされません。完全なバックアップにはJSONエクスポートを使用してください。</p>
 
                 <h4>使い方</h4>
                 <ol>
@@ -282,6 +295,10 @@
                     <li><strong>エクスポート (Export):</strong> 現在保存されているすべてのハイライトデータをJSONファイルとしてダウンロードします。</li>
                     <li><strong>インポート (Import):</strong> 以前にエクスポートしたJSONファイルを選択してデータを復元します。</li>
                 </ul>
+                <div class="warning">
+                    <span class="warning-title">インポート前の注意</span>
+                    同じページがあり、インポートを確定すると、そのページの既存のハイライトはインポートしたデータで置き換わります。他のページのハイライトは保持されます。先に現在のデータをJSONにエクスポートしてください。
+                </div>
             </section>
         </main>
     </div>

@@ -239,20 +239,33 @@
 
             <section id="sync">
                 <h2>Sincronización</h2>
-                <p>Sincroniza los datos de resaltado entre dispositivos mediante tu cuenta de Google (Chrome) o de Firefox con la sesión iniciada.</p>
+                <table class="sync-comparison">
+                    <caption>Sincronización por plataforma</caption>
+                    <thead>
+                        <tr><th scope="col">Plataforma</th><th scope="col">Sincronización nativa</th><th scope="col"><a href="#cloud-sync">Sincronización en la nube (beta)</a></th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><th scope="row">Chrome de escritorio</th><td>Compatible</td><td>Compatible</td></tr>
+                        <tr><th scope="row">Firefox de escritorio</th><td>Compatible</td><td>Compatible</td></tr>
+                        <tr><th scope="row">Firefox para Android</th><td>No compatible</td><td>Compatible</td></tr>
+                    </tbody>
+                </table>
+
+                <h3>Sincronización nativa</h3>
+                <p>En Chrome o Firefox de escritorio, inicia sesión en la cuenta del navegador y activa la sincronización para compartir resaltados entre tus dispositivos.</p>
 
                 <h3>Cómo funciona</h3>
                 <p>Al añadir o eliminar resaltados en un dispositivo, el cambio se refleja automáticamente en los demás dispositivos con la misma cuenta. Si hay conflictos, se conserva el cambio más reciente.</p>
 
                 <h3>Limitaciones</h3>
                 <ul>
-                    <li><strong>Límite de almacenamiento:</strong> el almacenamiento de sincronización tiene un <strong>límite total de 100 KB</strong>, y un único resaltado no puede superar los <strong>8 KB</strong>.</li>
+                    <li><strong>Límite por página:</strong> si todos los resaltados y metadatos de una URL superan los 8 KB, la sincronización nativa omite esa página. Los datos locales se conservan.</li>
                     <li><strong>Purga de datos antiguos:</strong> cuando el almacenamiento se llena, se eliminan automáticamente los datos sincronizados de las páginas actualizadas hace más tiempo para hacer sitio. (Los datos locales se conservan.)</li>
-                    <li><strong>Sin soporte en móvil:</strong> la sincronización no es compatible con Firefox para Android.</li>
                 </ul>
 
                 <h3 id="cloud-sync">Sincronización en la nube (Beta)</h3>
-                <p>Una función aparte para entornos que no admiten la sincronización nativa del navegador, como Firefox para Android. Los dispositivos se vinculan con un <strong>código de sincronización</strong> en lugar de iniciar sesión con una cuenta, y los datos de resaltado se cifran en tu dispositivo antes de subirlos, de modo que el servidor nunca accede al contenido real.</p>
+                <p>Función opcional disponible en Chrome, Firefox de escritorio y Firefox para Android. Vincula los dispositivos con un <strong>código de sincronización</strong>, sin iniciar sesión en una cuenta. Los resaltados se cifran en tu dispositivo antes de subirlos, por lo que el servidor no puede leer su contenido.</p>
+                <p><strong>Límite en la nube:</strong> si los datos cifrados superan 1 MB, las páginas más antiguas se excluyen primero de la copia en la nube. Permanecen en el dispositivo original, pero no se descargan en un dispositivo recién vinculado. Exporta un archivo JSON para tener una copia completa.</p>
 
                 <h4>Cómo usarla</h4>
                 <ol>
@@ -282,6 +295,10 @@
                     <li><strong>Exportar:</strong> descarga todos los datos de resaltado guardados como un archivo JSON.</li>
                     <li><strong>Importar:</strong> restaura los datos seleccionando un archivo JSON exportado anteriormente.</li>
                 </ul>
+                <div class="warning">
+                    <span class="warning-title">Antes de importar</span>
+                    Si hay páginas coincidentes y confirmas la importación, los resaltados existentes de esas páginas se sustituyen por los datos importados. Los resaltados de otras páginas se conservan. Exporta antes tus datos actuales a JSON.
+                </div>
             </section>
         </main>
     </div>

@@ -239,20 +239,33 @@
 
             <section id="sync">
                 <h2>동기화 (Synchronization)</h2>
-                <p>로그인된 구글 계정(Chrome) 또는 Firefox 계정을 통해 여러 기기 간에 하이라이트 데이터를 동기화합니다.</p>
+                <table class="sync-comparison">
+                    <caption>브라우저별 동기화 지원</caption>
+                    <thead>
+                        <tr><th scope="col">플랫폼</th><th scope="col">브라우저 기본 동기화</th><th scope="col"><a href="#cloud-sync">클라우드 동기화 (베타)</a></th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><th scope="row">Chrome 데스크톱</th><td>지원</td><td>지원</td></tr>
+                        <tr><th scope="row">Firefox 데스크톱</th><td>지원</td><td>지원</td></tr>
+                        <tr><th scope="row">Firefox Android</th><td>미지원</td><td>지원</td></tr>
+                    </tbody>
+                </table>
+
+                <h3>브라우저 기본 동기화</h3>
+                <p>Chrome과 Firefox 데스크톱에서 브라우저 계정으로 로그인하고 브라우저 동기화를 켜면 하이라이트를 기기 간에 동기화할 수 있습니다.</p>
 
                 <h3>동작 방식</h3>
                 <p>한 기기에서 하이라이트를 추가하거나 삭제하면, 같은 계정으로 로그인된 다른 기기에도 자동으로 반영됩니다. 데이터 충돌 시 가장 최근에 수정된 내용이 유지됩니다.</p>
 
                 <h3>제약 사항</h3>
                 <ul>
-                    <li><strong>용량 제한:</strong> 동기화 저장소는 <strong>총 100KB</strong>의 용량 제한이 있으며, 하이라이트 항목 하나당 <strong>8KB</strong>를 넘을 수 없습니다.</li>
+                    <li><strong>페이지별 용량 제한:</strong> 페이지 URL 하나에 속한 하이라이트 전체와 메타데이터를 합쳐 8KB를 넘으면 해당 페이지는 브라우저 동기화에서 건너뜁니다. 로컬 데이터는 유지됩니다.</li>
                     <li><strong>오래된 데이터 정리:</strong> 용량이 가득 차면, 가장 오래전에 업데이트된 페이지의 동기화 데이터부터 자동으로 삭제됩니다. (로컬 데이터는 유지됩니다.)</li>
-                    <li><strong>모바일 미지원:</strong> Firefox Android 버전에서는 동기화 기능이 지원되지 않습니다.</li>
                 </ul>
 
                 <h3 id="cloud-sync">클라우드 동기화 (베타)</h3>
-                <p>Firefox for Android처럼 브라우저 자체 동기화를 지원하지 않는 환경을 위해 별도로 제공되는 기능입니다. 계정 로그인 없이 <strong>동기화 코드</strong>만으로 기기를 연결하며, 하이라이트 데이터는 업로드 전에 기기에서 암호화되어 서버는 실제 내용을 알 수 없습니다.</p>
+                <p>Chrome과 Firefox 데스크톱, Firefox Android에서 선택적으로 사용할 수 있습니다. 별도 계정 없이 <strong>동기화 코드</strong>로 기기를 연결하며, 하이라이트 데이터는 업로드 전에 기기에서 암호화됩니다. 서버는 실제 내용을 읽을 수 없습니다.</p>
+                <p><strong>클라우드 용량 제한:</strong> 암호화된 동기화 데이터가 1MB를 넘으면 오래된 페이지부터 클라우드 사본에서 제외됩니다. 원래 기기의 로컬 데이터는 유지되지만, 새 기기에서는 제외된 페이지를 내려받을 수 없습니다. 전체 백업은 JSON으로 내보내세요.</p>
 
                 <h4>사용 방법</h4>
                 <ol>
@@ -282,6 +295,10 @@
                     <li><strong>내보내기 (Export):</strong> 현재 저장된 모든 하이라이트 데이터를 JSON 파일로 다운로드합니다.</li>
                     <li><strong>가져오기 (Import):</strong> 이전에 내보낸 JSON 파일을 선택하여 데이터를 복원합니다.</li>
                 </ul>
+                <div class="warning">
+                    <span class="warning-title">가져오기 전 유의사항</span>
+                    겹치는 페이지가 있을 때 확인을 누르면, 해당 페이지의 기존 하이라이트가 가져온 데이터로 교체됩니다. 다른 페이지의 하이라이트는 유지됩니다. 먼저 현재 데이터를 JSON으로 내보내세요.
+                </div>
             </section>
         </main>
     </div>

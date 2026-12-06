@@ -144,6 +144,31 @@ header .container {
     color: #4a5568;
 }
 
+.sync-comparison {
+    width: 100%;
+    margin-bottom: 1.5rem;
+    border-collapse: collapse;
+    table-layout: fixed;
+    color: #4a5568;
+}
+
+.sync-comparison caption {
+    margin-bottom: 0.5rem;
+    text-align: left;
+    font-weight: 600;
+}
+
+.sync-comparison th, .sync-comparison td {
+    padding: 0.5rem;
+    border: 1px solid #e2e8f0;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.sync-comparison thead th {
+    background: #f7fafc;
+}
+
 /* Note boxes */
 .note {
     background: #ebf8ff;
