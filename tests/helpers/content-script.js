@@ -11,6 +11,7 @@ import '../../content-scripts/restore-core.js';
 import '../../content-scripts/color-core.js';
 import '../../content-scripts/color-picker.js';
 import '../../content-scripts/jump-core.js';
+import '../../content-scripts/minimap-core.js';
 
 /**
  * Harness for the content scripts.

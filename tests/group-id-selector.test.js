@@ -88,14 +88,20 @@ describe('highlight actions with a groupId that is not selector-safe', () => {
     expect(other.style.backgroundColor).toBe('rgb(255, 255, 0)');
   });
 
-  it.each(AWKWARD_IDS)('draws a minimap marker with the whole text of group %p', groupId => {
+  it.each(AWKWARD_IDS)('previews the whole text of group %p on the minimap', groupId => {
     const spans = groupSpans(groupId, ['first', 'second']);
+    spans.forEach((span, i) => {
+      span.getBoundingClientRect = () => ({ top: 100 + i * 20, bottom: 118 + i * 20, width: 40, height: 18 });
+    });
     const manager = new (loadMinimapManager())();
-    manager.container = document.createElement('div');
+    manager.init();
+    manager.getDocumentHeight = () => 1000;
 
-    expect(() => manager.createMarker(spans[0], 1000, 300)).not.toThrow();
+    expect(() => manager.rebuild()).not.toThrow();
+    expect(manager.groups).toHaveLength(1);
+    expect(manager.groups[0].elements).toEqual(spans);
 
-    const marker = manager.container.querySelector('.text-highlighter-minimap-marker');
-    expect(marker.dataset.minimapTooltip).toBe('first second');
+    manager.setActive(0);
+    expect(manager.card.textContent).toContain('first second');
   });
 });

@@ -1,0 +1,206 @@
+import { jest } from '@jest/globals';
+import fs from 'fs';
+import '../content-scripts/minimap-core.js';
+
+// minimap.js is a classic script; evaluate it and hand the class back.
+function loadMinimapManager() {
+  const source = fs.readFileSync(new URL('../content-scripts/minimap.js', import.meta.url), 'utf8');
+  return window.eval(`${source}\n;MinimapManager`);
+}
+
+// jsdom lays nothing out, so each span reports the page offset in its markup.
+function renderGroups(groups) {
+  document.body.innerHTML = groups
+    .map(([id, top, color = 'rgb(255, 255, 0)', text = id]) =>
+      `<span class="text-highlighter-extension" data-group-id="${id}" data-top="${top}" style="background-color: ${color}">${text}</span>`)
+    .join('');
+  document.querySelectorAll('.text-highlighter-extension').forEach((span) => {
+    span.getBoundingClientRect = () => {
+      const top = Number(span.dataset.top);
+      if (top < 0) return { top: 0, bottom: 0, width: 0, height: 0 };
+      return { top: top - window.scrollY, bottom: top - window.scrollY + 18, width: 50, height: 18 };
+    };
+  });
+}
+
+describe('MinimapManager', () => {
+  let manager;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    window.scrollToHighlightElement = jest.fn();
+    window.flashHighlightGroup = jest.fn();
+    window.scrollY = 0;
+    Object.defineProperty(window, 'innerHeight', { value: 1000, configurable: true });
+
+    manager = new (loadMinimapManager())();
+    manager.init();
+    manager.getDocumentHeight = () => 10000;
+    // The rail as laid out: 500px tall, starting at the top of the viewport.
+    manager.track.getBoundingClientRect = () => ({ top: 0, bottom: 500, left: 0, right: 18 });
+    Object.defineProperty(manager.track, 'clientHeight', { value: 500, configurable: true });
+  });
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+    jest.useRealTimers();
+  });
+
+  const ticks = () => [...manager.container.querySelectorAll('.text-highlighter-minimap-tick')];
+  const pointer = (type, target, y, pointerType = 'mouse') =>
+    target.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), { clientY: y, pointerType, pointerId: 1 }));
+
+  it('stays hidden on a page without highlights', () => {
+    manager.rebuild();
+    expect(manager.container.style.display).toBe('none');
+  });
+
+  it('coalesces a burst of updates into one rebuild', async () => {
+    renderGroups([['a', 100]]);
+    const rebuild = jest.spyOn(manager, 'rebuild');
+
+    manager.updateMarkers();
+    manager.updateMarkers();
+    manager.updateMarkers();
+    await jest.advanceTimersByTimeAsync(20);
+
+    expect(rebuild).toHaveBeenCalledTimes(1);
+    expect(manager.container.style.display).toBe('block');
+  });
+
+  it('draws one tick per cluster and orders groups by position', () => {
+    renderGroups([['late', 8000], ['early', 100], ['near-early', 110]]);
+    manager.rebuild();
+
+    expect(manager.groups.map(g => g.id)).toEqual(['early', 'near-early', 'late']);
+    expect(ticks()).toHaveLength(2);
+  });
+
+  it('keeps the tick count bounded with thousands of highlights', () => {
+    renderGroups(Array.from({ length: 3000 }, (_, i) => [`g${i}`, i * 3]));
+    manager.rebuild();
+
+    expect(manager.groups).toHaveLength(3000);
+    expect(ticks().length).toBeLessThan(150);
+    expect(ticks().length).toBeGreaterThan(10);
+  });
+
+  it('leaves out highlights that have no box', () => {
+    renderGroups([['shown', 100], ['hidden', -1]]);
+    manager.rebuild();
+
+    expect(manager.groups.map(g => g.id)).toEqual(['shown']);
+  });
+
+  it('marks the ticks on screen and follows scrolling', async () => {
+    renderGroups([['top', 100], ['bottom', 8000]]);
+    manager.rebuild();
+    expect(ticks().map(t => t.classList.contains('is-in-view'))).toEqual([true, false]);
+
+    window.scrollY = 7500;
+    window.dispatchEvent(new Event('scroll'));
+    await jest.advanceTimersByTimeAsync(20);
+
+    expect(ticks().map(t => t.classList.contains('is-in-view'))).toEqual([false, true]);
+    expect(manager.band.style.transform).toBe('translateY(375px)');
+    expect(manager.container.classList.contains('is-awake')).toBe(true);
+  });
+
+  it('previews the nearest highlight on hover and jumps on click', () => {
+    renderGroups([['a', 1000, 'rgb(255, 0, 0)', 'Alpha text'], ['b', 6000, 'rgb(0, 0, 255)', 'Beta text']]);
+    manager.rebuild();
+
+    pointer('pointermove', manager.track, 302);
+    expect(manager.container.classList.contains('is-peeking')).toBe(true);
+    expect(manager.card.textContent).toContain('Beta text');
+    expect(manager.card.textContent).toContain('2 / 2');
+    expect(ticks()[1].classList.contains('is-active')).toBe(true);
+
+    pointer('click', manager.track, 302);
+    const target = document.querySelector('[data-group-id="b"]');
+    expect(window.scrollToHighlightElement).toHaveBeenCalledWith(target);
+    expect(window.flashHighlightGroup).toHaveBeenCalledWith(target);
+    expect(manager.container.classList.contains('is-peeking')).toBe(false);
+  });
+
+  it('keeps an open preview on its highlight when layout rebuilds the rail', () => {
+    renderGroups([['a', 1000, 'red', 'Alpha'], ['b', 6000, 'blue', 'Beta']]);
+    manager.rebuild();
+    pointer('pointermove', manager.track, 302);
+
+    // Content above loads and pushes everything down.
+    document.querySelectorAll('.text-highlighter-extension').forEach((span) => {
+      span.dataset.top = String(Number(span.dataset.top) + 1000);
+    });
+    manager.rebuild();
+
+    expect(manager.container.classList.contains('is-peeking')).toBe(true);
+    expect(manager.card.textContent).toContain('Beta');
+    expect(ticks()[1].classList.contains('is-active')).toBe(true);
+  });
+
+  it('ignores a pointer far from any tick', () => {
+    renderGroups([['a', 100]]);
+    manager.rebuild();
+
+    pointer('click', manager.track, 400);
+    expect(window.scrollToHighlightElement).not.toHaveBeenCalled();
+  });
+
+  it('lists every highlight of a cluster and jumps to the one picked', () => {
+    renderGroups([['a', 5000, 'red', 'First'], ['b', 5010, 'blue', 'Second'], ['c', 5020, 'red', 'Third']]);
+    manager.rebuild();
+    expect(ticks()).toHaveLength(1);
+
+    pointer('pointermove', manager.track, 251);
+    const items = [...manager.card.querySelectorAll('.text-highlighter-minimap-item')];
+    expect(items.map(i => i.textContent)).toEqual(['First', 'Second', 'Third']);
+    expect(manager.card.textContent).toContain('1–3 / 3');
+
+    items[1].dispatchEvent(new Event('click', { bubbles: true }));
+    expect(window.scrollToHighlightElement).toHaveBeenCalledWith(document.querySelector('[data-group-id="b"]'));
+  });
+
+  it('on touch, the first tap previews and only a tap on the card jumps', () => {
+    renderGroups([['a', 1000, 'red', 'Alpha']]);
+    manager.rebuild();
+
+    pointer('pointerdown', manager.track, 50, 'touch');
+    pointer('click', manager.track, 50, 'touch');
+    expect(manager.container.classList.contains('is-touch-open')).toBe(true);
+    expect(manager.container.classList.contains('is-peeking')).toBe(true);
+    expect(window.scrollToHighlightElement).not.toHaveBeenCalled();
+
+    manager.card.querySelector('.text-highlighter-minimap-item').dispatchEvent(new Event('click', { bubbles: true }));
+    expect(window.scrollToHighlightElement).toHaveBeenCalledTimes(1);
+    expect(manager.container.classList.contains('is-touch-open')).toBe(false);
+  });
+
+  it('on touch, closes when the page is touched elsewhere or after a while', () => {
+    renderGroups([['a', 1000]]);
+    manager.rebuild();
+
+    pointer('pointerdown', manager.track, 50, 'touch');
+    pointer('click', manager.track, 50, 'touch');
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(manager.container.classList.contains('is-touch-open')).toBe(false);
+
+    pointer('pointerdown', manager.track, 50, 'touch');
+    pointer('click', manager.track, 50, 'touch');
+    jest.advanceTimersByTime(manager.touchOpenDuration);
+    expect(manager.container.classList.contains('is-touch-open')).toBe(false);
+  });
+
+  it('hides when turned off and comes back when turned on', async () => {
+    renderGroups([['a', 100]]);
+    manager.rebuild();
+
+    manager.setVisibility(false);
+    expect(manager.container.style.display).toBe('none');
+
+    manager.setVisibility(true);
+    await jest.advanceTimersByTimeAsync(20);
+    expect(manager.container.style.display).toBe('block');
+    expect(ticks()).toHaveLength(1);
+  });
+});
