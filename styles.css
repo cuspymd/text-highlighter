@@ -468,7 +468,7 @@
    up the viewport band and widens the ticks. Geometry is !important because
    these are divs and pages style divs. */
 .text-highlighter-minimap {
-  --th-mm-tick: 7px;
+  --th-mm-tick: 8px;
   --th-mm-inset: 5px;
   position: fixed !important;
   top: 50% !important;
@@ -568,9 +568,22 @@
   z-index: 1;
 }
 
+/* With a mouse the rail stands off the edge. An overlay scrollbar (Firefox on
+   Windows 11, macOS) takes no width from the viewport and claims the right
+   12px or so for itself, thin or not, so a rail at the edge sits under it and
+   is covered when it widens on hover. Overlay scrollbars report no width to
+   measure, so the gap is the same everywhere: beside a classic scrollbar it
+   keeps the rail from looking pinned to it. Touch keeps the edge; there the
+   scrollbar is a thin indicator that takes no input. */
+@media (pointer: fine) {
+  .text-highlighter-minimap {
+    right: 16px !important;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .text-highlighter-minimap:hover {
-    --th-mm-tick: 11px;
+    --th-mm-tick: 12px;
   }
 
   .text-highlighter-minimap:hover .text-highlighter-minimap-band {
@@ -736,7 +749,7 @@
    on the open rail scrubs it; a tap on the card jumps. */
 @media (pointer: coarse) {
   .text-highlighter-minimap {
-    --th-mm-tick: 7px;
+    --th-mm-tick: 8px;
     --th-mm-inset: 4px;
     width: 22px !important;
   }
