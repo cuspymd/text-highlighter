@@ -166,9 +166,29 @@ export function loadContentScripts(scripts) {
     messageListener = listener;
   });
 
-  loaded.forEach(name => window.eval(readSource(name)));
+  // A class declared in evaluated code stays inside that evaluation, unlike in
+  // a manifest-injected script, where it is a global every later script sees.
+  // So publish it where content.js looks for it - and where the stub goes when
+  // minimap.js is skipped - and hand it back, since the minimap is driven
+  // directly rather than through messages.
+  let minimapManagerClass = null;
+  loaded.forEach(name => {
+    if (name === 'minimap') {
+      minimapManagerClass = window.eval(`${readSource(name)}\n;MinimapManager`);
+      window.MinimapManager = minimapManagerClass;
+    } else {
+      window.eval(readSource(name));
+    }
+  });
 
   return {
+    /** The `MinimapManager` class `minimap.js` declared, when it was loaded. */
+    get MinimapManager() {
+      if (!minimapManagerClass) {
+        throw new Error('minimap.js was not loaded; pass "minimap" to loadContentScripts');
+      }
+      return minimapManagerClass;
+    },
     /** Deliver a message the way the background or the popup would. */
     sendToContentScript(message) {
       if (!messageListener) {

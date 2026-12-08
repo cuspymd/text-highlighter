@@ -1,5 +1,4 @@
 import { jest } from '@jest/globals';
-import fs from 'fs';
 import chrome from '../mocks/chrome.js';
 import {
   loadContentScripts,
@@ -29,14 +28,8 @@ function groupSpans(groupId, texts) {
   return [...paragraph.querySelectorAll('.text-highlighter-extension')];
 }
 
-// The harness evaluates each script in its own scope, so a class declared in
-// minimap.js is not visible afterwards; evaluate it here and hand the class back.
-function loadMinimapManager() {
-  const source = fs.readFileSync(new URL('../content-scripts/minimap.js', import.meta.url), 'utf8');
-  return window.eval(`${source}\n;MinimapManager`);
-}
-
 describe('highlight actions with a groupId that is not selector-safe', () => {
+  let page;
   const palette = [{ id: 'yellow', nameKey: 'yellowColor', color: '#FFFF00' }];
 
   beforeAll(async () => {
@@ -55,7 +48,7 @@ describe('highlight actions with a groupId that is not selector-safe', () => {
     window.activeHighlightElement = null;
     window.highlightControlsContainer = null;
 
-    loadContentScripts(['common', 'content']);
+    page = loadContentScripts(['common', 'minimap', 'content']);
     await jest.advanceTimersByTimeAsync(600);
   });
 
@@ -93,7 +86,7 @@ describe('highlight actions with a groupId that is not selector-safe', () => {
     spans.forEach((span, i) => {
       span.getBoundingClientRect = () => ({ top: 100 + i * 20, bottom: 118 + i * 20, width: 40, height: 18 });
     });
-    const manager = new (loadMinimapManager())();
+    const manager = new page.MinimapManager();
     manager.init();
     manager.getDocumentHeight = () => 1000;
 

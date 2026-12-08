@@ -1,12 +1,5 @@
 import { jest } from '@jest/globals';
-import fs from 'fs';
-import '../content-scripts/minimap-core.js';
-
-// minimap.js is a classic script; evaluate it and hand the class back.
-function loadMinimapManager() {
-  const source = fs.readFileSync(new URL('../content-scripts/minimap.js', import.meta.url), 'utf8');
-  return window.eval(`${source}\n;MinimapManager`);
-}
+import { loadContentScripts, resetContentScriptEnvironment } from './helpers/content-script.js';
 
 // jsdom lays nothing out, so each span reports the page offset in its markup.
 function renderGroups(groups) {
@@ -28,12 +21,14 @@ describe('MinimapManager', () => {
 
   beforeEach(() => {
     jest.useFakeTimers();
-    window.scrollToHighlightElement = jest.fn();
-    window.flashHighlightGroup = jest.fn();
+    resetContentScriptEnvironment();
     window.scrollY = 0;
     Object.defineProperty(window, 'innerHeight', { value: 1000, configurable: true });
 
-    manager = new (loadMinimapManager())();
+    // content-common.js is stubbed, so scrollToHighlightElement and
+    // flashHighlightGroup are mocks the jump assertions read.
+    const page = loadContentScripts(['minimap']);
+    manager = new page.MinimapManager();
     manager.init();
     manager.getDocumentHeight = () => 10000;
     // The rail as laid out: 500px tall, starting at the top of the viewport.
@@ -42,8 +37,8 @@ describe('MinimapManager', () => {
   });
 
   afterEach(() => {
-    document.body.innerHTML = '';
     jest.useRealTimers();
+    resetContentScriptEnvironment();
   });
 
   const ticks = () => [...manager.container.querySelectorAll('.text-highlighter-minimap-tick')];
@@ -186,6 +181,28 @@ describe('MinimapManager', () => {
 
     items[1].dispatchEvent(new Event('click', { bubbles: true }));
     expect(window.scrollToHighlightElement).toHaveBeenCalledWith(document.querySelector('[data-group-id="b"]'));
+  });
+
+  it('adds the rest of a large cluster as its list scrolls, so every highlight stays reachable', () => {
+    const count = manager.listBatchSize + 40;
+    renderGroups(Array.from({ length: count }, (_, i) => [`g${i}`, 5000 + i, 'red', `Item ${i}`]));
+    manager.rebuild();
+    expect(ticks()).toHaveLength(1);
+
+    pointer('pointermove', manager.track, 251);
+    const list = manager.card.querySelector('.text-highlighter-minimap-list');
+    const items = () => manager.card.querySelectorAll('.text-highlighter-minimap-item');
+    expect(items()).toHaveLength(manager.listBatchSize);
+    expect(manager.card.textContent).toContain(`1–${count} / ${count}`);
+
+    // jsdom lays nothing out, so every scroll counts as reaching the end.
+    list.dispatchEvent(new Event('scroll'));
+    expect(items()).toHaveLength(count);
+    list.dispatchEvent(new Event('scroll'));
+    expect(items()).toHaveLength(count);
+
+    items()[count - 1].dispatchEvent(new Event('click', { bubbles: true }));
+    expect(window.scrollToHighlightElement).toHaveBeenCalledWith(document.querySelector(`[data-group-id="g${count - 1}"]`));
   });
 
   it('on touch, the first tap previews and only a tap on the card jumps', () => {
