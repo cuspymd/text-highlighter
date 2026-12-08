@@ -52,9 +52,12 @@ class MinimapManager {
 
     // How far from a tick a mouse still picks it, in rail pixels.
     this.pointerReach = 28;
-    // A cluster can hold many highlights on a dense page; the list shows this
-    // many and the range in its footer says where they sit.
-    this.maxListRows = 60;
+    // A cluster can hold hundreds of highlights on a dense page. The list draws
+    // this many rows at a time and adds the next batch as it scrolls near the
+    // end, so every one stays reachable without drawing them all on hover.
+    this.listBatchSize = 60;
+    // How close to the end of the list, in pixels, the next batch is added.
+    this.listLoadMargin = 48;
 
     this.onOutsidePointerDown = this.onOutsidePointerDown.bind(this);
   }
@@ -414,10 +417,21 @@ class MinimapManager {
     } else {
       const list = document.createElement('div');
       list.className = 'text-highlighter-minimap-list';
-      const end = Math.min(cluster.last, cluster.first + this.maxListRows - 1);
-      for (let index = cluster.first; index <= end; index += 1) {
-        list.appendChild(this.createItem(index, 160));
-      }
+      let next = cluster.first;
+      const appendBatch = () => {
+        const end = Math.min(cluster.last, next + this.listBatchSize - 1);
+        for (; next <= end; next += 1) {
+          list.appendChild(this.createItem(next, 160));
+        }
+      };
+      appendBatch();
+      // The list is rebuilt on every preview, so its listener goes with it.
+      list.addEventListener('scroll', () => {
+        if (next > cluster.last) return;
+        if (list.scrollTop + list.clientHeight >= list.scrollHeight - this.listLoadMargin) {
+          appendBatch();
+        }
+      }, { passive: true });
       card.appendChild(list);
     }
 
