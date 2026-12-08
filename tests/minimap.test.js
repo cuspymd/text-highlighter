@@ -76,6 +76,33 @@ describe('MinimapManager', () => {
     expect(ticks()).toHaveLength(2);
   });
 
+  // Dark Reader recolours inline backgrounds with an !important stylesheet
+  // rule; only an inline !important declaration keeps the highlight colours.
+  it('paints ticks and preview bars as important, so dark-mode extensions keep their colours', () => {
+    renderGroups([['a', 1000, 'rgb(255, 0, 0)']]);
+    manager.rebuild();
+    pointer('pointermove', manager.track, 50);
+
+    const tick = ticks()[0];
+    const bar = manager.card.querySelector('.text-highlighter-minimap-bar');
+    [tick, bar].forEach((element) => {
+      expect(element.style.backgroundColor).toBe('rgb(255, 0, 0)');
+      expect(element.style.getPropertyPriority('background-color')).toBe('important');
+      expect(element.style.getPropertyPriority('background-image')).toBe('important');
+    });
+  });
+
+  it('paints a shared tick as bands of its colours, as important as a single one', () => {
+    renderGroups([['a', 5000, 'red'], ['b', 5010, 'blue']]);
+    // jsdom drops any gradient it is given, so record the declaration instead.
+    const setProperty = jest.spyOn(CSSStyleDeclaration.prototype, 'setProperty');
+    manager.rebuild();
+
+    const image = setProperty.mock.calls.find(([name, value]) => name === 'background-image' && value !== 'none');
+    expect(image).toEqual(['background-image', expect.stringMatching(/^linear-gradient\(.*red.*blue/), 'important']);
+    setProperty.mockRestore();
+  });
+
   it('keeps the tick count bounded with thousands of highlights', () => {
     renderGroups(Array.from({ length: 3000 }, (_, i) => [`g${i}`, i * 3]));
     manager.rebuild();

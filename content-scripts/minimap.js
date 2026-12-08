@@ -9,6 +9,18 @@
 // hundred-odd ticks however many highlights there are. Layout is read once per
 // rebuild, in one batch; scrolling reads only scrollY and writes one transform
 // plus the ticks whose in-view state changed. Preview text is built on demand.
+// Paint a tick or a preview bar in highlight colours. Important, as
+// paintHighlight() makes the highlight's own background: dark-mode extensions
+// such as Dark Reader recolour inline backgrounds with an !important stylesheet
+// rule, which only an inline !important declaration outranks. Without it the
+// highlights kept their colours and their ticks turned dark.
+// Longhands rather than the shorthand: they are what Dark Reader overrides, and
+// a gradient tick needs its image cleared or kept as deliberately as its colour.
+function paintSwatch(element, color, image = 'none') {
+  element.style.setProperty('background-color', color, 'important');
+  element.style.setProperty('background-image', image, 'important');
+}
+
 class MinimapManager {
   constructor() {
     this.container = null;
@@ -278,7 +290,11 @@ class MinimapManager {
       tick.className = 'text-highlighter-minimap-tick';
       tick.style.top = `${cluster.y}px`;
       tick.style.height = `${cluster.height}px`;
-      tick.style.background = core.tickBackground(cluster.colors);
+      paintSwatch(
+        tick,
+        cluster.colors[0],
+        cluster.colors.length > 1 ? core.tickBackground(cluster.colors) : 'none'
+      );
       fragment.appendChild(tick);
       return tick;
     });
@@ -373,7 +389,7 @@ class MinimapManager {
 
     const bar = document.createElement('span');
     bar.className = 'text-highlighter-minimap-bar';
-    bar.style.background = group.color;
+    paintSwatch(bar, group.color);
 
     const text = document.createElement('span');
     text.className = 'text-highlighter-minimap-text';
