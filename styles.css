@@ -462,104 +462,346 @@
   transform: scale(1.1);
 }
 
+/* ========== Minimap ==========
+   A rail of ticks on the right edge. At rest it is only the ticks, half
+   faded except the ones on screen; scrolling or a pointer on the rail brings
+   up the viewport band and widens the ticks. Geometry is !important because
+   these are divs and pages style divs. */
 .text-highlighter-minimap {
-  position: fixed;
-  right: 15px;
-  top: 50%;
+  --th-mm-tick: 8px;
+  --th-mm-inset: 5px;
+  position: fixed !important;
+  top: 50% !important;
+  right: 0 !important;
+  left: auto !important;
+  bottom: auto !important;
+  width: 20px !important;
+  height: min(72vh, 720px) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
   transform: translateY(-50%);
-  width: 12px !important;
-  height: 60% !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  background-color: rgba(0, 0, 0, 0.12);
-  border-radius: 6px !important;
   z-index: 2147483647;
-  display: flex;
-  flex-direction: column;
-  overflow: visible;
-  transition: opacity 0.25s ease;
-}
-
-.text-highlighter-minimap:hover {
-  opacity: 1;
-}
-
-.text-highlighter-minimap-marker {
-  position: absolute;
-  width: 10px !important;
-  height: 10px !important;
-  border-radius: 50% !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  left: 1px !important;
-  cursor: pointer;
-  box-sizing: content-box !important;
-  overflow: visible;
-  box-shadow: 0 0 3px rgba(0, 0, 0, 0.3);
-  transition: transform 0.2s, box-shadow 0.2s, left 0.2s;
-}
-
-.text-highlighter-minimap-marker::after {
-  all: initial;
-  content: attr(data-minimap-tooltip);
-  display: block;
-  position: absolute;
-  left: -8px;
-  right: auto;
-  top: 50%;
-  transform: translate(-100%, -50%);
-  box-sizing: border-box;
-  width: max-content;
-  max-width: min(52vw, 260px);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin: 0;
-  line-height: 1.35;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif;
-  font-size: 11px;
-  font-weight: 600;
-  font-style: normal;
-  letter-spacing: normal;
-  text-transform: none;
-  text-decoration: none;
-  text-align: left;
-  direction: ltr;
-  padding: 4px 7px;
-  border-radius: 8px;
-  background: rgba(20, 20, 24, 0.88);
-  color: #fff;
-  z-index: 2147483647;
-  opacity: 0;
   pointer-events: none;
-  transition: opacity 0.18s ease;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.text-highlighter-minimap-marker.visible {
-  border: 2px solid white;
-  left: -1px !important;
+.text-highlighter-minimap-track,
+.text-highlighter-minimap-ticks {
+  position: absolute !important;
+  inset: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
 }
 
-.text-highlighter-minimap {
-  opacity: 0.28;
+.text-highlighter-minimap-track {
+  pointer-events: auto;
+  cursor: pointer;
 }
 
-.text-highlighter-minimap:hover {
+.text-highlighter-minimap-band {
+  position: absolute !important;
+  top: 0 !important;
+  right: calc(var(--th-mm-inset) - 2px) !important;
+  width: calc(var(--th-mm-tick) + 4px) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  box-sizing: border-box !important;
+  border-radius: 4px !important;
+  background: rgba(128, 128, 136, 0.16) !important;
+  box-shadow: inset 0 0 0 0.5px rgba(128, 128, 136, 0.3) !important;
+  opacity: 0;
+  transition: opacity 0.3s ease, width 0.16s ease;
+}
+
+.text-highlighter-minimap-tick {
+  position: absolute !important;
+  right: var(--th-mm-inset) !important;
+  width: var(--th-mm-tick) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  box-sizing: border-box !important;
+  border-radius: 1.5px !important;
+  /* A hairline keeps pale yellows visible on white pages. */
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.3) !important;
+  opacity: 0.78;
+  forced-color-adjust: none;
+  transition: width 0.16s ease, opacity 0.2s ease, box-shadow 0.16s ease;
+}
+
+.text-highlighter-minimap-tick.is-in-view {
   opacity: 1;
 }
 
-.text-highlighter-minimap-marker.visible {
-  border: 2px solid white;
+.text-highlighter-minimap.is-awake .text-highlighter-minimap-band,
+.text-highlighter-minimap.is-touch-open .text-highlighter-minimap-band,
+.text-highlighter-minimap.is-peeking .text-highlighter-minimap-band {
+  opacity: 1;
+}
+
+.text-highlighter-minimap.is-awake .text-highlighter-minimap-tick,
+.text-highlighter-minimap.is-peeking .text-highlighter-minimap-tick {
+  opacity: 0.7;
+}
+
+.text-highlighter-minimap.is-awake .text-highlighter-minimap-tick.is-in-view,
+.text-highlighter-minimap.is-peeking .text-highlighter-minimap-tick.is-in-view {
+  opacity: 1;
+}
+
+.text-highlighter-minimap-tick.is-active {
+  width: calc(var(--th-mm-tick) + 5px) !important;
+  opacity: 1 !important;
+  box-shadow:
+    inset 0 0 0 0.5px rgba(0, 0, 0, 0.25),
+    0 0 0 1.5px rgba(255, 255, 255, 0.95),
+    0 1px 4px rgba(0, 0, 0, 0.28) !important;
+  z-index: 1;
+}
+
+/* With a mouse the rail stands off the edge. An overlay scrollbar (Firefox on
+   Windows 11, macOS) takes no width from the viewport and claims the right
+   12px or so for itself, thin or not, so a rail at the edge sits under it and
+   is covered when it widens on hover. Overlay scrollbars report no width to
+   measure, so the gap is the same everywhere: beside a classic scrollbar it
+   keeps the rail from looking pinned to it. Touch keeps the edge; there the
+   scrollbar is a thin indicator that takes no input. */
+@media (pointer: fine) {
+  .text-highlighter-minimap {
+    right: 16px !important;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .text-highlighter-minimap-marker:hover {
-    transform: scale(1.3);
-    box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+  .text-highlighter-minimap:hover {
+    --th-mm-tick: 12px;
   }
 
-  .text-highlighter-minimap:hover .text-highlighter-minimap-marker:hover::after {
+  .text-highlighter-minimap:hover .text-highlighter-minimap-band {
     opacity: 1;
+  }
+}
+
+/* The preview card. One element, re-filled per tick, sitting left of the
+   rail. The wrapper follows the tick; the card itself does the fade. */
+.text-highlighter-minimap-peek {
+  position: absolute !important;
+  top: 0 !important;
+  right: 100% !important;
+  margin: 0 !important;
+  /* Bridges the gap to the rail so the pointer can cross onto the card. */
+  padding: 0 6px 0 0 !important;
+  border: 0 !important;
+  background: none !important;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.09s ease-out, visibility 0s linear 0.14s;
+}
+
+.text-highlighter-minimap.is-peeking .text-highlighter-minimap-peek {
+  visibility: visible;
+  pointer-events: auto;
+  transition: transform 0.09s ease-out, visibility 0s;
+}
+
+.text-highlighter-minimap-card {
+  display: block !important;
+  box-sizing: border-box !important;
+  width: max-content !important;
+  min-width: 176px !important;
+  max-width: min(300px, 72vw) !important;
+  margin: 0 !important;
+  padding: 5px !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  color: #1d1d1f !important;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.06),
+    0 10px 28px -8px rgba(0, 0, 0, 0.24) !important;
+  font: 400 12.5px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif !important;
+  letter-spacing: 0 !important;
+  text-align: start !important;
+  text-transform: none !important;
+  text-decoration: none !important;
+  text-shadow: none !important;
+  white-space: normal !important;
+  opacity: 0;
+  transform: translateX(4px);
+  transition: opacity 0.14s ease, transform 0.14s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.text-highlighter-minimap.is-peeking .text-highlighter-minimap-card {
+  opacity: 1;
+  transform: none;
+}
+
+.text-highlighter-minimap-card * {
+  box-sizing: border-box !important;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit !important;
+  color: inherit !important;
+  letter-spacing: inherit !important;
+  text-transform: none !important;
+  text-decoration: none !important;
+  background: none;
+}
+
+.text-highlighter-minimap-card .text-highlighter-minimap-item {
+  display: flex !important;
+  align-items: stretch;
+  gap: 9px;
+  padding: 6px 8px !important;
+  border-radius: 6px !important;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.text-highlighter-minimap-card .text-highlighter-minimap-item:hover {
+  background: rgba(0, 0, 0, 0.045) !important;
+}
+
+.text-highlighter-minimap-card .text-highlighter-minimap-bar {
+  display: block !important;
+  flex: none;
+  width: 3px !important;
+  min-height: 1em;
+  border-radius: 2px !important;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.2);
+  forced-color-adjust: none;
+}
+
+.text-highlighter-minimap-card .text-highlighter-minimap-text {
+  display: -webkit-box !important;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.text-highlighter-minimap-card.is-list .text-highlighter-minimap-text {
+  display: block !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis;
+}
+
+.text-highlighter-minimap-card .text-highlighter-minimap-list {
+  display: block !important;
+  max-height: 222px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.text-highlighter-minimap-card .text-highlighter-minimap-meta {
+  display: block !important;
+  padding: 1px 8px 3px 20px !important;
+  font-size: 11px !important;
+  line-height: 1.4 !important;
+  color: rgba(29, 29, 31, 0.46) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.text-highlighter-minimap-card.is-list .text-highlighter-minimap-meta {
+  margin-top: 4px;
+  padding-top: 5px !important;
+  border-top: 1px solid rgba(0, 0, 0, 0.06) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .text-highlighter-minimap-card {
+    background: #242427 !important;
+    color: #ededf0 !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.3),
+      0 12px 32px -8px rgba(0, 0, 0, 0.6) !important;
+  }
+
+  .text-highlighter-minimap-card .text-highlighter-minimap-item:hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+  }
+
+  .text-highlighter-minimap-card .text-highlighter-minimap-meta {
+    color: rgba(237, 237, 240, 0.46) !important;
+  }
+
+  .text-highlighter-minimap-card.is-list .text-highlighter-minimap-meta {
+    border-top-color: rgba(255, 255, 255, 0.07) !important;
+  }
+}
+
+/* Touch: the first tap opens the rail and previews the nearest tick; a finger
+   on the open rail scrubs it; a tap on the card jumps. */
+@media (pointer: coarse) {
+  .text-highlighter-minimap {
+    --th-mm-tick: 8px;
+    --th-mm-inset: 4px;
+    width: 22px !important;
+  }
+
+  .text-highlighter-minimap.is-touch-open {
+    --th-mm-tick: 12px;
+    --th-mm-inset: 6px;
+    width: 30px !important;
+  }
+
+  .text-highlighter-minimap.is-touch-open .text-highlighter-minimap-track {
+    touch-action: none;
+  }
+
+  .text-highlighter-minimap.is-touch-open .text-highlighter-minimap-tick {
+    opacity: 0.75;
+  }
+
+  .text-highlighter-minimap.is-touch-open .text-highlighter-minimap-tick.is-in-view {
+    opacity: 1;
+  }
+
+  .text-highlighter-minimap-card {
+    font-size: 14px !important;
+    max-width: min(300px, calc(100vw - 56px)) !important;
+  }
+
+  .text-highlighter-minimap-card .text-highlighter-minimap-item {
+    padding: 9px 10px !important;
+  }
+
+  .text-highlighter-minimap-card .text-highlighter-minimap-item:hover {
+    background: none !important;
+  }
+
+  .text-highlighter-minimap-card .text-highlighter-minimap-item:active {
+    background: rgba(0, 0, 0, 0.06) !important;
+  }
+
+  .text-highlighter-minimap-card .text-highlighter-minimap-meta {
+    font-size: 12px !important;
+    padding-left: 22px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-highlighter-minimap-band,
+  .text-highlighter-minimap-tick,
+  .text-highlighter-minimap-peek,
+  .text-highlighter-minimap-card,
+  .text-highlighter-minimap-card .text-highlighter-minimap-item {
+    transition: none !important;
   }
 }
 
@@ -751,37 +993,6 @@
     border-radius: 3px !important;
   }
 
-  /* Wider minimap and markers */
-  .text-highlighter-minimap {
-    width: 16px !important;
-    right: 5px;
-    opacity: 0.45;
-    transition: width 0.18s ease, right 0.18s ease, background-color 0.18s ease, opacity 0.18s ease;
-  }
-
-  .text-highlighter-minimap-marker {
-    width: 14px !important;
-    height: 14px !important;
-  }
-
-  .text-highlighter-minimap.touch-expanded {
-    width: 24px !important;
-    right: 8px;
-    border-radius: 10px !important;
-    opacity: 1;
-    background-color: rgba(0, 0, 0, 0.22);
-  }
-
-  .text-highlighter-minimap.touch-expanded .text-highlighter-minimap-marker {
-    width: 18px !important;
-    height: 18px !important;
-    left: 2px !important;
-  }
-
-  .text-highlighter-minimap-marker.visible {
-    left: -1px !important;
-  }
-
   /* Color separator height to match larger buttons */
   .color-separator {
     height: 30px !important;
@@ -817,16 +1028,6 @@
     opacity: 1 !important;
   }
 
-  .text-highlighter-minimap-marker:hover {
-    transform: none;
-    box-shadow: 0 0 3px rgba(0, 0, 0, 0.3);
-  }
-
-  .text-highlighter-minimap-marker:active {
-    transform: none;
-    box-shadow: 0 0 3px rgba(0, 0, 0, 0.3);
-  }
-
   .color-button:hover,
   .delete-highlight:hover {
     transform: none;
@@ -835,12 +1036,5 @@
   .color-button:active,
   .delete-highlight:active {
     transform: scale(1.1);
-  }
-}
-
-@media (pointer: coarse) {
-  .text-highlighter-minimap-marker::after {
-    display: none;
-    opacity: 0 !important;
   }
 }

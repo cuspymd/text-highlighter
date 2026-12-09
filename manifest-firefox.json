@@ -79,6 +79,7 @@
       ],
       "js": [
         "content-scripts/content-common.js",
+        "content-scripts/minimap-core.js",
         "content-scripts/minimap.js",
         "content-scripts/color-core.js",
         "content-scripts/color-picker.js",
