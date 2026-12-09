@@ -132,8 +132,11 @@ class MinimapManager {
         this.setActive(this.nearestAt(e.clientY, Infinity));
         return;
       }
-      this.cancelHide();
-      this.setActive(this.nearestAt(e.clientY, this.pointerReach));
+      // Over empty rail, leave a pending hide alone: setActive(-1) only
+      // schedules one on the move that leaves a tick, not on later moves.
+      const index = this.nearestAt(e.clientY, this.pointerReach);
+      if (index >= 0) this.cancelHide();
+      this.setActive(index);
     });
 
     const endScrub = () => {

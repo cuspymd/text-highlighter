@@ -169,6 +169,23 @@ describe('MinimapManager', () => {
     expect(window.scrollToHighlightElement).not.toHaveBeenCalled();
   });
 
+  it('hides the preview once the pointer keeps moving through empty rail space', () => {
+    renderGroups([['a', 1000, 'red', 'Alpha']]);
+    manager.rebuild();
+
+    pointer('pointermove', manager.track, 50);
+    expect(manager.container.classList.contains('is-peeking')).toBe(true);
+
+    // Off the tick, then a little further before the hide delay runs out.
+    pointer('pointermove', manager.track, 300);
+    jest.advanceTimersByTime(50);
+    pointer('pointermove', manager.track, 310);
+    jest.advanceTimersByTime(1000);
+
+    expect(manager.container.classList.contains('is-peeking')).toBe(false);
+    expect(ticks()[0].classList.contains('is-active')).toBe(false);
+  });
+
   it('lists every highlight of a cluster and jumps to the one picked', () => {
     renderGroups([['a', 5000, 'red', 'First'], ['b', 5010, 'blue', 'Second'], ['c', 5020, 'red', 'Third']]);
     manager.rebuild();
