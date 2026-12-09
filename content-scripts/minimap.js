@@ -544,6 +544,10 @@ class MinimapManager {
   restartTouchTimer() {
     if (!this.isTouchOpen()) return;
     clearTimeout(this.touchTimer);
+    this.touchTimer = null;
+    // A finger on the rail is in use however long it scrubs or rests there;
+    // the countdown starts again when it lifts (endScrub).
+    if (this.scrubbing) return;
     this.touchTimer = setTimeout(() => this.closeTouch(), this.touchOpenDuration);
   }
 

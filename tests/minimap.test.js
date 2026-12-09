@@ -252,6 +252,32 @@ describe('MinimapManager', () => {
     expect(manager.container.classList.contains('is-touch-open')).toBe(false);
   });
 
+  it('on touch, stays open through a long scrub and closes a while after the finger lifts', () => {
+    renderGroups([['a', 1000, 'red', 'Alpha'], ['b', 6000, 'blue', 'Beta']]);
+    manager.rebuild();
+    const isOpen = () => manager.container.classList.contains('is-touch-open');
+
+    pointer('pointerdown', manager.track, 50, 'touch');
+    pointer('click', manager.track, 50, 'touch');
+    pointer('pointerdown', manager.track, 50, 'touch');
+
+    // Scrub back and forth, then hold still, for well past the timeout.
+    for (let step = 0; step < 8; step += 1) {
+      jest.advanceTimersByTime(manager.touchOpenDuration / 4);
+      pointer('pointermove', manager.track, step % 2 ? 50 : 302, 'touch');
+    }
+    jest.advanceTimersByTime(manager.touchOpenDuration * 2);
+    expect(isOpen()).toBe(true);
+    pointer('pointermove', manager.track, 302, 'touch');
+    expect(ticks()[1].classList.contains('is-active')).toBe(true);
+
+    pointer('pointerup', manager.track, 302, 'touch');
+    jest.advanceTimersByTime(manager.touchOpenDuration - 1);
+    expect(isOpen()).toBe(true);
+    jest.advanceTimersByTime(1);
+    expect(isOpen()).toBe(false);
+  });
+
   it('on touch, stays open while its list is browsed and closes once browsing stops', () => {
     const count = manager.listBatchSize + 40;
     renderGroups(Array.from({ length: count }, (_, i) => [`g${i}`, 5000 + i, 'red', `Item ${i}`]));
