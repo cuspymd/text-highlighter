@@ -171,6 +171,14 @@ class MinimapManager {
       });
     });
 
+    // An open touch rail closes after a spell of inactivity, not of use: a
+    // finger browsing the card counts as activity, as rail touches do.
+    ['pointerdown', 'pointermove'].forEach((type) => {
+      peek.addEventListener(type, (e) => {
+        if (e.pointerType === 'touch') this.restartTouchTimer();
+      });
+    });
+
     card.addEventListener('click', (e) => {
       e.stopPropagation();
       const item = e.target.closest('[data-index]');
@@ -430,6 +438,8 @@ class MinimapManager {
       appendBatch();
       // The list is rebuilt on every preview, so its listener goes with it.
       list.addEventListener('scroll', () => {
+        // Momentum keeps the list scrolling after the finger lifts.
+        this.restartTouchTimer();
         if (next > cluster.last) return;
         if (list.scrollTop + list.clientHeight >= list.scrollHeight - this.listLoadMargin) {
           appendBatch();

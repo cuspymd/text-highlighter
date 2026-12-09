@@ -252,6 +252,30 @@ describe('MinimapManager', () => {
     expect(manager.container.classList.contains('is-touch-open')).toBe(false);
   });
 
+  it('on touch, stays open while its list is browsed and closes once browsing stops', () => {
+    const count = manager.listBatchSize + 40;
+    renderGroups(Array.from({ length: count }, (_, i) => [`g${i}`, 5000 + i, 'red', `Item ${i}`]));
+    manager.rebuild();
+
+    pointer('pointerdown', manager.track, 251, 'touch');
+    pointer('click', manager.track, 251, 'touch');
+    const list = manager.card.querySelector('.text-highlighter-minimap-list');
+    const isOpen = () => manager.container.classList.contains('is-touch-open');
+
+    // A finger lands in the card just before the timeout, then the list scrolls.
+    jest.advanceTimersByTime(manager.touchOpenDuration - 1000);
+    pointer('pointerdown', list, 300, 'touch');
+    jest.advanceTimersByTime(manager.touchOpenDuration - 1000);
+    expect(isOpen()).toBe(true);
+    list.dispatchEvent(new Event('scroll'));
+    jest.advanceTimersByTime(manager.touchOpenDuration - 1000);
+    expect(isOpen()).toBe(true);
+    expect(manager.card.querySelectorAll('.text-highlighter-minimap-item')).toHaveLength(count);
+
+    jest.advanceTimersByTime(1000);
+    expect(isOpen()).toBe(false);
+  });
+
   it('hides when turned off and comes back when turned on', async () => {
     renderGroups([['a', 100]]);
     manager.rebuild();
