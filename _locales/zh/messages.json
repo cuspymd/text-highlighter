@@ -345,6 +345,9 @@
   "notAssigned": {
     "message": "(未分配)"
   },
+  "changeShortcuts": {
+    "message": "更改快捷键"
+  },
   "shortcutHint": {
     "message": "可在浏览器快捷键设置中更改按键组合 (Chrome: chrome://extensions/shortcuts, Firefox: about:addons)。"
   },

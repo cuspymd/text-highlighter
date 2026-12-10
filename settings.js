@@ -799,7 +799,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       slotLabel.textContent = label;
 
       const keyBadge = document.createElement('span');
-      keyBadge.className = 'key-badge';
+      keyBadge.className = cmd?.shortcut ? 'key-badge' : 'key-badge is-unassigned';
       keyBadge.id = `shortcut-key-${cmdName}`;
       keyBadge.textContent = shortcutLabel;
 
@@ -1066,6 +1066,22 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     await sendToBackground({ action: 'resetCloudSyncCode' });
     await loadCloudSyncStatus();
+  });
+
+  // Keys are set on the browser's own shortcut page, not here. Firefox opens
+  // it for an extension through the commands API; Chrome has no such call
+  // but lets an extension open chrome://extensions/shortcuts in a tab. The
+  // window's focus handler below reloads the keys when the user comes back.
+  document.getElementById('open-shortcut-settings-btn').addEventListener('click', async () => {
+    try {
+      if (typeof browserAPI.commands?.openShortcutSettings === 'function') {
+        await browserAPI.commands.openShortcutSettings();
+      } else {
+        await browserAPI.tabs.create({ url: 'chrome://extensions/shortcuts' });
+      }
+    } catch (error) {
+      console.warn('Could not open the browser shortcut settings:', error);
+    }
   });
 
   // --- Init ---

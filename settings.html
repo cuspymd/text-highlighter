@@ -24,16 +24,33 @@
       .settings-shell {
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: 18px;
         max-width: 440px;
         margin: 0 auto;
       }
 
       .settings-header {
         display: flex;
-        align-items: center;
+        align-items: baseline;
+        justify-content: space-between;
         gap: 8px;
-        margin-bottom: 4px;
+      }
+
+      .header-link {
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: none;
+        border-radius: 4px;
+      }
+
+      .header-link:hover {
+        text-decoration: underline;
+      }
+
+      .header-link:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
       }
 
       h1 {
@@ -43,12 +60,11 @@
         letter-spacing: 0.01em;
       }
 
-      .section-card {
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        background: var(--surface);
-        box-shadow: var(--shadow-1);
-        padding: 16px;
+      /* A section is a titled group on the page itself, with a hairline
+         between groups, as the popup and the pages list draw theirs. */
+      .section-card + .section-card {
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
       }
 
       .section-heading {
@@ -78,7 +94,7 @@
         justify-content: space-between;
         gap: 10px;
         padding: 10px 0;
-        border-bottom: 1px solid var(--border);
+        border-bottom: 1px solid var(--line);
       }
       .toggle-container:last-child {
         border-bottom: none;
@@ -239,7 +255,7 @@
       }
 
       .btn:hover {
-        background: var(--surface);
+        background: var(--hover);
       }
 
       .btn-primary {
@@ -251,11 +267,6 @@
         background: var(--accent-tint);
       }
 
-      .btn-link {
-        display: inline-block;
-        text-decoration: none;
-      }
-
       /* Custom Colors */
       .color-row {
         display: flex;
@@ -263,7 +274,7 @@
         justify-content: space-between;
         gap: 12px;
         padding: 10px 0;
-        border-bottom: 1px solid var(--border);
+        border-bottom: 1px solid var(--line);
       }
       .color-row:last-child {
         border-bottom: none;
@@ -308,8 +319,7 @@
       }
 
       .color-name:hover {
-        background-color: var(--surface-strong);
-        border-color: var(--border);
+        background-color: var(--hover);
       }
 
       .color-name-input {
@@ -442,7 +452,7 @@
         transition: all 0.2s ease;
       }
       .btn-icon:hover {
-        background: var(--surface-strong);
+        background: var(--hover);
         color: var(--text);
       }
 
@@ -460,7 +470,7 @@
         transition: all 0.2s ease;
       }
       .btn-move:hover:not(:disabled) {
-        background: var(--surface-strong);
+        background: var(--hover);
         color: var(--text);
       }
       .btn-move:disabled {
@@ -476,7 +486,6 @@
 
       #add-custom-color-btn {
         margin-top: 12px;
-        width: 100%;
       }
 
       /* Shortcuts */
@@ -485,15 +494,18 @@
         align-items: center;
         justify-content: space-between;
         padding: 12px 0;
-        border-bottom: 1px solid var(--border);
+        border-bottom: 1px solid var(--line);
       }
       .shortcut-row:last-child {
         border-bottom: none;
       }
 
+      /* align-items: a row with no colour select beside it would otherwise
+         stretch its key badge to the full width. */
       .shortcut-info {
         display: flex;
         flex-direction: column;
+        align-items: flex-start;
         gap: 4px;
       }
 
@@ -506,11 +518,20 @@
       .key-badge {
         font-family: monospace;
         font-size: 12px;
-        background: var(--surface-strong);
+        background: var(--surface);
         border: 1px solid var(--border);
         padding: 2px 6px;
         border-radius: 4px;
         display: inline-block;
+      }
+
+      /* No key yet is a note, not a key: no keycap around it. */
+      .key-badge.is-unassigned {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--muted);
+        font-family: inherit;
       }
 
       .shortcut-select {
@@ -552,6 +573,10 @@
       }
 
       /* Cloud Sync */
+      #cloud-sync-setup {
+        margin-top: 12px;
+      }
+
       .cloud-sync-pair-row {
         display: flex;
         gap: 8px;
@@ -582,7 +607,7 @@
         align-items: center;
         gap: 8px;
         padding: 10px 0;
-        border-bottom: 1px solid var(--border);
+        border-bottom: 1px solid var(--line);
       }
 
       .cloud-sync-code-row > span {
@@ -727,6 +752,14 @@
     <div class="settings-shell">
       <header class="settings-header">
         <h1 data-i18n="settingsTitle">Settings</h1>
+        <a
+          class="header-link"
+          href="onboarding.html"
+          target="_blank"
+          rel="noopener"
+          data-i18n="openGuide"
+          >View Usage Guide</a
+        >
       </header>
 
       <!-- General Section -->
@@ -871,7 +904,12 @@
 
       <!-- Keyboard Shortcuts Section -->
       <section class="section-card" id="shortcuts-section">
-        <h2 class="section-title" data-i18n="shortcutsSection">Keyboard Shortcuts</h2>
+        <div class="section-heading">
+          <h2 class="section-title" data-i18n="shortcutsSection">Keyboard Shortcuts</h2>
+          <button id="open-shortcut-settings-btn" class="btn-icon" type="button" data-i18n="changeShortcuts">
+            Change Shortcuts
+          </button>
+        </div>
         <div id="shortcuts-list"></div>
         <p class="hint-text" data-i18n="shortcutHint">
           Key combinations can be changed in browser shortcut settings
@@ -879,18 +917,6 @@
         </p>
       </section>
 
-      <!-- Help Section -->
-      <section class="section-card">
-        <h2 class="section-title" data-i18n="helpSection">Help</h2>
-        <a
-          class="btn btn-primary btn-link"
-          href="onboarding.html"
-          target="_blank"
-          rel="noopener"
-          data-i18n="openGuide"
-          >View Usage Guide</a
-        >
-      </section>
     </div>
     <!-- The colour picker the in-page controls use, and the maths it needs. -->
     <script src="content-scripts/color-core.js"></script>

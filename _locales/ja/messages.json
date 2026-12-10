@@ -345,6 +345,9 @@
   "notAssigned": {
     "message": "(未割り当て)"
   },
+  "changeShortcuts": {
+    "message": "ショートカットを変更"
+  },
   "shortcutHint": {
     "message": "キーの組み合わせはブラウザのショートカット設定で変更できます (Chrome: chrome://extensions/shortcuts, Firefox: about:addons)。"
   },

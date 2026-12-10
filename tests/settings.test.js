@@ -1115,6 +1115,33 @@ describe('settings', () => {
       const badges = shortcutRows().map(row => row.querySelector('.key-badge').textContent);
       expect(badges[0]).toBe('Alt+1');
       expect(badges[1]).toBe('notAssigned');
+      // No key is shown as a note, not dressed as a keycap.
+      const unassigned = shortcutRows().map(row => row.querySelector('.key-badge').classList.contains('is-unassigned'));
+      expect(unassigned.slice(0, 2)).toEqual([false, true]);
+    });
+
+    it('opens the browser shortcut page in a tab where there is no API for it', async () => {
+      await openSettings();
+
+      byId('open-shortcut-settings-btn').click();
+      await flush();
+
+      expect(chrome.tabs.create).toHaveBeenCalledWith({ url: 'chrome://extensions/shortcuts' });
+    });
+
+    it('asks the browser to open its shortcut page where it can', async () => {
+      chrome.commands.openShortcutSettings = jest.fn(() => Promise.resolve());
+      try {
+        await openSettings();
+
+        byId('open-shortcut-settings-btn').click();
+        await flush();
+
+        expect(chrome.commands.openShortcutSettings).toHaveBeenCalled();
+        expect(chrome.tabs.create).not.toHaveBeenCalled();
+      } finally {
+        delete chrome.commands.openShortcutSettings;
+      }
     });
 
     it('offers every color, plus an unassigned option', async () => {
