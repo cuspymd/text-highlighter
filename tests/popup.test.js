@@ -325,15 +325,26 @@ describe('popup', () => {
   });
 
   describe('the empty list', () => {
-    it('shows the empty note and disables clear-all without asking the page anything', async () => {
+    it('shows the empty note and hides clear-all without asking the page anything', async () => {
       setStoredHighlights([]);
 
       await openPopup();
       await advance();
 
       expect(document.getElementById('no-highlights').style.display).toBe('block');
-      expect(document.getElementById('clear-all').disabled).toBe(true);
+      const clearAll = document.getElementById('clear-all');
+      expect(clearAll.disabled).toBe(true);
+      expect(clearAll.hidden).toBe(true);
       expect(tabMessages('getRestoredGroupIds')).toHaveLength(0);
+    });
+
+    it('offers clear-all once the page has highlights', async () => {
+      await openPopup();
+      await advance();
+
+      const clearAll = document.getElementById('clear-all');
+      expect(clearAll.disabled).toBe(false);
+      expect(clearAll.hidden).toBe(false);
     });
 
     // The note is re-appended to an emptied container on every render, and the

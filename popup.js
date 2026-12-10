@@ -106,6 +106,8 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     // Enable/disable clear-all button based on highlight count
     clearAllBtn.disabled = highlights.length === 0;
+    // With nothing to delete the action is noise beside the empty-state tips.
+    clearAllBtn.hidden = highlights.length === 0;
     highlightCount.textContent = highlights.length > 0 ? `· ${highlights.length}` : '';
 
     // Display highlight list (group basis)
