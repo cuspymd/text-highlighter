@@ -6,6 +6,13 @@
    The --th-* properties come from styles.css; the fallbacks are for the
    settings page, which does not load it. */
 .custom-color-picker {
+  /* The extension's accent and danger colours (shared/tokens.css, light
+     scheme). A content script cannot read that file, so the values are
+     repeated here; keep them in step. The settings page restyles the
+     buttons and field from its own tokens, dark scheme included. */
+  --th-picker-accent: #7c5cf0;
+  --th-picker-accent-hover: #6948e0;
+  --th-picker-danger: #c4372f;
   background: var(--th-surface, #fff);
   border: 1px solid var(--th-surface-border, rgba(0, 0, 0, 0.08));
   backdrop-filter: blur(10px);
@@ -160,13 +167,14 @@
 }
 
 .color-picker-apply {
-  background: #007bff;
+  background: var(--th-picker-accent);
   color: white;
-  border-color: #007bff;
+  border-color: var(--th-picker-accent);
 }
 
 .color-picker-apply:hover:not(:disabled) {
-  background: #0056b3;
+  background: var(--th-picker-accent-hover);
+  border-color: var(--th-picker-accent-hover);
 }
 
 .color-picker-apply:disabled {
@@ -213,13 +221,13 @@
 }
 
 .color-picker-hex:focus {
-  outline: 2px solid #007bff;
+  outline: 2px solid var(--th-picker-accent);
   outline-offset: -1px;
 }
 
 .color-picker-hex[aria-invalid="true"] {
-  border-color: #e53935;
-  outline-color: #e53935;
+  border-color: var(--th-picker-danger);
+  outline-color: var(--th-picker-danger);
 }
 
 @media (pointer: coarse) {

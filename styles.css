@@ -5,7 +5,6 @@
   --th-stroke: rgba(28, 28, 33, 0.15);
   --th-shadow-1: 0 2px 8px rgba(0, 0, 0, 0.05);
   --th-shadow-2: 0 8px 32px rgba(0, 0, 0, 0.12);
-  --th-accent: #007aff;
 }
 
 /* Shape-critical properties use !important so site-wide rules
