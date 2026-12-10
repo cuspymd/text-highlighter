@@ -244,8 +244,12 @@
         transition: opacity 0.12s ease, color 0.12s ease, background-color 0.12s ease;
       }
 
+      /* Keyboard focus only: a click on an entry or its "find again" button
+         leaves focus there, and :focus-within would then keep delete up after
+         the pointer has gone. */
       .highlight-item:hover .delete-btn,
-      .highlight-item:focus-within .delete-btn {
+      .highlight-item:has(:focus-visible) .delete-btn,
+      .highlight-item:focus-visible .delete-btn {
         opacity: 1;
       }
 
