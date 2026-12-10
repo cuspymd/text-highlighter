@@ -4,40 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title data-i18n="pagesListTitle">Highlighted Pages List</title>
+    <link rel="stylesheet" href="shared/tokens.css" />
     <link rel="stylesheet" href="shared/modal.css" />
     <style>
-      :root {
-        --bg: #ffffff;
-        --surface: #f5f5f7;
-        --surface-strong: #ffffff;
-        --text: #1b1b1f;
-        --muted: #666772;
-        --border: #e1e1e8;
-        --accent: #8b5cf6;
-        --danger: #d43a2f;
-        --shadow-1: 0 2px 8px rgba(0, 0, 0, 0.05);
-        --shadow-2: 0 8px 32px rgba(0, 0, 0, 0.12);
-        --row-hover: rgba(0, 0, 0, 0.045);
-        --swatch-edge: inset 0 0 0 0.5px rgba(0, 0, 0, 0.2);
-      }
-
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #121212;
-          --surface: #1c1c1e;
-          --surface-strong: #242428;
-          --text: #f4f4f5;
-          --muted: #a9a9b4;
-          --border: #383842;
-          --accent: #a78bfa;
-          --danger: #ff6b63;
-          --shadow-1: 0 2px 8px rgba(0, 0, 0, 0.25);
-          --shadow-2: 0 8px 32px rgba(0, 0, 0, 0.42);
-          --row-hover: rgba(255, 255, 255, 0.06);
-          --swatch-edge: inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
-        }
-      }
-
       * {
         box-sizing: border-box;
       }
@@ -47,10 +16,10 @@
       }
 
       body {
-        font-family: Inter, "Segoe UI Variable", "Segoe UI", -apple-system, sans-serif;
+        font-family: var(--font-sans);
         margin: 0;
         color: var(--text);
-        background: radial-gradient(circle at top right, rgba(139, 92, 246, 0.12), transparent 35%), var(--bg);
+        background: radial-gradient(circle at top right, color-mix(in srgb, var(--accent) 12%, transparent), transparent 35%), var(--bg);
       }
 
       .page-wrap {
@@ -116,7 +85,7 @@
       .search-input:focus {
         outline: none;
         border-color: var(--accent);
-        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+        box-shadow: 0 0 0 3px var(--accent-ring);
       }
 
       .action-buttons {
@@ -163,17 +132,17 @@
 
       .btn-delete-all {
         color: var(--danger);
-        border-color: rgba(212, 58, 47, 0.35);
+        border-color: var(--danger-border);
       }
 
       .btn-refresh {
         color: var(--accent);
-        border-color: rgba(139, 92, 246, 0.45);
+        border-color: var(--accent-border);
       }
 
       .btn-expand-all {
         color: var(--accent);
-        border-color: rgba(139, 92, 246, 0.35);
+        border-color: var(--accent-border);
       }
 
       .more-menu-container {
@@ -230,8 +199,8 @@
 
       .sort-active,
       .active {
-        background: rgba(139, 92, 246, 0.16);
-        border-color: rgba(139, 92, 246, 0.62);
+        background: var(--accent-tint-strong);
+        border-color: var(--accent);
         color: var(--accent);
       }
 
@@ -337,12 +306,12 @@
 
       .btn-view {
         color: var(--accent);
-        border-color: rgba(139, 92, 246, 0.45);
-        background: rgba(139, 92, 246, 0.08);
+        border-color: var(--accent-border);
+        background: var(--accent-tint);
       }
 
       .btn-view:hover {
-        background: rgba(139, 92, 246, 0.14);
+        background: var(--accent-tint-strong);
       }
 
       /* Deleting a page is rare next to reading and opening it, so the button
@@ -357,8 +326,8 @@
 
       .btn-delete:hover,
       .btn-delete:focus-visible {
-        border-color: rgba(212, 58, 47, 0.35);
-        background: rgba(212, 58, 47, 0.1);
+        border-color: var(--danger-border);
+        background: var(--danger-tint);
       }
 
       .page-highlights {
@@ -411,7 +380,7 @@
       }
 
       .highlight-main[role="button"] { cursor: pointer; }
-      .highlight-item:has(.highlight-main[role="button"]):hover { background: var(--row-hover); }
+      .highlight-item:has(.highlight-main[role="button"]):hover { background: var(--hover); }
       .highlight-main[role="button"]:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 2px;
@@ -445,7 +414,7 @@
       .copy-icon-btn:focus-visible,
       .copy-icon-btn.is-copied {
         color: var(--accent);
-        background: rgba(139, 92, 246, 0.13);
+        background: var(--accent-tint-strong);
       }
 
       .copy-icon-btn:focus-visible {
@@ -489,16 +458,10 @@
       }
 
       .search-match {
-        background: rgba(139, 92, 246, 0.22);
+        background: color-mix(in srgb, var(--accent) 26%, transparent);
         color: inherit;
         border-radius: 4px;
         padding: 0 2px;
-      }
-
-      @media (prefers-color-scheme: dark) {
-        .search-match {
-          background: rgba(167, 139, 250, 0.3);
-        }
       }
 
       #import-btn svg {

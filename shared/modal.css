@@ -53,7 +53,7 @@
 }
 
 .modal-confirm {
-  border-color: rgba(139, 92, 246, 0.5);
+  border-color: var(--accent-border);
   color: var(--accent);
 }
 
