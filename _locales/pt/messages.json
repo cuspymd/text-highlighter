@@ -137,6 +137,10 @@
   "deleteAllHighlights": {
     "message": "Excluir Todas as Marcações da Página"
   },
+  "popupClearAll": {
+    "message": "Excluir tudo",
+    "description": "Short label for the popup footer action that deletes every highlight on the current page; deleteAllHighlights is its tooltip."
+  },
   "viewAllPages": {
     "message": "Lista de Páginas Marcadas"
   },

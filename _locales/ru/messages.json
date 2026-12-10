@@ -137,6 +137,10 @@
   "deleteAllHighlights": {
     "message": "Удалить все выделения на странице"
   },
+  "popupClearAll": {
+    "message": "Удалить все",
+    "description": "Short label for the popup footer action that deletes every highlight on the current page; deleteAllHighlights is its tooltip."
+  },
   "viewAllPages": {
     "message": "Список страниц с выделениями"
   },

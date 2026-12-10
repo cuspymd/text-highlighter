@@ -17,6 +17,8 @@
         --danger: #d43a2f;
         --shadow-1: 0 2px 8px rgba(0, 0, 0, 0.05);
         --shadow-2: 0 8px 32px rgba(0, 0, 0, 0.12);
+        --row-hover: rgba(0, 0, 0, 0.045);
+        --swatch-edge: inset 0 0 0 0.5px rgba(0, 0, 0, 0.2);
       }
 
       @media (prefers-color-scheme: dark) {
@@ -31,6 +33,8 @@
           --danger: #ff6b63;
           --shadow-1: 0 2px 8px rgba(0, 0, 0, 0.25);
           --shadow-2: 0 8px 32px rgba(0, 0, 0, 0.42);
+          --row-hover: rgba(255, 255, 255, 0.06);
+          --swatch-edge: inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
         }
       }
 
@@ -369,40 +373,45 @@
         min-width: 0;
       }
 
+      /* An entry reads like a row of the popup and the minimap preview: a thin
+         bar in the highlight's colour beside its text, with no box of its own. */
       .highlight-item {
-        position: relative;
-        margin-bottom: 8px;
-        border-radius: 8px;
-        background: var(--surface-strong);
-        /* Transparent rather than absent: the hover border must not shift the row. */
-        border: 1px solid transparent;
-        padding: 10px 12px 10px 18px;
-        overflow: hidden;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        border-radius: 6px;
+        padding: 7px 10px 7px 8px;
         width: 100%;
         max-width: 100%;
+        transition: background-color 0.12s ease;
       }
 
       .highlight-item::before {
         content: "";
-        position: absolute;
-        left: 0;
-        top: 0;
-        bottom: 0;
-        width: 6px;
+        flex: none;
+        align-self: stretch;
+        width: 3px;
+        min-height: 1em;
+        border-radius: 2px;
         background: var(--highlight-color, var(--accent));
-        border-radius: 8px 0 0 8px;
+        /* A hairline edge, so a pale colour such as the default yellow still
+           stands off the card. */
+        box-shadow: var(--swatch-edge);
+        forced-color-adjust: none;
       }
 
-      .highlight-item:last-child {
-        margin-bottom: 0;
+      /* The "no highlights" note borrows the row but has no colour to show. */
+      .highlight-item:not(:has(.highlight-main))::before {
+        display: none;
       }
 
       .highlight-main {
+        flex: 1 1 auto;
         min-width: 0;
       }
 
       .highlight-main[role="button"] { cursor: pointer; }
-      .highlight-item:hover { border-color: var(--accent); }
+      .highlight-item:has(.highlight-main[role="button"]):hover { background: var(--row-hover); }
       .highlight-main[role="button"]:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 2px;

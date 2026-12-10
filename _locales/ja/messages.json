@@ -137,6 +137,10 @@
   "deleteAllHighlights": {
     "message": "このページのハイライトをすべて削除"
   },
+  "popupClearAll": {
+    "message": "すべて削除",
+    "description": "Short label for the popup footer action that deletes every highlight on the current page; deleteAllHighlights is its tooltip."
+  },
   "viewAllPages": {
     "message": "ハイライトしたページ一覧"
   },

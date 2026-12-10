@@ -137,6 +137,10 @@
   "deleteAllHighlights": {
     "message": "Delete All Highlights On Page"
   },
+  "popupClearAll": {
+    "message": "Delete all",
+    "description": "Short label for the popup footer action that deletes every highlight on the current page; deleteAllHighlights is its tooltip."
+  },
   "viewAllPages": {
     "message": "Highlighted Pages List"
   },

@@ -81,6 +81,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
   const highlightsContainer = document.getElementById('highlights-container');
   const noHighlights = document.getElementById('no-highlights');
+  const highlightCount = document.getElementById('highlight-count');
   const clearAllBtn = document.getElementById('clear-all');
   const viewAllPagesBtn = document.getElementById('view-all-pages');
   const openSettingsBtn = document.getElementById('open-settings');
@@ -105,6 +106,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     // Enable/disable clear-all button based on highlight count
     clearAllBtn.disabled = highlights.length === 0;
+    highlightCount.textContent = highlights.length > 0 ? `· ${highlights.length}` : '';
 
     // Display highlight list (group basis)
     if (highlights.length > 0) {
@@ -138,15 +140,26 @@ document.addEventListener('DOMContentLoaded', async function () {
           }
         });
 
-        // Truncate text if too long
+        // The bar and the text follow the minimap's preview card, so a
+        // highlight looks the same in both places.
+        const bar = document.createElement('span');
+        bar.className = 'highlight-bar';
+
+        // CSS clamps the entry to two lines; this only keeps a very long
+        // highlight from putting all of its text into the list.
         let displayText = group.text;
-        if (displayText.length > 80) {
-          displayText = displayText.substring(0, 77) + '...';
+        if (displayText.length > 160) {
+          displayText = displayText.substring(0, 159).trimEnd() + '…';
         }
+
+        const body = document.createElement('div');
+        body.className = 'highlight-body';
 
         const textSpan = document.createElement('div');
         textSpan.className = 'highlight-text';
+        textSpan.dir = 'auto';
         textSpan.textContent = displayText;
+        body.appendChild(textSpan);
 
         // Add delete button
         const deleteBtn = document.createElement('span');
@@ -174,8 +187,7 @@ document.addEventListener('DOMContentLoaded', async function () {
           }
         });
 
-        highlightItem.appendChild(textSpan);
-        highlightItem.appendChild(deleteBtn);
+        highlightItem.append(bar, body, deleteBtn);
         highlightsContainer.appendChild(highlightItem);
         renderedItems.set(String(group.groupId), highlightItem);
       });
@@ -279,7 +291,8 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     note.appendChild(noteText);
     note.appendChild(retryBtn);
-    item.appendChild(note);
+    // Under the text, not beside it: the entry is a row of bar, text, delete.
+    (item.querySelector('.highlight-body') || item).appendChild(note);
   }
 
   function clearItemMissing(item, note) {
