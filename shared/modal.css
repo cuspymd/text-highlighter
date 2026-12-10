@@ -57,6 +57,26 @@
   color: var(--accent);
 }
 
+.modal-confirm:hover {
+  background: var(--accent-tint);
+}
+
+/* Confirming a delete or an overwrite: the same button in the danger colour,
+   so it does not look like an ordinary "OK". */
+.modal-confirm.modal-danger {
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.modal-confirm.modal-danger:hover {
+  background: var(--danger-tint);
+}
+
+.modal-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .modal-cancel {
   color: var(--muted);
 }

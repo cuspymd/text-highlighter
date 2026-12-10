@@ -181,7 +181,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             browserAPI.i18n.getMessage('confirmDeleteHighlight') ||
             browserAPI.i18n.getMessage('confirmDeletePage') ||
             'Delete this highlight?';
-          const confirmed = await showConfirmModal(confirmMessage);
+          const confirmed = await showConfirmModal(confirmMessage, { danger: true });
           if (confirmed) {
             await deleteHighlight(group.groupId, currentUrl);
           }
@@ -340,7 +340,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   clearAllBtn.addEventListener('click', async function () {
     debugLog('Clearing all highlights');
     const confirmMessage = browserAPI.i18n.getMessage('confirmClearAll');
-    const confirmed = await showConfirmModal(confirmMessage);
+    const confirmed = await showConfirmModal(confirmMessage, { danger: true });
     if (confirmed) {
       const tab = await getActiveTab();
       const currentUrl = tab.url;

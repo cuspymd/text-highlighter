@@ -615,7 +615,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         deleteBtn.addEventListener('click', async function () {
           const confirmMessage = getMessage('confirmDeletePage', 'Delete all highlights for this page?');
-          const confirmed = await showConfirmModal(confirmMessage);
+          const confirmed = await showConfirmModal(confirmMessage, { danger: true });
           if (confirmed) {
             deletePageHighlights(page.url);
           }
@@ -837,7 +837,7 @@ document.addEventListener('DOMContentLoaded', function () {
           const overlap = importUrls.filter(url => existingUrls.includes(url));
           if (overlap.length > 0) {
             const confirmMsg = getMessage('importOverwriteConfirm', 'Some pages already have highlights. Existing highlights for those pages will be deleted and replaced with imported data. Proceed?');
-            const proceed = await showConfirmModal(confirmMsg);
+            const proceed = await showConfirmModal(confirmMsg, { danger: true });
             if (!proceed) return;
           }
 
@@ -954,7 +954,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (deleteAllBtn) {
     deleteAllBtn.addEventListener('click', async function () {
       const confirmMessage = getMessage('confirmDeleteAllPages', 'Delete ALL highlighted pages?');
-      const confirmed = await showConfirmModal(confirmMessage);
+      const confirmed = await showConfirmModal(confirmMessage, { danger: true });
       if (confirmed) {
         deleteAllPages();
       }

@@ -705,7 +705,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   clearCustomColorsBtn.addEventListener('click', async () => {
     const confirmed = await showConfirmModal(
-      browserAPI.i18n.getMessage('confirmDeleteCustomColors') || 'Delete ALL custom colors?'
+      browserAPI.i18n.getMessage('confirmDeleteCustomColors') || 'Delete ALL custom colors?',
+      { danger: true }
     );
     if (!confirmed) return;
 
@@ -1058,7 +1059,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   cloudSyncResetBtn.addEventListener('click', async () => {
     const confirmed = await showConfirmModal(
       browserAPI.i18n.getMessage('cloudSyncResetConfirm') ||
-      'This disconnects this device and permanently forgets the sync code. Continue?'
+      'This disconnects this device and permanently forgets the sync code. Continue?',
+      { danger: true }
     );
     if (!confirmed) return;
 
