@@ -137,6 +137,10 @@
   "deleteAllHighlights": {
     "message": "删除此页面上的所有高亮"
   },
+  "popupClearAll": {
+    "message": "全部删除",
+    "description": "Short label for the popup footer action that deletes every highlight on the current page; deleteAllHighlights is its tooltip."
+  },
   "viewAllPages": {
     "message": "已高亮页面列表"
   },

@@ -137,6 +137,10 @@
   "deleteAllHighlights": {
     "message": "Eliminar todos los resaltados de esta página"
   },
+  "popupClearAll": {
+    "message": "Eliminar todo",
+    "description": "Short label for the popup footer action that deletes every highlight on the current page; deleteAllHighlights is its tooltip."
+  },
   "viewAllPages": {
     "message": "Lista de Páginas Resaltadas"
   },

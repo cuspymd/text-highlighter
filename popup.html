@@ -8,27 +8,45 @@
     <style>
       :root {
         --bg: #ffffff;
+        --text: #1d1d1f;
+        --muted: rgba(29, 29, 31, 0.56);
+        --faint: rgba(29, 29, 31, 0.38);
+        --line: rgba(0, 0, 0, 0.07);
+        --hover: rgba(0, 0, 0, 0.045);
+        --press: rgba(0, 0, 0, 0.07);
+        --accent: #7c5cf0;
+        --danger: #c4372f;
+        /* The same hairline the minimap's preview bars carry, so a pale colour
+           such as the default yellow still has an edge against the page. */
+        --swatch-edge: inset 0 0 0 0.5px rgba(0, 0, 0, 0.2);
+        --scrollbar: #8d94a1;
+        --scrollbar-hover: #6f7786;
+        /* shared/modal.css draws the confirm dialog with these; the list itself
+           does not use them. Without them the dialog has no background. */
         --surface: #f5f5f7;
         --surface-strong: #ffffff;
-        --text: #1b1b1f;
-        --muted: #64646b;
         --border: #e1e1e6;
-        --accent: #8b5cf6;
-        --shadow-1: 0 2px 8px rgba(0, 0, 0, 0.05);
-        --shadow-2: 0 8px 32px rgba(0, 0, 0, 0.12);
+        --shadow-2: 0 8px 32px rgba(0, 0, 0, 0.18);
       }
 
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #121212;
-          --surface: #1c1c1e;
-          --surface-strong: #222226;
-          --text: #f4f4f5;
-          --muted: #ababba;
-          --border: #36363c;
-          --accent: #a78bfa;
-          --shadow-1: 0 2px 8px rgba(0, 0, 0, 0.25);
-          --shadow-2: 0 8px 32px rgba(0, 0, 0, 0.42);
+          --bg: #1f1f22;
+          --text: #ededf0;
+          --muted: rgba(237, 237, 240, 0.58);
+          --faint: rgba(237, 237, 240, 0.38);
+          --line: rgba(255, 255, 255, 0.07);
+          --hover: rgba(255, 255, 255, 0.06);
+          --press: rgba(255, 255, 255, 0.09);
+          --accent: #a993ff;
+          --danger: #ff7a70;
+          --swatch-edge: inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+          --scrollbar: #5d6370;
+          --scrollbar-hover: #7a8190;
+          --surface: #333338;
+          --surface-strong: #2a2a2e;
+          --border: #3c3c43;
+          --shadow-2: 0 8px 32px rgba(0, 0, 0, 0.5);
         }
       }
 
@@ -39,104 +57,93 @@
       body {
         width: 340px;
         margin: 0;
-        padding: 14px;
         background: var(--bg);
         color: var(--text);
-        font-family: Inter, "Segoe UI Variable", "Segoe UI", -apple-system, sans-serif;
-        font-size: 14px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", Roboto, "Noto Sans", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+        font-size: 13px;
+        line-height: 1.45;
       }
 
-      .popup-shell {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
       }
 
       .popup-header {
         display: flex;
         align-items: center;
-        justify-content: space-between;
         gap: 8px;
-      }
-
-      .brand {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        min-width: 0;
-      }
-
-      .icon-btn {
-        background: transparent;
-        border: none;
-        width: 32px;
-        height: 32px;
-        padding: 0;
-        cursor: pointer;
-        color: var(--muted);
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: color 0.2s ease, background-color 0.2s ease;
-      }
-
-      .icon-btn:hover {
-        color: var(--accent);
-        background-color: var(--surface-strong);
+        padding: 10px 8px 8px 14px;
       }
 
       .brand-icon {
-        width: 22px;
-        height: 22px;
-        border-radius: 6px;
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
         object-fit: contain;
       }
 
       h1 {
         margin: 0;
-        font-size: 18px;
+        font-size: 14px;
         font-weight: 600;
-        letter-spacing: 0.01em;
       }
 
-      .description {
-        margin: 0;
+      .highlight-count {
         color: var(--muted);
         font-size: 12px;
-        line-height: 1.35;
+        font-variant-numeric: tabular-nums;
       }
 
-      .section-card {
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        background: var(--surface);
-        box-shadow: var(--shadow-1);
-        padding: 12px;
+      .highlight-count:empty {
+        display: none;
       }
 
-      .section-title {
-        margin: 0 0 10px;
-        font-size: 12px;
+      .icon-btn {
+        margin-left: auto;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border: none;
+        border-radius: 6px;
+        background: transparent;
         color: var(--muted);
-        font-weight: 500;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        transition: color 0.12s ease, background-color 0.12s ease;
+      }
+
+      .icon-btn:hover {
+        color: var(--text);
+        background: var(--hover);
+      }
+
+      .icon-btn:focus-visible,
+      .highlight-item:focus-visible,
+      .footer-action:focus-visible,
+      .retry-btn:focus-visible,
+      .delete-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
       }
 
       .highlights-list {
-        max-height: 220px;
+        max-height: 320px;
         overflow-y: auto;
-        border-radius: 10px;
-        scrollbar-width: thin;
-        scrollbar-color: #8d94a1 transparent;
         /* Firefox draws an overlay scrollbar on top of the scrollport, so a
            list whose items reach the edge gets a thumb over the delete
-           buttons. The padding gives the thumb a lane of its own and the
-           negative margin gives that lane back to the card, so the items
-           stay where they were. */
-        padding-right: 10px;
-        margin-right: -10px;
+           buttons. The wider end padding gives the thumb a lane of its own. */
+        padding: 0 10px 4px 6px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--scrollbar) transparent;
       }
 
       .highlights-list::-webkit-scrollbar,
@@ -159,181 +166,140 @@
 
       .highlights-list::-webkit-scrollbar-thumb,
       body::-webkit-scrollbar-thumb {
-        background: #8d94a1;
+        background: var(--scrollbar);
         border-radius: 999px;
       }
 
       .highlights-list::-webkit-scrollbar-thumb:hover,
       body::-webkit-scrollbar-thumb:hover {
-        background: #6f7786;
+        background: var(--scrollbar-hover);
       }
 
+      /* One entry reads like a row of the minimap's preview card: a thin bar in
+         the highlight's colour beside its text, with no box of its own. */
       .highlight-item {
-        position: relative;
         display: flex;
-        align-items: center;
-        margin-bottom: 8px;
-        border-radius: 12px;
-        background: var(--surface-strong);
-        border: 1px solid var(--border);
-        padding: 8px 28px 8px 12px;
-        padding-left: 14px;
-        line-height: 1.35;
-        word-break: break-word;
-        overflow: hidden;
+        align-items: flex-start;
+        gap: 9px;
+        padding: 7px 4px 7px 8px;
+        border-radius: 6px;
         cursor: pointer;
-        transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        transition: background-color 0.12s ease;
       }
 
       .highlight-item:hover {
-        border-color: var(--accent);
-        box-shadow: var(--shadow-1);
+        background: var(--hover);
       }
 
-      .highlight-item:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 1px;
+      .highlight-item:active {
+        background: var(--press);
       }
 
-      .highlight-item::before {
-        content: "";
-        position: absolute;
-        left: 0;
-        top: 0;
-        bottom: 0;
-        width: 6px;
+      .highlight-bar {
+        flex: none;
+        align-self: stretch;
+        width: 3px;
+        min-height: 1em;
+        border-radius: 2px;
         background: var(--highlight-color, var(--accent));
-        border-radius: 12px 0 0 12px;
+        box-shadow: var(--swatch-edge);
+        forced-color-adjust: none;
       }
 
-      .highlight-item:last-child {
-        margin-bottom: 0;
+      .highlight-body {
+        flex: 1 1 auto;
+        min-width: 0;
       }
 
       .highlight-text {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        overflow: hidden;
+        overflow-wrap: anywhere;
         color: var(--text);
-        font-size: 13px;
       }
 
       /* A highlight whose text is not on the page: the entry stays readable but
          stops looking like something that will jump anywhere. */
       .highlight-item.is-missing {
-        flex-direction: column;
-        align-items: flex-start;
         cursor: default;
-        border-style: dashed;
       }
 
-      .highlight-item.is-missing:hover {
-        border-color: var(--border);
-        box-shadow: none;
+      .highlight-item.is-missing:hover,
+      .highlight-item.is-missing:active {
+        background: none;
       }
 
       .highlight-item.is-missing .highlight-text {
         color: var(--muted);
       }
 
-      .highlight-item.is-missing::before {
-        opacity: 0.4;
+      .highlight-item.is-missing .highlight-bar {
+        background: transparent;
+        box-shadow: inset 0 0 0 1px var(--faint);
       }
 
       .missing-note {
         display: flex;
-        align-items: center;
-        gap: 8px;
-        margin-top: 6px;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: 8px;
+        margin-top: 2px;
         color: var(--muted);
-        font-size: 11px;
+        font-size: 11.5px;
       }
 
       .retry-btn {
-        flex: none;
-        border: 1px solid var(--border);
-        border-radius: 999px;
-        background: var(--surface);
-        color: var(--text);
-        font-size: 11px;
-        font-family: inherit;
-        line-height: 1;
-        padding: 4px 10px;
+        padding: 0;
+        border: none;
+        border-radius: 3px;
+        background: none;
+        color: var(--accent);
+        font: inherit;
+        font-weight: 500;
         cursor: pointer;
-        transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
       }
 
       .retry-btn:hover {
-        border-color: var(--accent);
-        color: var(--accent);
-        background: var(--surface-strong);
-      }
-
-      .retry-btn:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 1px;
+        text-decoration: underline;
       }
 
       .retry-btn[disabled] {
         opacity: 0.6;
         cursor: default;
-      }
-
-      #no-highlights {
-        border: 1px dashed var(--border);
-        border-radius: 12px;
-        background: var(--surface-strong);
-        color: var(--muted);
-        font-size: 13px;
-        text-align: center;
-        padding: 14px 10px;
-      }
-
-      .empty-title {
-        margin: 0;
-      }
-
-      .empty-tips {
-        margin: 10px 0 0;
-        padding-left: 20px;
-        text-align: left;
-        line-height: 1.45;
-      }
-
-      .empty-tips li + li {
-        margin-top: 4px;
-      }
-
-      .empty-guide-link {
-        display: inline-block;
-        margin-top: 10px;
-        color: var(--accent);
-        font-size: 12px;
         text-decoration: none;
       }
 
-      .empty-guide-link:hover {
-        text-decoration: underline;
-      }
-
       .delete-btn {
-        position: absolute;
-        right: 8px;
-        top: 8px;
-        width: 16px;
-        height: 16px;
-        border-radius: 50%;
-        border: 1px solid var(--border);
+        flex: none;
+        width: 22px;
+        height: 22px;
+        margin: -1px 0;
+        padding: 5px;
+        border-radius: 5px;
         display: grid;
         place-items: center;
-        padding: 0;
         cursor: pointer;
-        color: var(--muted);
-        background: var(--surface);
-        opacity: 0.85;
-        transition: opacity 0.18s ease, border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+        color: var(--faint);
+        opacity: 0;
+        transition: opacity 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+      }
+
+      .highlight-item:hover .delete-btn,
+      .highlight-item:focus-within .delete-btn {
+        opacity: 1;
+      }
+
+      .delete-btn:hover {
+        color: var(--danger);
+        background: var(--hover);
       }
 
       .delete-icon {
         display: block;
-        /* Fills the circle's content box rather than taking a fixed size: a
+        /* Fills the button's content box rather than taking a fixed size: a
            size that does not divide evenly leaves half a pixel on one side,
            which reads as the cross sitting off-centre. */
         width: 100%;
@@ -342,150 +308,138 @@
         pointer-events: none;
       }
 
-      .delete-btn:hover {
-        border-color: var(--accent);
-        color: var(--accent);
-        background: var(--surface-strong);
-        opacity: 1;
+      #no-highlights {
+        padding: 6px 10px 12px;
+        color: var(--muted);
+        font-size: 12.5px;
       }
 
-      .actions {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-
-      .btn {
-        width: 100%;
-        min-height: 36px;
-        padding: 8px 10px;
-        border-radius: 10px;
-        border: 1px solid var(--border);
-        background: var(--surface-strong);
-        color: var(--text);
-        font-size: 14px;
-        font-weight: 500;
-        line-height: 1.3;
-        white-space: normal;
-        overflow-wrap: anywhere;
-        text-align: center;
-        cursor: pointer;
-        transition: all 0.2s ease;
-      }
-
-      .btn:hover {
-        transform: translateY(-1px);
-        box-shadow: var(--shadow-1);
-      }
-
-      .btn:disabled {
-        opacity: 0.4;
-        cursor: not-allowed;
-        transform: none;
-        box-shadow: none;
-      }
-
-      .btn-primary {
-        background: var(--surface-strong);
-        color: var(--accent);
-        border-color: rgba(139, 92, 246, 0.45);
-      }
-
-      .btn-primary:hover {
-        filter: none;
-      }
-
-      .toggle-container {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 10px;
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        background: var(--surface-strong);
-        padding: 8px 10px;
-      }
-
-      .toggle-container > label:not(.toggle-switch) {
+      .empty-title {
         margin: 0;
         color: var(--text);
-        font-size: 13px;
+      }
+
+      .empty-tips {
+        margin: 8px 0 0;
+        padding-left: 18px;
+        line-height: 1.5;
+      }
+
+      .empty-tips li + li {
+        margin-top: 3px;
+      }
+
+      .empty-guide-link {
+        display: inline-block;
+        margin-top: 8px;
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      .empty-guide-link:hover {
+        text-decoration: underline;
+      }
+
+      .popup-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 12px;
+        margin-top: 4px;
+        padding: 6px 8px 8px;
+        border-top: 1px solid var(--line);
+      }
+
+      .footer-action {
+        padding: 5px 6px;
+        border: none;
+        border-radius: 6px;
+        background: none;
+        color: var(--text);
+        font: inherit;
+        font-size: 12.5px;
         font-weight: 500;
-        line-height: 1.25;
-        flex: 1 1 auto;
-        min-width: 0;
-      }
-
-      .toggle-switch {
-        position: relative;
-        width: 42px;
-        height: 24px;
-        flex: 0 0 42px;
-        align-self: center;
-      }
-
-      .toggle-switch input {
-        opacity: 0;
-        width: 0;
-        height: 0;
-      }
-
-      .toggle-slider {
-        position: absolute;
-        inset: 0;
-        border-radius: 999px;
-        background: #b8bcc6;
-        transition: all 0.2s ease;
+        text-align: start;
         cursor: pointer;
+        transition: color 0.12s ease, background-color 0.12s ease;
       }
 
-      .toggle-slider::before {
-        content: "";
-        position: absolute;
-        width: 18px;
-        height: 18px;
-        left: 3px;
-        top: 3px;
-        border-radius: 50%;
-        background: #fff;
-        transition: transform 0.2s ease;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      .footer-action:hover {
+        background: var(--hover);
       }
 
-      .toggle-switch input:checked + .toggle-slider {
-        background: var(--accent);
+      #view-all-pages::after {
+        content: " \2192";
       }
 
-      .toggle-switch input:checked + .toggle-slider::before {
-        transform: translateX(18px);
+      #clear-all {
+        color: var(--muted);
+        font-weight: 400;
+      }
+
+      #clear-all:hover {
+        color: var(--danger);
+      }
+
+      #clear-all:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+
+      #clear-all:disabled:hover {
+        color: var(--muted);
+        background: none;
       }
 
       @media (pointer: coarse) {
         body {
           width: auto;
           min-width: 300px;
+          font-size: 14px;
         }
 
-        .btn {
-          min-height: 44px;
-          font-size: 15px;
+        .highlight-item {
+          padding: 10px 4px 10px 8px;
         }
 
-        .toggle-container {
-          min-height: 48px;
+        .highlight-item:hover {
+          background: none;
+        }
+
+        /* No hover on touch, so the delete control has to be there to find. */
+        .delete-btn {
+          width: 32px;
+          height: 32px;
+          margin: -6px 0;
+          padding: 10px;
+          opacity: 1;
+        }
+
+        .footer-action {
+          min-height: 40px;
+          padding: 8px 10px;
+          font-size: 14px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .highlight-item,
+        .delete-btn,
+        .icon-btn,
+        .footer-action {
+          transition: none;
         }
       }
     </style>
   </head>
   <body>
-    <div class="popup-shell">
-      <header class="popup-header">
-        <div class="brand">
-          <img class="brand-icon" src="images/icon48.png" alt="" aria-hidden="true" />
-          <h1 data-i18n="popupTitle">Marks</h1>
-        </div>
-        <button id="open-settings" class="icon-btn" data-i18n-title="settingsIconLabel" title="Settings">
-          <svg
+    <header class="popup-header">
+      <img class="brand-icon" src="images/icon48.png" alt="" aria-hidden="true" />
+      <h1 data-i18n="popupTitle">Marks</h1>
+      <span id="highlight-count" class="highlight-count"></span>
+      <button id="open-settings" class="icon-btn" data-i18n-title="settingsIconLabel" title="Settings">
+        <svg
             width="19"
             height="19"
             viewBox="0 0 24 24"
@@ -495,38 +449,42 @@
           >
             <path d="M19.43 12.98a7.9 7.9 0 0 0 .04-.98c0-.33-.02-.65-.07-.97l2.11-1.65a.5.5 0 0 0 .12-.64l-2-3.46a.5.5 0 0 0-.6-.22l-2.49 1a7.5 7.5 0 0 0-1.68-.98l-.38-2.65a.5.5 0 0 0-.5-.43h-4a.5.5 0 0 0-.5.43l-.38 2.65a7.5 7.5 0 0 0-1.68.98l-2.49-1a.5.5 0 0 0-.6.22l-2 3.46a.5.5 0 0 0 .12.64l2.11 1.65c-.05.32-.07.64-.07.97 0 .33.02.65.07.97l-2.11 1.65a.5.5 0 0 0-.12.64l2 3.46a.5.5 0 0 0 .6.22l2.49-1c.52.4 1.08.73 1.68.98l.38 2.65a.5.5 0 0 0 .5.43h4a.5.5 0 0 0 .5-.43l.38-2.65c.6-.25 1.16-.58 1.68-.98l2.49 1a.5.5 0 0 0 .6-.22l2-3.46a.5.5 0 0 0-.12-.64l-2.11-1.65ZM12 15.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4Z" />
           </svg>
-        </button>
-      </header>
+      </button>
+    </header>
 
-      <p class="description" data-i18n="popupDescription">Select text on a web page and pick a color from the color palette to highlight it.</p>
-
-      <section class="section-card">
-        <h2 class="section-title" data-i18n="currentPageHighlights">Current Page Highlights</h2>
-        <div id="highlights-container" class="highlights-list">
-          <div id="no-highlights">
-            <p class="empty-title" data-i18n="noHighlights">No highlighted text on this page.</p>
-            <ol class="empty-tips">
-              <li data-i18n="popupTipSelect">Select text on the page - the selection icon appears.</li>
-              <li data-i18n="popupTipPick">Click the icon and pick a color from the palette.</li>
-              <li data-i18n="popupTipManage">Click a highlight to change its color or remove it.</li>
-            </ol>
-            <a
-              class="empty-guide-link"
-              href="onboarding.html"
-              target="_blank"
-              rel="noopener"
-              data-i18n="popupGuideLink"
-              >See the full guide</a
-            >
-          </div>
+    <main>
+      <h2 class="visually-hidden" data-i18n="currentPageHighlights">Current Page Highlights</h2>
+      <div id="highlights-container" class="highlights-list">
+        <div id="no-highlights">
+          <p class="empty-title" data-i18n="noHighlights">No highlighted text on this page.</p>
+          <ol class="empty-tips">
+            <li data-i18n="popupTipSelect">Select text on the page - the selection icon appears.</li>
+            <li data-i18n="popupTipPick">Click the icon and pick a color from the palette.</li>
+            <li data-i18n="popupTipManage">Click a highlight to change its color or remove it.</li>
+          </ol>
+          <a
+            class="empty-guide-link"
+            href="onboarding.html"
+            target="_blank"
+            rel="noopener"
+            data-i18n="popupGuideLink"
+            >See the full guide</a
+          >
         </div>
-      </section>
+      </div>
+    </main>
 
-      <section class="section-card actions">
-        <button id="view-all-pages" class="btn btn-primary" data-i18n="viewAllPages">Highlighted Pages List</button>
-        <button id="clear-all" class="btn" data-i18n="deleteAllHighlights">Delete All Highlights</button>
-      </section>
-    </div>
+    <footer class="popup-footer">
+      <button id="view-all-pages" type="button" class="footer-action" data-i18n="viewAllPages">Highlighted Pages List</button>
+      <button
+        id="clear-all"
+        type="button"
+        class="footer-action"
+        data-i18n="popupClearAll"
+        data-i18n-title="deleteAllHighlights"
+        title="Delete All Highlights On Page"
+      >Delete all</button>
+    </footer>
 
     <script type="module" src="popup.js"></script>
   </body>
