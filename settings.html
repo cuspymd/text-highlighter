@@ -4,36 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title data-i18n="settingsTitle">Settings</title>
+    <link rel="stylesheet" href="shared/tokens.css" />
     <link rel="stylesheet" href="shared/modal.css" />
     <link rel="stylesheet" href="content-scripts/color-picker.css" />
     <style>
-      :root {
-        --bg: #ffffff;
-        --surface: #f5f5f7;
-        --surface-strong: #ffffff;
-        --text: #1b1b1f;
-        --muted: #64646b;
-        --border: #e1e1e6;
-        --accent: #8b5cf6;
-        --shadow-1: 0 2px 8px rgba(0, 0, 0, 0.05);
-        --shadow-2: 0 8px 32px rgba(0, 0, 0, 0.12);
-        --danger: #ef4444;
-      }
-
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #121212;
-          --surface: #1c1c1e;
-          --surface-strong: #222226;
-          --text: #f4f4f5;
-          --muted: #ababba;
-          --border: #36363c;
-          --accent: #a78bfa;
-          --shadow-1: 0 2px 8px rgba(0, 0, 0, 0.25);
-          --shadow-2: 0 8px 32px rgba(0, 0, 0, 0.42);
-        }
-      }
-
       * {
         box-sizing: border-box;
       }
@@ -43,23 +17,40 @@
         padding: 14px;
         background: var(--bg);
         color: var(--text);
-        font-family: Inter, "Segoe UI Variable", "Segoe UI", -apple-system, sans-serif;
+        font-family: var(--font-sans);
         font-size: 14px;
       }
 
       .settings-shell {
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: 18px;
         max-width: 440px;
         margin: 0 auto;
       }
 
       .settings-header {
         display: flex;
-        align-items: center;
+        align-items: baseline;
+        justify-content: space-between;
         gap: 8px;
-        margin-bottom: 4px;
+      }
+
+      .header-link {
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: none;
+        border-radius: 4px;
+      }
+
+      .header-link:hover {
+        text-decoration: underline;
+      }
+
+      .header-link:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
       }
 
       h1 {
@@ -69,12 +60,11 @@
         letter-spacing: 0.01em;
       }
 
-      .section-card {
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        background: var(--surface);
-        box-shadow: var(--shadow-1);
-        padding: 16px;
+      /* A section is a titled group on the page itself, with a hairline
+         between groups, as the popup and the pages list draw theirs. */
+      .section-card + .section-card {
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
       }
 
       .section-heading {
@@ -104,7 +94,7 @@
         justify-content: space-between;
         gap: 10px;
         padding: 10px 0;
-        border-bottom: 1px solid var(--border);
+        border-bottom: 1px solid var(--line);
       }
       .toggle-container:last-child {
         border-bottom: none;
@@ -265,21 +255,16 @@
       }
 
       .btn:hover {
-        background: var(--surface);
+        background: var(--hover);
       }
 
       .btn-primary {
         color: var(--accent);
-        border-color: rgba(139, 92, 246, 0.45);
+        border-color: var(--accent-border);
       }
 
       .btn-primary:hover {
-        background: rgba(139, 92, 246, 0.05);
-      }
-
-      .btn-link {
-        display: inline-block;
-        text-decoration: none;
+        background: var(--accent-tint);
       }
 
       /* Custom Colors */
@@ -289,7 +274,7 @@
         justify-content: space-between;
         gap: 12px;
         padding: 10px 0;
-        border-bottom: 1px solid var(--border);
+        border-bottom: 1px solid var(--line);
       }
       .color-row:last-child {
         border-bottom: none;
@@ -334,8 +319,7 @@
       }
 
       .color-name:hover {
-        background-color: var(--surface-strong);
-        border-color: var(--border);
+        background-color: var(--hover);
       }
 
       .color-name-input {
@@ -380,7 +364,7 @@
         color: var(--accent);
         padding: 3px 10px;
         border-radius: 999px;
-        background: rgba(139, 92, 246, 0.1);
+        background: var(--accent-tint);
       }
 
       .reorder-actions {
@@ -468,7 +452,7 @@
         transition: all 0.2s ease;
       }
       .btn-icon:hover {
-        background: var(--surface-strong);
+        background: var(--hover);
         color: var(--text);
       }
 
@@ -486,7 +470,7 @@
         transition: all 0.2s ease;
       }
       .btn-move:hover:not(:disabled) {
-        background: var(--surface-strong);
+        background: var(--hover);
         color: var(--text);
       }
       .btn-move:disabled {
@@ -496,13 +480,12 @@
 
       .btn-danger:hover {
         color: var(--danger);
-        border-color: rgba(239, 68, 68, 0.3);
-        background: rgba(239, 68, 68, 0.05);
+        border-color: var(--danger-border);
+        background: var(--danger-tint);
       }
 
       #add-custom-color-btn {
         margin-top: 12px;
-        width: 100%;
       }
 
       /* Shortcuts */
@@ -511,15 +494,18 @@
         align-items: center;
         justify-content: space-between;
         padding: 12px 0;
-        border-bottom: 1px solid var(--border);
+        border-bottom: 1px solid var(--line);
       }
       .shortcut-row:last-child {
         border-bottom: none;
       }
 
+      /* align-items: a row with no colour select beside it would otherwise
+         stretch its key badge to the full width. */
       .shortcut-info {
         display: flex;
         flex-direction: column;
+        align-items: flex-start;
         gap: 4px;
       }
 
@@ -532,11 +518,20 @@
       .key-badge {
         font-family: monospace;
         font-size: 12px;
-        background: var(--surface-strong);
+        background: var(--surface);
         border: 1px solid var(--border);
         padding: 2px 6px;
         border-radius: 4px;
         display: inline-block;
+      }
+
+      /* No key yet is a note, not a key: no keycap around it. */
+      .key-badge.is-unassigned {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--muted);
+        font-family: inherit;
       }
 
       .shortcut-select {
@@ -578,6 +573,10 @@
       }
 
       /* Cloud Sync */
+      #cloud-sync-setup {
+        margin-top: 12px;
+      }
+
       .cloud-sync-pair-row {
         display: flex;
         gap: 8px;
@@ -608,7 +607,7 @@
         align-items: center;
         gap: 8px;
         padding: 10px 0;
-        border-bottom: 1px solid var(--border);
+        border-bottom: 1px solid var(--line);
       }
 
       .cloud-sync-code-row > span {
@@ -733,12 +732,12 @@
       }
 
       .color-picker-modal .color-picker-apply {
-        border-color: rgba(139, 92, 246, 0.45);
+        border-color: var(--accent-border);
         color: var(--accent);
       }
 
       .color-picker-modal .color-picker-apply:hover:not(:disabled) {
-        background: rgba(139, 92, 246, 0.08);
+        background: var(--accent-tint);
       }
 
       /* Dragging a slider must not scroll the page under it. */
@@ -753,6 +752,14 @@
     <div class="settings-shell">
       <header class="settings-header">
         <h1 data-i18n="settingsTitle">Settings</h1>
+        <a
+          class="header-link"
+          href="onboarding.html"
+          target="_blank"
+          rel="noopener"
+          data-i18n="openGuide"
+          >View Usage Guide</a
+        >
       </header>
 
       <!-- General Section -->
@@ -897,7 +904,12 @@
 
       <!-- Keyboard Shortcuts Section -->
       <section class="section-card" id="shortcuts-section">
-        <h2 class="section-title" data-i18n="shortcutsSection">Keyboard Shortcuts</h2>
+        <div class="section-heading">
+          <h2 class="section-title" data-i18n="shortcutsSection">Keyboard Shortcuts</h2>
+          <button id="open-shortcut-settings-btn" class="btn-icon" type="button" data-i18n="changeShortcuts">
+            Change Shortcuts
+          </button>
+        </div>
         <div id="shortcuts-list"></div>
         <p class="hint-text" data-i18n="shortcutHint">
           Key combinations can be changed in browser shortcut settings
@@ -905,18 +917,6 @@
         </p>
       </section>
 
-      <!-- Help Section -->
-      <section class="section-card">
-        <h2 class="section-title" data-i18n="helpSection">Help</h2>
-        <a
-          class="btn btn-primary btn-link"
-          href="onboarding.html"
-          target="_blank"
-          rel="noopener"
-          data-i18n="openGuide"
-          >View Usage Guide</a
-        >
-      </section>
     </div>
     <!-- The colour picker the in-page controls use, and the maths it needs. -->
     <script src="content-scripts/color-core.js"></script>

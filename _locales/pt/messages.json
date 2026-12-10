@@ -345,6 +345,9 @@
   "notAssigned": {
     "message": "(Não atribuído)"
   },
+  "changeShortcuts": {
+    "message": "Alterar atalhos"
+  },
   "shortcutHint": {
     "message": "As combinações de teclas podem ser alteradas nas configurações de atalhos do navegador (Chrome: chrome://extensions/shortcuts, Firefox: about:addons)."
   },

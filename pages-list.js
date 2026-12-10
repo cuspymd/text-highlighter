@@ -81,6 +81,8 @@ document.addEventListener('DOMContentLoaded', function () {
   const copyIconPath = 'M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1Zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16H8V7h11v14Z';
   const expandAllIconPath = 'M7 5h10v2H7V5Zm-4 4h18v2H3V9Zm4 4h10v2H7v-2Zm-4 4h18v2H3v-2Z';
   const collapseAllIconPath = 'M3 5h18v2H3V5Zm4 4h10v2H7V9Zm-4 4h18v2H3v-2Zm4 4h10v2H7v-2Z';
+  const chevronIconPath = 'M9.3 6.3 10.7 4.9 17.8 12l-7.1 7.1-1.4-1.4 5.7-5.7-5.7-5.7Z';
+  const deleteIconPath = 'M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12Zm13-15h-3.5l-1-1h-5l-1 1H5v2h14V4Z';
 
   function createCopyIcon() {
     return createIconSvg(copyIconPath, { hidden: true });
@@ -319,15 +321,29 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (!expand) {
       highlightsContainer.style.display = 'none';
-      detailsButton.textContent = getMessage('showDetails', 'Show Details');
+      setIconButtonLabel(detailsButton, getMessage('showDetails', 'Show Details'));
       detailsButton.setAttribute('aria-expanded', 'false');
       return;
     }
 
     renderPageHighlights(page, highlightsContainer, searchTerm, showAll);
     highlightsContainer.style.display = 'block';
-    detailsButton.textContent = getMessage('hideDetails', 'Hide');
+    setIconButtonLabel(detailsButton, getMessage('hideDetails', 'Hide'));
     detailsButton.setAttribute('aria-expanded', 'true');
+  }
+
+  function setIconButtonLabel(button, label) {
+    button.title = label;
+    button.setAttribute('aria-label', label);
+  }
+
+  function createIconButton(className, pathData, label) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = className;
+    button.replaceChildren(createIconSvg(pathData, { hidden: true }));
+    setIconButtonLabel(button, label);
+    return button;
   }
 
   // Search functionality
@@ -480,11 +496,24 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         // Build DOM safely to avoid XSS (no innerHTML)
+        // One header row: fold, favicon, the title (which opens the page), the
+        // highlight count, then copy and delete. The popup draws its rows the
+        // same way, with the quiet actions at the end.
         const infoContainer = document.createElement('div');
         infoContainer.className = 'page-info-container';
 
         const titleRow = document.createElement('div');
         titleRow.className = 'page-title-row';
+
+        const highlightsDiv = document.createElement('div');
+        highlightsDiv.className = 'page-highlights';
+        highlightsDiv.id = `page-highlights-${++pageHighlightsIdCounter}`;
+        highlightsDiv.style.display = 'none';
+
+        const detailsBtn = createIconButton('page-icon-btn btn-details', chevronIconPath,
+          getMessage('showDetails', 'Show Details'));
+        detailsBtn.setAttribute('aria-expanded', 'false');
+        detailsBtn.setAttribute('aria-controls', highlightsDiv.id);
 
         const favicon = document.createElement('img');
         favicon.className = 'page-favicon';
@@ -497,23 +526,23 @@ document.addEventListener('DOMContentLoaded', function () {
           }
         }, { once: true });
 
-        const titleDiv = document.createElement('div');
-        titleDiv.className = 'page-title';
-        appendHighlightedText(titleDiv, pageTitle, currentSearchTerm);
+        const titleBtn = document.createElement('button');
+        titleBtn.type = 'button';
+        titleBtn.className = 'page-title btn-view';
+        titleBtn.title = getMessage('openPage', 'Open Page');
+        appendHighlightedText(titleBtn, pageTitle, currentSearchTerm);
 
-        // The search matches titles and highlight text only, so marking the URL
-        // would claim a match the filter never made.
-        const urlDiv = document.createElement('div');
-        urlDiv.className = 'page-url';
-        urlDiv.textContent = page.url;
-        urlDiv.title = page.url;
+        const countLabel = getMessage('highlightCount', 'Highlights');
+        const countSpan = document.createElement('span');
+        countSpan.className = 'page-count';
+        countSpan.title = countLabel;
+        const countHidden = document.createElement('span');
+        countHidden.className = 'visually-hidden';
+        countHidden.textContent = `${countLabel}: `;
+        countSpan.append(countHidden, String(page.highlightCount ?? 0));
 
-        const infoDiv = document.createElement('div');
-        infoDiv.className = 'page-info';
-        infoDiv.textContent = `${getMessage('highlightCount', 'Highlights')}: ${page.highlightCount ?? 0} · ${getMessage('lastUpdated', 'Last Updated')}: ${lastUpdated}`;
+        titleRow.append(detailsBtn, favicon, titleBtn, countSpan);
 
-        titleRow.appendChild(favicon);
-        titleRow.appendChild(titleDiv);
         const pageCopyCount = copyableHighlights(page.highlights).length;
         if (pageCopyCount > 0) {
           const copyPageBtn = document.createElement('button');
@@ -531,6 +560,22 @@ document.addEventListener('DOMContentLoaded', function () {
             );
           });
         }
+        const deleteBtn = createIconButton('page-icon-btn btn-delete', deleteIconPath,
+          getMessage('deletePage', 'Delete'));
+        titleRow.appendChild(deleteBtn);
+
+        // The search matches titles and highlight text only, so marking the URL
+        // would claim a match the filter never made.
+        const urlDiv = document.createElement('div');
+        urlDiv.className = 'page-url';
+        urlDiv.textContent = page.url;
+        urlDiv.title = page.url;
+
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'page-info';
+        infoDiv.textContent = lastUpdated;
+        infoDiv.title = getMessage('lastUpdated', 'Last Updated');
+
         const metaRow = document.createElement('div');
         metaRow.className = 'page-meta';
         metaRow.appendChild(urlDiv);
@@ -547,33 +592,7 @@ document.addEventListener('DOMContentLoaded', function () {
           infoContainer.appendChild(label);
         }
 
-        const actionsDiv = document.createElement('div');
-        actionsDiv.className = 'page-actions';
-
-        const detailsBtn = document.createElement('button');
-        detailsBtn.className = 'btn btn-details';
-        detailsBtn.textContent = getMessage('showDetails', 'Show Details');
-        detailsBtn.setAttribute('aria-expanded', 'false');
-        actionsDiv.appendChild(detailsBtn);
-
-        const viewBtn = document.createElement('button');
-        viewBtn.className = 'btn btn-view';
-        viewBtn.textContent = getMessage('openPage', 'Open Page');
-        actionsDiv.appendChild(viewBtn);
-
-        const deleteBtn = document.createElement('button');
-        deleteBtn.className = 'btn btn-delete';
-        deleteBtn.textContent = getMessage('deletePage', 'Delete');
-        actionsDiv.appendChild(deleteBtn);
-
-        const highlightsDiv = document.createElement('div');
-        highlightsDiv.className = 'page-highlights';
-        highlightsDiv.id = `page-highlights-${++pageHighlightsIdCounter}`;
-        highlightsDiv.style.display = 'none';
-        detailsBtn.setAttribute('aria-controls', highlightsDiv.id);
-
         pageItem.appendChild(infoContainer);
-        pageItem.appendChild(actionsDiv);
         pageItem.appendChild(highlightsDiv);
 
         pagesContainer.appendChild(pageItem);
@@ -583,24 +602,20 @@ document.addEventListener('DOMContentLoaded', function () {
           setPageDetailsExpanded(pageItem, page, true, currentSearchTerm, expandAllActive);
         }
 
-        // Page details button event
-        pageItem.querySelector('.btn-details').addEventListener('click', function () {
+        detailsBtn.addEventListener('click', function () {
           expandAllActive = false;
-          const highlightsContainer = pageItem.querySelector('.page-highlights');
-          const isExpanded = highlightsContainer.style.display === 'block';
+          const isExpanded = highlightsDiv.style.display === 'block';
           setPageDetailsExpanded(pageItem, page, !isExpanded, currentSearchTerm);
           updateExpandCollapseAllButtonState();
         });
 
-        // Open page button event
-        pageItem.querySelector('.btn-view').addEventListener('click', function () {
+        titleBtn.addEventListener('click', function () {
           browserAPI.tabs.create({ url: page.url });
         });
 
-        // Delete page button event
-        pageItem.querySelector('.btn-delete').addEventListener('click', async function () {
+        deleteBtn.addEventListener('click', async function () {
           const confirmMessage = getMessage('confirmDeletePage', 'Delete all highlights for this page?');
-          const confirmed = await showConfirmModal(confirmMessage);
+          const confirmed = await showConfirmModal(confirmMessage, { danger: true });
           if (confirmed) {
             deletePageHighlights(page.url);
           }
@@ -822,7 +837,7 @@ document.addEventListener('DOMContentLoaded', function () {
           const overlap = importUrls.filter(url => existingUrls.includes(url));
           if (overlap.length > 0) {
             const confirmMsg = getMessage('importOverwriteConfirm', 'Some pages already have highlights. Existing highlights for those pages will be deleted and replaced with imported data. Proceed?');
-            const proceed = await showConfirmModal(confirmMsg);
+            const proceed = await showConfirmModal(confirmMsg, { danger: true });
             if (!proceed) return;
           }
 
@@ -939,7 +954,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (deleteAllBtn) {
     deleteAllBtn.addEventListener('click', async function () {
       const confirmMessage = getMessage('confirmDeleteAllPages', 'Delete ALL highlighted pages?');
-      const confirmed = await showConfirmModal(confirmMessage);
+      const confirmed = await showConfirmModal(confirmMessage, { danger: true });
       if (confirmed) {
         deleteAllPages();
       }

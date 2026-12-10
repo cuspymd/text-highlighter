@@ -1,4 +1,4 @@
-import { showConfirmModal, showAlertModal } from '../shared/modal.js';
+import { showConfirmModal, showAlertModal, createLocalizedModalHelpers } from '../shared/modal.js';
 
 describe('shared modal', () => {
   beforeEach(() => {
@@ -37,6 +37,29 @@ describe('shared modal', () => {
 
     await expect(promise).resolves.toBe(false);
     expect(document.querySelector('.custom-modal')).toBeNull();
+  });
+
+  it('marks the confirm button as dangerous only when asked to', async () => {
+    const plain = showConfirmModal({ message: 'Continue?' });
+    expect(document.querySelector('.modal-confirm').classList.contains('modal-danger')).toBe(false);
+    document.querySelector('.modal-cancel').click();
+    await plain;
+
+    const danger = showConfirmModal({ message: 'Delete it?', danger: true });
+    expect(document.querySelector('.modal-confirm').classList.contains('modal-danger')).toBe(true);
+    document.querySelector('.modal-confirm').click();
+    await expect(danger).resolves.toBe(true);
+  });
+
+  it('passes danger through the localized helper', async () => {
+    const { showConfirmModal: localized } = createLocalizedModalHelpers(key => key);
+    const promise = localized('Delete it?', { danger: true });
+
+    const confirm = document.querySelector('.modal-confirm');
+    expect(confirm.classList.contains('modal-danger')).toBe(true);
+    expect(confirm.textContent).toBe('ok');
+    confirm.click();
+    await expect(promise).resolves.toBe(true);
   });
 
   it('resolves on OK click for alert modal', async () => {

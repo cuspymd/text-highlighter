@@ -21,7 +21,13 @@ function removeModal(modal) {
   }
 }
 
-export function showConfirmModal({ message, confirmText = 'OK', cancelText = 'Cancel' }) {
+/**
+ * Ask the user to confirm. Pass `danger: true` when confirming deletes or
+ * overwrites something that cannot be brought back: the confirm button then
+ * takes the danger colour instead of the accent, so it does not read as an
+ * ordinary "OK".
+ */
+export function showConfirmModal({ message, confirmText = 'OK', cancelText = 'Cancel', danger = false }) {
   return new Promise((resolve) => {
     const { modal, overlay, content } = createModal();
     let closed = false;
@@ -45,7 +51,7 @@ export function showConfirmModal({ message, confirmText = 'OK', cancelText = 'Ca
     buttonsDiv.className = 'modal-buttons';
 
     const confirmBtn = document.createElement('button');
-    confirmBtn.className = 'modal-btn modal-confirm';
+    confirmBtn.className = danger ? 'modal-btn modal-confirm modal-danger' : 'modal-btn modal-confirm';
     confirmBtn.textContent = confirmText;
 
     const cancelBtn = document.createElement('button');
@@ -113,11 +119,12 @@ export function showAlertModal({ message, okText = 'OK' }) {
 
 export function createLocalizedModalHelpers(getMessage) {
   return {
-    showConfirmModal(message) {
+    showConfirmModal(message, { danger = false } = {}) {
       return showConfirmModal({
         message,
         confirmText: getMessage('ok', 'OK'),
-        cancelText: getMessage('cancel', 'Cancel')
+        cancelText: getMessage('cancel', 'Cancel'),
+        danger
       });
     },
     showAlertModal(message) {

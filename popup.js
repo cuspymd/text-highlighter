@@ -106,6 +106,8 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     // Enable/disable clear-all button based on highlight count
     clearAllBtn.disabled = highlights.length === 0;
+    // With nothing to delete the action is noise beside the empty-state tips.
+    clearAllBtn.hidden = highlights.length === 0;
     highlightCount.textContent = highlights.length > 0 ? `· ${highlights.length}` : '';
 
     // Display highlight list (group basis)
@@ -181,7 +183,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             browserAPI.i18n.getMessage('confirmDeleteHighlight') ||
             browserAPI.i18n.getMessage('confirmDeletePage') ||
             'Delete this highlight?';
-          const confirmed = await showConfirmModal(confirmMessage);
+          const confirmed = await showConfirmModal(confirmMessage, { danger: true });
           if (confirmed) {
             await deleteHighlight(group.groupId, currentUrl);
           }
@@ -340,7 +342,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   clearAllBtn.addEventListener('click', async function () {
     debugLog('Clearing all highlights');
     const confirmMessage = browserAPI.i18n.getMessage('confirmClearAll');
-    const confirmed = await showConfirmModal(confirmMessage);
+    const confirmed = await showConfirmModal(confirmMessage, { danger: true });
     if (confirmed) {
       const tab = await getActiveTab();
       const currentUrl = tab.url;

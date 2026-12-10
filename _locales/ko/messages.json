@@ -345,6 +345,9 @@
   "notAssigned": {
     "message": "(미배정)"
   },
+  "changeShortcuts": {
+    "message": "단축키 변경"
+  },
   "shortcutHint": {
     "message": "키 조합은 브라우저 단축키 설정에서 변경할 수 있습니다 (Chrome: chrome://extensions/shortcuts, Firefox: about:addons)."
   },

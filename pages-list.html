@@ -4,40 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title data-i18n="pagesListTitle">Highlighted Pages List</title>
+    <link rel="stylesheet" href="shared/tokens.css" />
     <link rel="stylesheet" href="shared/modal.css" />
     <style>
-      :root {
-        --bg: #ffffff;
-        --surface: #f5f5f7;
-        --surface-strong: #ffffff;
-        --text: #1b1b1f;
-        --muted: #666772;
-        --border: #e1e1e8;
-        --accent: #8b5cf6;
-        --danger: #d43a2f;
-        --shadow-1: 0 2px 8px rgba(0, 0, 0, 0.05);
-        --shadow-2: 0 8px 32px rgba(0, 0, 0, 0.12);
-        --row-hover: rgba(0, 0, 0, 0.045);
-        --swatch-edge: inset 0 0 0 0.5px rgba(0, 0, 0, 0.2);
-      }
-
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #121212;
-          --surface: #1c1c1e;
-          --surface-strong: #242428;
-          --text: #f4f4f5;
-          --muted: #a9a9b4;
-          --border: #383842;
-          --accent: #a78bfa;
-          --danger: #ff6b63;
-          --shadow-1: 0 2px 8px rgba(0, 0, 0, 0.25);
-          --shadow-2: 0 8px 32px rgba(0, 0, 0, 0.42);
-          --row-hover: rgba(255, 255, 255, 0.06);
-          --swatch-edge: inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
-        }
-      }
-
       * {
         box-sizing: border-box;
       }
@@ -47,10 +16,13 @@
       }
 
       body {
-        font-family: Inter, "Segoe UI Variable", "Segoe UI", -apple-system, sans-serif;
+        font-family: var(--font-sans);
         margin: 0;
+        /* The background is drawn on body: without this it ends where the list
+           does, and the accent wash stops in a hard line halfway down. */
+        min-height: 100vh;
         color: var(--text);
-        background: radial-gradient(circle at top right, rgba(139, 92, 246, 0.12), transparent 35%), var(--bg);
+        background: radial-gradient(circle at top right, color-mix(in srgb, var(--accent) 12%, transparent), transparent 35%), var(--bg);
       }
 
       .page-wrap {
@@ -73,15 +45,11 @@
       }
 
       .toolbar {
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        background: var(--surface);
-        box-shadow: var(--shadow-1);
-        padding: 10px;
         display: flex;
-        gap: 8px;
+        gap: 6px;
         flex-wrap: wrap;
-        margin-bottom: 16px;
+        align-items: center;
+        margin-bottom: 12px;
       }
 
       .search-section {
@@ -103,77 +71,91 @@
 
       .search-input {
         width: 100%;
-        height: 38px;
-        border-radius: 10px;
+        height: 36px;
+        border-radius: 8px;
         border: 1px solid transparent;
-        background: var(--surface-strong);
+        background: var(--surface);
         padding: 0 12px 0 34px;
         color: var(--text);
+        font: inherit;
         font-size: 14px;
-        transition: all 0.2s ease;
+        transition: border-color 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
       }
 
       .search-input:focus {
         outline: none;
+        background: var(--surface-strong);
         border-color: var(--accent);
-        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+        box-shadow: 0 0 0 3px var(--accent-ring);
       }
 
       .action-buttons {
         display: flex;
-        gap: 6px;
+        gap: 2px;
         align-items: center;
       }
 
-      .icon-btn {
-        height: 36px;
-        border: 1px solid var(--border);
-        border-radius: 9px;
-        background: var(--surface-strong);
-        color: var(--text);
+      /* Toolbar and row icons: no box until hovered, as in the popup. */
+      .icon-btn,
+      .page-icon-btn {
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
         cursor: pointer;
-        transition: all 0.18s ease;
+        transition: color 0.12s ease, background-color 0.12s ease, opacity 0.12s ease;
       }
 
       .icon-btn {
         width: 36px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0;
+        height: 36px;
+        border-radius: 8px;
       }
 
-      .icon-btn svg {
+      .page-icon-btn {
+        flex: none;
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+      }
+
+      .icon-btn svg,
+      .page-icon-btn svg {
         width: 16px;
         height: 16px;
         fill: currentColor;
       }
 
-      .icon-btn:hover {
-        transform: translateY(-1px);
-        box-shadow: var(--shadow-1);
+      .icon-btn:hover,
+      .page-icon-btn:hover {
+        color: var(--text);
+        background: var(--hover);
+      }
+
+      .icon-btn:active,
+      .page-icon-btn:active {
+        background: var(--press);
+      }
+
+      .icon-btn:focus-visible,
+      .page-icon-btn:focus-visible,
+      .page-title:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
       }
 
       .icon-btn:disabled {
-        cursor: not-allowed;
-        opacity: 0.45;
-        transform: none;
-        box-shadow: none;
+        cursor: default;
+        opacity: 0.4;
+        background: transparent;
+        color: var(--muted);
       }
 
-      .btn-delete-all {
+      .btn-delete-all:hover:not(:disabled),
+      .btn-delete:hover {
         color: var(--danger);
-        border-color: rgba(212, 58, 47, 0.35);
-      }
-
-      .btn-refresh {
-        color: var(--accent);
-        border-color: rgba(139, 92, 246, 0.45);
-      }
-
-      .btn-expand-all {
-        color: var(--accent);
-        border-color: rgba(139, 92, 246, 0.35);
       }
 
       .more-menu-container {
@@ -229,55 +211,115 @@
       }
 
       .sort-active,
-      .active {
-        background: rgba(139, 92, 246, 0.16);
-        border-color: rgba(139, 92, 246, 0.62);
+      .active,
+      .icon-btn[aria-pressed="true"] {
+        background: var(--accent-tint-strong);
         color: var(--accent);
       }
 
       .page-grid {
         display: grid;
         grid-template-columns: 1fr;
-        gap: 12px;
       }
 
+      /* A page is a row of the list, not a card: a hairline between pages,
+         the way the popup separates its footer. */
       .page-item {
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        background: var(--surface);
-        box-shadow: var(--shadow-1);
-        padding: 12px;
+        padding: 10px 0 12px;
+        border-bottom: 1px solid var(--line);
         min-width: 0;
-      }
-
-      .page-info-container {
-        margin-bottom: 10px;
       }
 
       .page-title-row {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 6px;
         min-width: 0;
-        margin-bottom: 5px;
+      }
+
+      .btn-details svg {
+        transition: transform 0.15s ease;
+      }
+
+      .btn-details[aria-expanded="true"] svg {
+        transform: rotate(90deg);
       }
 
       .page-favicon {
         width: 16px;
         height: 16px;
+        margin: 0 2px;
         border-radius: 4px;
         flex-shrink: 0;
       }
 
       .page-title {
-        flex: 1 1 auto;
+        flex: 0 1 auto;
         min-width: 0;
+        padding: 2px 4px;
+        margin: 0 -4px;
+        border: 0;
+        border-radius: 4px;
+        background: none;
+        color: var(--text);
+        font: inherit;
         font-size: 15px;
         font-weight: 600;
+        text-align: start;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        margin-bottom: 0;
+        cursor: pointer;
+      }
+
+      .page-title:hover {
+        color: var(--accent);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      .page-count {
+        flex: none;
+        margin-right: auto;
+        color: var(--muted);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      /* Copy and delete act on the whole page and are used far less than
+         reading it, so they wait for the pointer or the keyboard to reach the
+         row. Keyboard focus only: a mouse click on the fold button leaves focus
+         on it, and :focus-within would then keep them up after the pointer has
+         gone. A copy that is still showing its "copied" state stays up. */
+      .page-title-row .copy-page-btn,
+      .btn-delete {
+        opacity: 0;
+      }
+
+      .page-item:hover .copy-page-btn,
+      .page-item:hover .btn-delete,
+      .page-item:has(:focus-visible) .copy-page-btn,
+      .page-item:has(:focus-visible) .btn-delete,
+      .copy-page-btn.is-copied {
+        opacity: 1;
+      }
+
+      /* Indented to start under the title: chevron, gap, favicon, gap. */
+      .page-meta,
+      .title-match-label {
+        padding-left: 58px;
       }
 
       .page-meta {
@@ -291,7 +333,7 @@
       .page-url {
         flex: 1 1 240px;
         min-width: 0;
-        font-size: 11px;
+        font-size: 12px;
         color: var(--muted);
         white-space: nowrap;
         overflow: hidden;
@@ -301,74 +343,38 @@
       .page-info {
         /* Shrinkable: on its own wrapped line it must take the line width
            rather than its max-content width, or a long localized timestamp
-           runs past the card edge. */
+           runs past the row edge. */
         flex: 0 1 auto;
         min-width: 0;
-        font-size: 11px;
+        font-size: 12px;
         color: var(--muted);
+        font-variant-numeric: tabular-nums;
         overflow-wrap: anywhere;
         word-break: break-word;
       }
 
-      .page-actions {
-        display: flex;
-        gap: 10px;
-        margin-bottom: 10px;
-        flex-wrap: wrap;
-      }
-
+      /* Text buttons inside a page ("Show 3 other highlights"). */
       .btn {
-        padding: 0 14px;
-        background: var(--surface-strong);
-        color: var(--text);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        cursor: pointer;
+        margin: 4px 0 0 8px;
+        padding: 5px 6px;
+        border: 0;
+        border-radius: 6px;
+        background: none;
+        color: var(--accent);
+        font: inherit;
         font-size: 13px;
-        height: 32px;
-        min-width: 84px;
-        box-sizing: border-box;
-        transition: background 0.15s;
+        font-weight: 500;
+        cursor: pointer;
       }
 
       .btn:hover {
-        background: var(--surface);
+        background: var(--hover);
       }
 
-      .btn-view {
-        color: var(--accent);
-        border-color: rgba(139, 92, 246, 0.45);
-        background: rgba(139, 92, 246, 0.08);
-      }
-
-      .btn-view:hover {
-        background: rgba(139, 92, 246, 0.14);
-      }
-
-      /* Deleting a page is rare next to reading and opening it, so the button
-         keeps the danger colour in its label only and earns its fill on hover.
-         The border stays neutral rather than absent: a borderless button beside
-         two bordered ones reads as a rendering fault. */
-      .btn-delete {
-        color: var(--danger);
-        border-color: var(--border);
-        background: transparent;
-      }
-
-      .btn-delete:hover,
-      .btn-delete:focus-visible {
-        border-color: rgba(212, 58, 47, 0.35);
-        background: rgba(212, 58, 47, 0.1);
-      }
-
+      /* Rows start so their bar lines up under the favicon. */
       .page-highlights {
-        margin-top: 10px;
-        border: none;
-        border-radius: 0;
-        background: transparent;
-        padding: 0;
-        max-height: none;
-        overflow: visible;
+        margin-top: 6px;
+        padding-left: 50px;
         width: 100%;
         min-width: 0;
       }
@@ -411,7 +417,7 @@
       }
 
       .highlight-main[role="button"] { cursor: pointer; }
-      .highlight-item:has(.highlight-main[role="button"]):hover { background: var(--row-hover); }
+      .highlight-item:has(.highlight-main[role="button"]):hover { background: var(--hover); }
       .highlight-main[role="button"]:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 2px;
@@ -442,10 +448,21 @@
       }
 
       .copy-icon-btn:hover,
-      .copy-icon-btn:focus-visible,
+      .copy-icon-btn:focus-visible {
+        color: var(--text);
+        background: var(--hover);
+      }
+
       .copy-icon-btn.is-copied {
         color: var(--accent);
-        background: rgba(139, 92, 246, 0.13);
+        background: var(--accent-tint-strong);
+      }
+
+      .page-title-row .copy-icon-btn {
+        width: 28px;
+        height: 28px;
+        flex-basis: 28px;
+        border-radius: 6px;
       }
 
       .copy-icon-btn:focus-visible {
@@ -489,16 +506,10 @@
       }
 
       .search-match {
-        background: rgba(139, 92, 246, 0.22);
+        background: color-mix(in srgb, var(--accent) 26%, transparent);
         color: inherit;
         border-radius: 4px;
         padding: 0 2px;
-      }
-
-      @media (prefers-color-scheme: dark) {
-        .search-match {
-          background: rgba(167, 139, 250, 0.3);
-        }
       }
 
       #import-btn svg {
@@ -506,12 +517,9 @@
       }
 
       .no-pages {
-        border: 1px dashed var(--border);
-        border-radius: 14px;
-        padding: 32px;
+        padding: 40px 16px;
         text-align: center;
         color: var(--muted);
-        background: var(--surface);
       }
 
       @media (max-width: 760px) {
@@ -534,20 +542,58 @@
       }
 
       @media (max-width: 500px) {
-        .btn {
-          min-width: 0;
-          padding: 6px 10px;
-          font-size: 13px;
-          flex: 1 1 0;
-          white-space: normal;
-          line-height: 1.2;
-          height: auto;
-          min-height: 36px;
+        .page-meta,
+        .title-match-label {
+          padding-left: 34px;
         }
 
-        .page-actions {
-          gap: 6px;
-          align-items: stretch;
+        .page-highlights {
+          padding-left: 26px;
+        }
+      }
+
+      /* No hover on touch: copy and delete have to be there to find, and the row icons
+         get a finger-sized target. */
+      @media (pointer: coarse) {
+        .page-title-row .copy-page-btn,
+        .btn-delete {
+          opacity: 1;
+        }
+
+        .page-icon-btn,
+        .page-title-row .copy-icon-btn {
+          width: 36px;
+          height: 36px;
+          flex-basis: 36px;
+        }
+
+        .page-meta,
+        .title-match-label {
+          padding-left: 66px;
+        }
+
+        .page-highlights {
+          padding-left: 58px;
+        }
+      }
+
+      @media (pointer: coarse) and (max-width: 500px) {
+        .page-meta,
+        .title-match-label {
+          padding-left: 42px;
+        }
+
+        .page-highlights {
+          padding-left: 34px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .icon-btn,
+        .page-icon-btn,
+        .btn-details svg,
+        .search-input {
+          transition: none;
         }
       }
     </style>
