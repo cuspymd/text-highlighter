@@ -198,7 +198,7 @@ describe('pages-list', () => {
 
       expect(item.querySelector('.page-title').textContent).toBe('Newer notes');
       expect(item.querySelector('.page-url').textContent).toBe(NEWER.url);
-      expect(item.querySelector('.page-info').textContent).toContain('1');
+      expect(item.querySelector('.page-count').textContent).toBe('highlightCount: 1');
     });
 
     it('falls back to host and path when a page has no title', async () => {
