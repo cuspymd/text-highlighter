@@ -51,7 +51,8 @@ describe('selection bar right after it opens', () => {
   });
 
   async function pressIcon() {
-    // Close a bar an earlier test left open: an empty selection takes it down.
+    // Close a bar an earlier test left open: a click outside it takes it down.
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     window.getSelection().removeAllRanges();
     document.dispatchEvent(new Event('selectionchange'));
 
@@ -87,5 +88,39 @@ describe('selection bar right after it opens', () => {
 
     expect(api.highlightSelection).not.toHaveBeenCalled();
     expect(document.querySelector('.text-highlighter-selection-controls')).toBe(bar);
+  });
+
+  // #165: on Firefox for Android the live selection can collapse a few hundred
+  // ms after the press that opened the bar, with no input from the user. The
+  // bar paints the range stored at that press, so it has to stay open and
+  // still paint it.
+  it('stays open and paints the stored range when the selection collapses', async () => {
+    api.highlightSelection.mockClear();
+    let selectedAtPaint = null;
+    api.highlightSelection.mockImplementationOnce(() => {
+      selectedAtPaint = window.getSelection().toString();
+    });
+    const bar = await pressIcon();
+    await wait(350);
+
+    window.getSelection().removeAllRanges();
+    document.dispatchEvent(new Event('selectionchange'));
+
+    expect(document.querySelector('.text-highlighter-selection-controls')).toBe(bar);
+
+    bar.querySelector('.color-button').click();
+    expect(api.highlightSelection).toHaveBeenCalledWith('#ffff00');
+    expect(selectedAtPaint).toBe('sample paragraph');
+    expect(document.querySelector('.text-highlighter-selection-controls')).toBeNull();
+  });
+
+  it('still closes on a click outside it once the selection has collapsed', async () => {
+    const bar = await pressIcon();
+    window.getSelection().removeAllRanges();
+    document.dispatchEvent(new Event('selectionchange'));
+    expect(document.querySelector('.text-highlighter-selection-controls')).toBe(bar);
+
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(document.querySelector('.text-highlighter-selection-controls')).toBeNull();
   });
 });

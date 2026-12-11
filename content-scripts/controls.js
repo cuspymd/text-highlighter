@@ -1193,6 +1193,16 @@ function handleSelectionChange() {
   const selectedText = selection.toString().trim();
 
   if (!selectedText || selectedText.length === 0) {
+    // Once the palette is open it paints the range stored when the icon was
+    // pressed, as a one-click press does, so it no longer needs the live
+    // selection. On Firefox for Android the selection can collapse a few
+    // hundred ms after that press with no input from the user (#165); closing
+    // the palette with it left nothing to pick from. A tap anywhere outside
+    // the palette still closes it through the global click listener.
+    if (selectionControlsContainer && currentSelection) {
+      debugLog('Selection collapsed while the selection palette is open; keeping the stored range');
+      return;
+    }
     hideSelectionIcon();
     hideSelectionControls();
     currentSelection = null;
