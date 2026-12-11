@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extensionName__",
-  "version": "2.15.0",
+  "version": "2.15.0.1",
   "description": "__MSG_extensionDescription__",
   "default_locale": "en",
   "permissions": [
@@ -87,7 +87,8 @@
         "content-scripts/restore-core.js",
         "content-scripts/jump-core.js",
         "content-scripts/controls.js",
-        "content-scripts/content.js"
+        "content-scripts/content.js",
+        "content-scripts/diag-trace.js"
       ],
       "css": [
         "styles.css",
