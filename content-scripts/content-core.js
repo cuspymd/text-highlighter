@@ -509,6 +509,13 @@
         return true;
       }
 
+      // Nothing under a <style>, <script> or form field is page text. Wrapping
+      // the CSS of an inline <style> (Wikipedia templates put one mid-sentence)
+      // would also drop its rules: a stylesheet reads only its own text nodes.
+      if (isNonTextElement(node)) {
+        return false;
+      }
+
       const children = Array.from(node.childNodes);
       for (const child of children) {
         if (depthFirstTraversal(child)) {
@@ -521,8 +528,160 @@
 
     depthFirstTraversal(commonAncestor);
     finalizeCurrentSpan();
+    bridgeHighlightGaps(highlightSpans);
 
     return highlightSpans;
+  }
+
+  // Inline elements that may sit between two spans of one highlight without
+  // breaking the line, such as the <a> a link's text lives in.
+  const INLINE_JOIN_TAGS = new Set([
+    'A', 'SPAN', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'DEL', 'INS',
+    'CODE', 'KBD', 'SAMP', 'VAR', 'MARK', 'SMALL', 'BIG', 'SUB', 'SUP', 'ABBR',
+    'ACRONYM', 'CITE', 'DFN', 'Q', 'TIME', 'DATA', 'FONT', 'LABEL', 'BDI', 'BDO',
+  ]);
+
+  // A gap between two spans of one highlight holds only whitespace and the
+  // shells of inline elements; past this many nodes it is not one we join.
+  const MAX_GAP_NODES = 32;
+
+  // Elements that never render, so a gap may hold them without breaking the
+  // line. Wikipedia templates drop a <style> in mid-sentence, for one.
+  const INVISIBLE_GAP_TAGS = new Set(['STYLE', 'SCRIPT', 'NOSCRIPT', 'TEMPLATE', 'LINK', 'META']);
+
+  /**
+   * What lies between two spans of one highlight, walked node by node. No
+   * Range here: every live Range in the document is updated on each later DOM
+   * change, and a restore makes thousands of them, so the cost went quadratic.
+   * @param {Node} current
+   * @param {Node} following
+   * @returns {{text: string, textNodes: Text[]} | null} null when the two are
+   *   not on one line: something other than inline formatting sits between
+   *   them, such as a <br>, an image or a block boundary.
+   */
+  function inlineGapBetween(current, following) {
+    if (!current.isConnected || !following.isConnected) return null;
+
+    const isInline = node => node.nodeType !== Node.ELEMENT_NODE
+      || INLINE_JOIN_TAGS.has(node.tagName.toUpperCase());
+
+    let text = '';
+    const textNodes = [];
+    let node = current;
+    let steps = 0;
+
+    // Leave `node`'s subtree for the next node in document order. Every element
+    // closed on the way out is a boundary the gap crosses.
+    const advancePast = (from) => {
+      let cursor = from;
+      while (cursor && !cursor.nextSibling) {
+        cursor = cursor.parentNode;
+        if (!cursor || !isInline(cursor)) return null;
+      }
+      return cursor ? cursor.nextSibling : null;
+    };
+
+    node = advancePast(node);
+    while (node && node !== following) {
+      if (++steps > MAX_GAP_NODES) return null;
+
+      if (node.nodeType === Node.ELEMENT_NODE
+        && INVISIBLE_GAP_TAGS.has(node.tagName.toUpperCase())
+        && !node.contains(following)) {
+        node = advancePast(node);
+        continue;
+      }
+
+      if (!isInline(node)) return null;
+
+      if (node.nodeType === Node.TEXT_NODE) {
+        text += node.nodeValue;
+        textNodes.push(node);
+      }
+
+      // Enter elements, both inline shells in the gap and the ones that lead
+      // down to `following`.
+      node = node.firstChild || advancePast(node);
+    }
+
+    return node === following ? { text, textNodes } : null;
+  }
+
+  /**
+   * A highlight is one span per text node, so text that runs into a link
+   * becomes separate spans, each with its own margin, padding, rounded corners
+   * and hover ring. Mark the sides where two spans of the same highlight touch,
+   * with no text, line break or block between them, so the stylesheet can draw
+   * them as one band.
+   * @param {HTMLElement[]} spans - one highlight's spans in document order
+   */
+  function markHighlightJoins(spans) {
+    if (!spans) return;
+    const list = Array.from(spans);
+    const joins = list.map(() => ({ prev: false, next: false }));
+
+    for (let i = 0; i < list.length - 1; i++) {
+      const gap = inlineGapBetween(list[i], list[i + 1]);
+      if (!gap || gap.text !== '') continue;
+
+      joins[i].next = true;
+      joins[i + 1].prev = true;
+    }
+
+    list.forEach((span, index) => {
+      const { prev, next } = joins[index];
+      const value = [prev && 'prev', next && 'next'].filter(Boolean).join(' ');
+      if (value) {
+        span.dataset.thJoin = value;
+      } else if (span.dataset.thJoin !== undefined) {
+        delete span.dataset.thJoin;
+      }
+    });
+  }
+
+  /**
+   * The walk that builds a highlight skips whitespace-only text nodes, so the
+   * space between two adjacent links (`<a>one</a> <a>two</a>`) stays unpainted
+   * and splits the band. Paint such a space with a filler span of the same
+   * group, then mark the joins.
+   *
+   * Fillers are left out of `spans`, so they are not saved as span records:
+   * the legacy restore matches saved span texts by search, and a lone space
+   * would match anywhere. They still carry the group id, so removing,
+   * recolouring and hovering the group reach them.
+   * @param {HTMLElement[]} spans - one highlight's spans in document order
+   * @returns {HTMLElement[]} the filler spans it added
+   */
+  function bridgeHighlightGaps(spans) {
+    if (!spans) return [];
+    const list = Array.from(spans);
+    // One span means nothing to join; most highlights end here.
+    if (list.length < 2) return [];
+
+    const ordered = [];
+    const fillers = [];
+
+    for (let i = 0; i < list.length; i++) {
+      ordered.push(list[i]);
+      if (i === list.length - 1) break;
+
+      const gap = inlineGapBetween(list[i], list[i + 1]);
+      if (!gap || gap.text === '' || gap.text.trim() !== '') continue;
+
+      gap.textNodes.forEach(textNode => {
+        if (textNode.nodeValue === '') return;
+        const filler = list[i].cloneNode(false);
+        delete filler.dataset.spanId;
+        filler.dataset.thFiller = 'true';
+        textNode.parentNode.insertBefore(filler, textNode);
+        filler.appendChild(textNode);
+        ordered.push(filler);
+        fillers.push(filler);
+      });
+    }
+
+    markHighlightJoins(ordered);
+    return fillers;
   }
 
   /**
@@ -968,6 +1127,8 @@
     clampRangeToTextNodes,
     convertSelectionRange,
     processSelectionRange,
+    markHighlightJoins,
+    bridgeHighlightGaps,
     selectionOverlapsHighlight,
     overlappingHighlightGroupIds,
     highlightGroupTextRegion,

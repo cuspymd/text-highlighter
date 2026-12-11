@@ -35,6 +35,43 @@
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
 }
 
+/* A highlight that runs into a link is several spans, one per text node.
+   markHighlightJoins() in content-core.js marks the sides where two of them
+   touch; drop the gap and the rounding there so they read as one band. */
+.text-highlighter-extension[data-th-join~="prev"] {
+  margin-inline-start: 0 !important;
+  padding-inline-start: 0 !important;
+  border-start-start-radius: 0 !important;
+  border-end-start-radius: 0 !important;
+}
+
+.text-highlighter-extension[data-th-join~="next"] {
+  margin-inline-end: 0 !important;
+  padding-inline-end: 0 !important;
+  border-start-end-radius: 0 !important;
+  border-end-end-radius: 0 !important;
+}
+
+/* The hover ring, drawn side by side so it has no line where spans join.
+   Touch devices show no hover ring (see the pointer: coarse block). */
+@media not (pointer: coarse) {
+  .text-highlighter-extension.group-hover[data-th-join="next"],
+  .text-highlighter-extension.group-hover[data-th-join="prev"]:dir(rtl) {
+    box-shadow: 0 -1px 0 0 rgba(0, 0, 0, 0.2), 0 1px 0 0 rgba(0, 0, 0, 0.2),
+      -1px 0 0 0 rgba(0, 0, 0, 0.2);
+  }
+
+  .text-highlighter-extension.group-hover[data-th-join="prev"],
+  .text-highlighter-extension.group-hover[data-th-join="next"]:dir(rtl) {
+    box-shadow: 0 -1px 0 0 rgba(0, 0, 0, 0.2), 0 1px 0 0 rgba(0, 0, 0, 0.2),
+      1px 0 0 0 rgba(0, 0, 0, 0.2);
+  }
+
+  .text-highlighter-extension.group-hover[data-th-join="prev next"] {
+    box-shadow: 0 -1px 0 0 rgba(0, 0, 0, 0.2), 0 1px 0 0 rgba(0, 0, 0, 0.2);
+  }
+}
+
 .text-highlighter-controls {
   position: fixed;
   display: none;

@@ -963,6 +963,9 @@ function highlightTextInDocument(element, spanInfos, color, groupId, batch = nul
       return false;
     }
   }
+  if (contentCore && typeof contentCore.bridgeHighlightGaps === 'function') {
+    contentCore.bridgeHighlightGaps(highlightSpans).forEach(addHighlightEventListeners);
+  }
   return highlightSpans;
 }
 
@@ -1282,7 +1285,15 @@ function processSelectionRange(range, color, groupId) {
   if (!contentCore || typeof contentCore.processSelectionRange !== 'function') {
     return [];
   }
-  return contentCore.processSelectionRange(range, color, groupId);
+  const spans = contentCore.processSelectionRange(range, color, groupId);
+  // The core paints the spaces between adjacent links with filler spans it does
+  // not return (see bridgeHighlightGaps); they need the same listeners.
+  if (spans.length > 0) {
+    findHighlightElementsByGroupId(groupId)
+      .filter(element => element.dataset.thFiller === 'true')
+      .forEach(addHighlightEventListeners);
+  }
+  return spans;
 }
 
 // Selection controls functionality is now handled in controls.js
