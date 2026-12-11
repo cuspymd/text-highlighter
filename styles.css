@@ -72,6 +72,56 @@
   }
 }
 
+/* Jump emphasis, set by flashHighlightGroup() in content-common.js: a gleam
+   of light passes once across the highlight, left to right. It is painted
+   inside each span only, so nothing reaches past a span and pieces split by
+   links read as one highlight.
+
+   The gleam is fixed to the viewport, so one sweep runs across every piece
+   and line of the group; --th-flash-x0/x1 are the group's left and right
+   edges on screen. The gleam's centre sits at 100vw within its 200vw image. */
+.text-highlighter-extension[data-highlighted] {
+  background-image: linear-gradient(105deg, transparent calc(100vw - 60px),
+    rgba(255, 255, 255, 0.85) 100vw, transparent calc(100vw + 60px)) !important;
+  background-attachment: fixed !important;
+  background-repeat: no-repeat !important;
+  background-size: 200vw 100% !important;
+  animation: text-highlighter-gleam 0.9s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* A dark highlight carries white text, which a bright gleam would wash out. */
+.text-highlighter-extension[data-highlighted][data-th-text-tone="light"] {
+  background-image: linear-gradient(105deg, transparent calc(100vw - 60px),
+    rgba(255, 255, 255, 0.4) 100vw, transparent calc(100vw + 60px)) !important;
+}
+
+/* Held, still off to the left, while the page scrolls the highlight into view. */
+.text-highlighter-extension[data-highlighted][data-th-flash="wait"] {
+  animation-play-state: paused;
+}
+
+@keyframes text-highlighter-gleam {
+  from { background-position: calc(var(--th-flash-x0, 0px) - 100vw - 80px) 0; }
+  to { background-position: calc(var(--th-flash-x1, 100vw) - 100vw + 80px) 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No sweep: the highlight brightens briefly and settles back. */
+  .text-highlighter-extension[data-highlighted] {
+    background-image: none !important;
+    animation: text-highlighter-gleam-fade 0.9s ease-out both;
+  }
+
+  .text-highlighter-extension[data-highlighted][data-th-text-tone="light"] {
+    background-image: none !important;
+  }
+
+  @keyframes text-highlighter-gleam-fade {
+    from { box-shadow: inset 0 0 0 100vmax rgba(255, 255, 255, 0.45); }
+    to { box-shadow: inset 0 0 0 100vmax rgba(255, 255, 255, 0); }
+  }
+}
+
 .text-highlighter-controls {
   position: fixed;
   display: none;
