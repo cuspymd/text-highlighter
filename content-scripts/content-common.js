@@ -51,6 +51,53 @@ function scrollToHighlightElement(highlightElement) {
   });
 }
 
+// The jump emphasis is a gleam of light passing once across the highlight
+// (see `[data-highlighted]` in styles.css). It is painted inside each span only,
+// so a highlight split into pieces by links still reads as one - a ring around
+// each piece did not.
+var HIGHLIGHT_FLASH_MS = 900;
+// The gleam waits for the smooth scroll that brings the highlight into view,
+// or it would be over before the highlight arrives. Scrolling counts as done
+// after this long without a scroll event, and the wait is capped.
+var HIGHLIGHT_FLASH_SCROLL_QUIET_MS = 120;
+var HIGHLIGHT_FLASH_SCROLL_WAIT_MAX_MS = 1000;
+// The latest flash each element belongs to, so an earlier one that is still
+// waiting for the scroll does not start or end a newer one.
+var highlightFlashTokens = new WeakMap();
+
+function whenScrollSettles(callback) {
+  let done = false;
+  let quietTimer = null;
+  let capTimer = null;
+
+  const onScroll = () => {
+    clearTimeout(quietTimer);
+    quietTimer = setTimeout(finish, HIGHLIGHT_FLASH_SCROLL_QUIET_MS);
+  };
+
+  function finish() {
+    if (done) return;
+    done = true;
+    clearTimeout(quietTimer);
+    clearTimeout(capTimer);
+    window.removeEventListener('scroll', onScroll, true);
+    callback();
+  }
+
+  window.addEventListener('scroll', onScroll, { capture: true, passive: true });
+  quietTimer = setTimeout(finish, HIGHLIGHT_FLASH_SCROLL_QUIET_MS);
+  capTimer = setTimeout(finish, HIGHLIGHT_FLASH_SCROLL_WAIT_MAX_MS);
+}
+
+function endHighlightFlash(element) {
+  element.removeAttribute('data-highlighted');
+  delete element.dataset.thFlash;
+  element.style.removeProperty('--th-flash-x0');
+  element.style.removeProperty('--th-flash-x1');
+  highlightFlashTimers.delete(element);
+  highlightFlashTokens.delete(element);
+}
+
 // Temporarily emphasize every span in the element's highlight group.
 function flashHighlightGroup(highlightElement) {
   if (!highlightElement) return;
@@ -62,41 +109,42 @@ function flashHighlightGroup(highlightElement) {
     ? findHighlightElementsByGroupId(groupId)
     : [highlightElement];
 
+  // The gleam runs across the whole group, from its leftmost to its rightmost
+  // edge on screen, so every piece and every line is crossed by one sweep.
+  // Horizontal positions do not change while the page scrolls vertically.
+  const rects = highlightElements.flatMap(element => Array.from(element.getClientRects()));
+  const x0 = rects.length ? Math.min(...rects.map(rect => rect.left)) : 0;
+  const x1 = rects.length ? Math.max(...rects.map(rect => rect.right)) : 0;
+  const token = {};
+
   highlightElements.forEach((element) => {
     if (highlightFlashTimers.has(element)) {
       clearTimeout(highlightFlashTimers.get(element));
       highlightFlashTimers.delete(element);
     }
 
-    const isAlreadyHighlighted = element.hasAttribute('data-highlighted');
-
-    if (!isAlreadyHighlighted) {
-      element.dataset.originalBoxShadow = element.style.boxShadow;
-      element.dataset.originalTransition = element.style.transition;
-      element.dataset.originalZIndex = element.style.zIndex;
-
-      element.setAttribute('data-highlighted', 'true');
+    // Restart the animation when the same highlight is flashed again.
+    if (element.hasAttribute('data-highlighted')) {
+      element.removeAttribute('data-highlighted');
+      void element.offsetWidth;
     }
 
-    element.style.boxShadow = '0 0 0 3px rgba(255, 255, 255, 0.7), 0 0 0 6px rgba(0, 0, 0, 0.3)';
-    element.style.transition = 'box-shadow 0.3s';
-    element.style.zIndex = '10000'; // Display above other elements
+    element.style.setProperty('--th-flash-x0', `${x0}px`, 'important');
+    element.style.setProperty('--th-flash-x1', `${x1}px`, 'important');
+    // Held until the scroll settles.
+    element.dataset.thFlash = 'wait';
+    element.setAttribute('data-highlighted', 'true');
+    highlightFlashTokens.set(element, token);
+  });
 
-    const timerId = setTimeout(() => {
-      if (element.hasAttribute('data-highlighted')) {
-        element.style.boxShadow = element.dataset.originalBoxShadow || '';
-        element.style.transition = element.dataset.originalTransition || '';
-        element.style.zIndex = element.dataset.originalZIndex || '';
-
-        element.removeAttribute('data-highlighted');
-        delete element.dataset.originalBoxShadow;
-        delete element.dataset.originalTransition;
-        delete element.dataset.originalZIndex;
-      }
-
-      highlightFlashTimers.delete(element);
-    }, 1500);
-
-    highlightFlashTimers.set(element, timerId);
+  whenScrollSettles(() => {
+    highlightElements.forEach((element) => {
+      if (highlightFlashTokens.get(element) !== token) return;
+      delete element.dataset.thFlash;
+      const timerId = setTimeout(() => {
+        if (highlightFlashTokens.get(element) === token) endHighlightFlash(element);
+      }, HIGHLIGHT_FLASH_MS + 100);
+      highlightFlashTimers.set(element, timerId);
+    });
   });
 }

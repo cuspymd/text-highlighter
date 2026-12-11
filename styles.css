@@ -35,6 +35,93 @@
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
 }
 
+/* A highlight that runs into a link is several spans, one per text node.
+   markHighlightJoins() in content-core.js marks the sides where two of them
+   touch; drop the gap and the rounding there so they read as one band. */
+.text-highlighter-extension[data-th-join~="prev"] {
+  margin-inline-start: 0 !important;
+  padding-inline-start: 0 !important;
+  border-start-start-radius: 0 !important;
+  border-end-start-radius: 0 !important;
+}
+
+.text-highlighter-extension[data-th-join~="next"] {
+  margin-inline-end: 0 !important;
+  padding-inline-end: 0 !important;
+  border-start-end-radius: 0 !important;
+  border-end-end-radius: 0 !important;
+}
+
+/* The hover ring, drawn side by side so it has no line where spans join.
+   Touch devices show no hover ring (see the pointer: coarse block). */
+@media not (pointer: coarse) {
+  .text-highlighter-extension.group-hover[data-th-join="next"],
+  .text-highlighter-extension.group-hover[data-th-join="prev"]:dir(rtl) {
+    box-shadow: 0 -1px 0 0 rgba(0, 0, 0, 0.2), 0 1px 0 0 rgba(0, 0, 0, 0.2),
+      -1px 0 0 0 rgba(0, 0, 0, 0.2);
+  }
+
+  .text-highlighter-extension.group-hover[data-th-join="prev"],
+  .text-highlighter-extension.group-hover[data-th-join="next"]:dir(rtl) {
+    box-shadow: 0 -1px 0 0 rgba(0, 0, 0, 0.2), 0 1px 0 0 rgba(0, 0, 0, 0.2),
+      1px 0 0 0 rgba(0, 0, 0, 0.2);
+  }
+
+  .text-highlighter-extension.group-hover[data-th-join="prev next"] {
+    box-shadow: 0 -1px 0 0 rgba(0, 0, 0, 0.2), 0 1px 0 0 rgba(0, 0, 0, 0.2);
+  }
+}
+
+/* Jump emphasis, set by flashHighlightGroup() in content-common.js: a gleam
+   of light passes once across the highlight, left to right. It is painted
+   inside each span only, so nothing reaches past a span and pieces split by
+   links read as one highlight.
+
+   The gleam is fixed to the viewport, so one sweep runs across every piece
+   and line of the group; --th-flash-x0/x1 are the group's left and right
+   edges on screen. The gleam's centre sits at 100vw within its 200vw image. */
+.text-highlighter-extension[data-highlighted] {
+  background-image: linear-gradient(105deg, transparent calc(100vw - 60px),
+    rgba(255, 255, 255, 0.85) 100vw, transparent calc(100vw + 60px)) !important;
+  background-attachment: fixed !important;
+  background-repeat: no-repeat !important;
+  background-size: 200vw 100% !important;
+  animation: text-highlighter-gleam 0.9s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* A dark highlight carries white text, which a bright gleam would wash out. */
+.text-highlighter-extension[data-highlighted][data-th-text-tone="light"] {
+  background-image: linear-gradient(105deg, transparent calc(100vw - 60px),
+    rgba(255, 255, 255, 0.4) 100vw, transparent calc(100vw + 60px)) !important;
+}
+
+/* Held, still off to the left, while the page scrolls the highlight into view. */
+.text-highlighter-extension[data-highlighted][data-th-flash="wait"] {
+  animation-play-state: paused;
+}
+
+@keyframes text-highlighter-gleam {
+  from { background-position: calc(var(--th-flash-x0, 0px) - 100vw - 80px) 0; }
+  to { background-position: calc(var(--th-flash-x1, 100vw) - 100vw + 80px) 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No sweep: the highlight brightens briefly and settles back. */
+  .text-highlighter-extension[data-highlighted] {
+    background-image: none !important;
+    animation: text-highlighter-gleam-fade 0.9s ease-out both;
+  }
+
+  .text-highlighter-extension[data-highlighted][data-th-text-tone="light"] {
+    background-image: none !important;
+  }
+
+  @keyframes text-highlighter-gleam-fade {
+    from { box-shadow: inset 0 0 0 100vmax rgba(255, 255, 255, 0.45); }
+    to { box-shadow: inset 0 0 0 100vmax rgba(255, 255, 255, 0); }
+  }
+}
+
 .text-highlighter-controls {
   position: fixed;
   display: none;
