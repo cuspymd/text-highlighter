@@ -88,4 +88,52 @@ describe('selection bar right after it opens', () => {
     expect(api.highlightSelection).not.toHaveBeenCalled();
     expect(document.querySelector('.text-highlighter-selection-controls')).toBe(bar);
   });
+
+  // What a reporter's tablet logged (#165): pointerdown on the icon opens the
+  // bar, and the mouse events of that same tap arrive on a colour button
+  // 309-451 ms after it, with no pointerdown of their own.
+  describe('when the mouse events of the opening tap arrive late', () => {
+    it('keeps the late mousedown from collapsing the selection', async () => {
+      const bar = await pressIcon();
+      await wait(350);
+
+      const mousedown = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+      bar.querySelector('.color-button').dispatchEvent(mousedown);
+
+      expect(mousedown.defaultPrevented).toBe(true);
+    });
+
+    it('does not paint with a click that arrives after 450 ms', async () => {
+      api.highlightSelection.mockClear();
+      const bar = await pressIcon();
+      await wait(450);
+
+      bar.querySelector('.color-button').click();
+
+      expect(api.highlightSelection).not.toHaveBeenCalled();
+      expect(document.querySelector('.text-highlighter-selection-controls')).toBe(bar);
+    });
+
+    it('paints at once with a press that starts on the bar', async () => {
+      api.highlightSelection.mockClear();
+      const bar = await pressIcon();
+      const button = bar.querySelector('.color-button');
+
+      button.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+      button.click();
+
+      expect(api.highlightSelection).toHaveBeenCalledTimes(1);
+    });
+
+    it('takes a click without a pointerdown once the late one can no longer come', async () => {
+      // Assistive technology can click without any pointer event.
+      api.highlightSelection.mockClear();
+      const bar = await pressIcon();
+      await wait(1050);
+
+      bar.querySelector('.color-button').click();
+
+      expect(api.highlightSelection).toHaveBeenCalledTimes(1);
+    });
+  });
 });

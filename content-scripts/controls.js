@@ -36,6 +36,8 @@ let hideDefaultColors = false;
 const SELECTION_SCROLL_RESTORE_DELAY_MS = 220;
 // How long a synthetic click can trail the press that caused it.
 const GHOST_CLICK_GUARD_MS = 300;
+// The longest the selection bar ignores clicks that no press on it started.
+const SELECTION_BAR_GHOST_GUARD_MS = 1000;
 
 // Mobile platform detection
 let isMobilePlatform = false;
@@ -946,6 +948,7 @@ function initializeSelectionControls() {
   // Add mouseup event listener to detect text selection
   document.addEventListener('mouseup', handleSelectionMouseUp);
   document.addEventListener('selectionchange', handleSelectionChange);
+  window.addEventListener('mousedown', keepSelectionOnBarMouseDown, true);
 
   // Add touch event support for mobile
   document.addEventListener('touchend', handleSelectionTouchEnd);
@@ -1205,7 +1208,7 @@ function handleSelectionChange() {
 
 // Firefox Mobile fires a synthetic click at the pointerdown coordinates even
 // after preventDefault(). A press that opens the palette has that bar sitting
-// where the icon was, and it ignores clicks for 300 ms; a one-click press
+// where the icon was, and it ignores that click itself; a one-click press
 // leaves the page itself under the pointer, so the same synthetic click would
 // reach whatever is there - a link, a button - and the user who meant to
 // highlight a phrase ends up somewhere else.
@@ -1231,6 +1234,19 @@ function swallowGhostClickOver(rect) {
   setTimeout(() => {
     document.removeEventListener('click', swallow, true);
   }, GHOST_CLICK_GUARD_MS);
+}
+
+// The press that opens the selection bar has its mousedown arrive late on
+// Firefox for Android, on a colour button. If the browser acts on it the
+// selection collapses, and handleSelectionChange closes the bar (#165).
+//
+// user-select: none on the bar normally prevents that, but add-ons that unlock
+// selection on pages override it, and stop mousedown at the document as well,
+// so a listener on the bar would never run. The window comes before both.
+function keepSelectionOnBarMouseDown(e) {
+  if (selectionControlsContainer && selectionControlsContainer.contains(e.target)) {
+    e.preventDefault();
+  }
 }
 
 // The icon advertises what its press will do, and both inputs behind that can
@@ -1452,16 +1468,21 @@ function showSelectionControls(mouseX, mouseY) {
 
   // Guard against ghost clicks: on Firefox Mobile, a synthetic click fires at the
   // pointerdown coordinates even after preventDefault(), hitting color buttons that
-  // now occupy the same position as the former selection icon. Ignore clicks for
-  // 300 ms after the controls appear.
+  // now occupy the same position as the former selection icon. It has been seen
+  // 451 ms after the press (#165), so time alone does not tell it from a quick
+  // pick. What does is that it brings no pointerdown of its own: ignore clicks
+  // until a press starts on the bar. The timer is for assistive technology,
+  // which can click without pointer events.
   // Capture the current container instance so the timer always clears the flag
   // on this specific container, not whatever selectionControlsContainer points
   // to when the timeout fires (which may be a newer instance).
   const thisContainer = selectionControlsContainer;
   thisContainer.dataset.justShown = 'true';
-  setTimeout(() => {
+  const endGhostGuard = () => {
     delete thisContainer.dataset.justShown;
-  }, 300);
+  };
+  thisContainer.addEventListener('pointerdown', endGhostGuard, { capture: true, once: true, passive: true });
+  setTimeout(endGhostGuard, SELECTION_BAR_GHOST_GUARD_MS);
 
   // Update event listeners for color buttons to create highlights instead of changing existing ones
   // Each button paints with the colour it shows. Looking it up by position in the

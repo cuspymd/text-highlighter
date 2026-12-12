@@ -42,7 +42,7 @@ test.describe('Selection Controls Tests', () => {
     // 4. Wait for the selection controls to appear
     const selectionControls = page.locator('.text-highlighter-selection-controls');
     await expect(selectionControls).toBeVisible();
-    // Wait for the justShown guard (300ms) to expire before clicking
+    // Let the bar settle before clicking
     await page.waitForTimeout(350);
 
     // 5. Click the yellow color button (first button)
@@ -56,6 +56,43 @@ test.describe('Selection Controls Tests', () => {
     // 7. Verify controls disappear
     await expect(selectionControls).toBeHidden();
     await expect(selectionIcon).toBeHidden();
+  });
+
+  // Add-ons that unlock selection on pages force user-select: text on every
+  // element and stop mousedown at the document. A mousedown on a colour button
+  // then collapsed the selection, and the bar closed before the click (#165).
+  test('Should keep the selection when a page add-on makes the bar selectable', async ({ page, background }) => {
+    await enableSelectionControls(background);
+    await page.goto(`file:///${path.join(__dirname, 'test-page.html')}`);
+    await page.waitForTimeout(200);
+    await page.addStyleTag({ content: '*, *::before, *::after { -webkit-user-select: text !important; user-select: text !important; }' });
+    await page.evaluate(() => {
+      document.addEventListener('mousedown', (e) => e.stopPropagation(), true);
+    });
+
+    const paragraph = page.locator('p:has-text("This is a sample paragraph")');
+    const textToSelect = "sample paragraph";
+    await selectTextInElement(paragraph, textToSelect);
+    const box = await paragraph.boundingBox();
+    await paragraph.dispatchEvent('mouseup', {
+      clientX: box.x + 50,
+      clientY: box.y + 10,
+      bubbles: true
+    });
+
+    await page.locator('.text-highlighter-selection-icon').click();
+    const selectionControls = page.locator('.text-highlighter-selection-controls');
+    await expect(selectionControls).toHaveClass(/visible/);
+
+    await selectionControls.locator('.color-button').nth(1).hover();
+    await page.mouse.down();
+    await page.waitForTimeout(100);
+    expect(await page.evaluate(() => window.getSelection().toString())).toBe(textToSelect);
+    await expect(selectionControls).toBeVisible();
+
+    await page.mouse.up();
+    const highlightedSpan = page.locator(`span.text-highlighter-extension:has-text("${textToSelect}")`);
+    await expectHighlightSpan(highlightedSpan, { color: 'rgb(170, 255, 170)', text: textToSelect });
   });
 
   test('Should add a colour from the selection bar and highlight the selection with it', async ({ page, background }) => {

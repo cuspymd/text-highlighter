@@ -97,7 +97,7 @@ describe('hiding the default colours in the page', () => {
     const icon = document.querySelector('.text-highlighter-selection-icon');
     icon.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, clientX: 40, clientY: 40 }));
     // Past the guard that ignores the click which opened the bar.
-    await jest.advanceTimersByTimeAsync(400);
+    await jest.advanceTimersByTimeAsync(1010);
     return document.querySelector('.text-highlighter-selection-controls');
   }
 
