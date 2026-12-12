@@ -172,7 +172,7 @@ describe('controls more menu (mobile)', () => {
     // A press within the ghost-click window is taken for the icon's own press.
     selectionBar.querySelector('.text-highlighter-more-button').click();
     expect(menu()).toBeNull();
-    await wait(310);
+    await wait(1010);
 
     await openMenu(selectionBar);
     menuItem('addColor').click();

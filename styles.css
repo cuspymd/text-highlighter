@@ -1027,6 +1027,15 @@
   display: flex;
 }
 
+/* A press on the bar must not collapse the selection it is about to paint.
+   !important because add-ons that unlock selection on pages force
+   user-select: text on every element (#165). */
+.text-highlighter-selection-controls,
+.text-highlighter-selection-controls * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
 /* ========== Mobile / touch device styles ========== */
 @media (pointer: coarse) {
   /* Larger control buttons for touch targets */
