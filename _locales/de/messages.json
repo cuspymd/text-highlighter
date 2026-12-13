@@ -216,6 +216,15 @@
   "moreOptions": {
     "message": "Mehr"
   },
+  "copyHighlightLink": {
+    "message": "Link kopieren"
+  },
+  "highlightLinkCopied": {
+    "message": "Link kopiert."
+  },
+  "highlightLinkCopyFailed": {
+    "message": "Der Link konnte nicht kopiert werden."
+  },
   "refresh": {
     "message": "Aktualisieren",
     "description": "Button text for refreshing the highlighted pages list"
