@@ -353,9 +353,6 @@
   "changeShortcuts": {
     "message": "Tastenkürzel ändern"
   },
-  "shortcutHint": {
-    "message": "Die Tastenkürzel kannst du in den Einstellungen deines Browsers ändern (Chrome: chrome://extensions/shortcuts, Firefox: about:addons)."
-  },
   "colorChangeWarning": {
     "message": "Änderungen wirken sich nicht auf vorhandene Markierungen aus."
   },
@@ -425,6 +422,24 @@
   "cloudSyncPagesExcludedNotice": {
     "message": "($1 ältere Seite(n) wegen des Größenlimits nicht synchronisiert)",
     "description": "Appended to the last-synced status when the oldest pages were dropped from the cloud sync upload to fit the size limit. $1 is the number of excluded pages."
+  },
+  "cloudSyncUsageLabel": {
+    "message": "Belegter Cloud-Speicher"
+  },
+  "cloudSyncUsageValue": {
+    "message": "$1 von $2 ($3 %)"
+  },
+  "cloudSyncSizeKilobytes": {
+    "message": "$1 KB"
+  },
+  "cloudSyncSizeMegabytes": {
+    "message": "$1 MB"
+  },
+  "cloudSyncUsageNearLimitWarning": {
+    "message": "Der Cloud-Speicher ist fast voll. Sobald er voll ist, werden die ältesten Seiten nicht mehr in die Cloud-Kopie übernommen. Lösche Markierungen, die du nicht mehr brauchst, um Platz freizugeben."
+  },
+  "cloudSyncUsageFullWarning": {
+    "message": "Der Cloud-Speicher ist voll. Die ältesten Seiten werden deshalb nicht in die Cloud-Kopie übernommen und erreichen deine anderen Geräte nicht. Auf diesem Gerät bleiben sie erhalten. Lösche Markierungen, die du nicht mehr brauchst, um Platz freizugeben."
   },
   "jumpToHighlight": {
     "message": "Zu dieser Markierung auf der Seite springen"
