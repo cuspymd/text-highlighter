@@ -22,6 +22,7 @@ export const CLOUD_SYNC_KEYS = {
   LAST_SYNCED_AT: 'cloudSyncLastSyncedAt',
   LAST_ERROR: 'cloudSyncLastError',
   LAST_TRIMMED_COUNT: 'cloudSyncLastTrimmedCount',
+  LAST_SIZE_BYTES: 'cloudSyncLastSizeBytes',
   DELETED_URLS: 'cloudSyncDeletedUrls',
   SETTINGS_UPDATED_AT: 'cloudSyncSettingsUpdatedAt',
 };

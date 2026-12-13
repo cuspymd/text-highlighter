@@ -13,16 +13,16 @@ links; only the words shown to users follow this table.
 
 ## Terms
 
-| Thing | ko | en | ja | zh | es | pt | ru |
-|---|---|---|---|---|---|---|---|
-| Pen icon shown next to selected text | 선택 아이콘 | selection icon | 選択アイコン | 选择图标 | icono de selección | ícone de seleção | значок маркера |
-| Bar of color buttons (both kinds below) | 색상 팔레트 (repeated: 팔레트) | color palette (palette) | カラーパレット (パレット) | 调色板 | paleta de colores (paleta) | paleta de cores (paleta) | палитра |
-| Browser menu on right-click | 우클릭 메뉴 | right-click menu | 右クリックメニュー | 右键菜单 | menú contextual | menu de contexto | контекстное меню |
-| Extension button in the browser toolbar | 툴바 아이콘 | toolbar icon | ツールバーアイコン | 工具栏图标 | icono de la barra de herramientas | ícone da barra de ferramentas | значок на панели инструментов |
+| Thing | ko | en | ja | zh | es | pt | ru | de |
+|---|---|---|---|---|---|---|---| --- |
+| Pen icon shown next to selected text | 선택 아이콘 | selection icon | 選択アイコン | 选择图标 | icono de selección | ícone de seleção | значок маркера | Auswahlsymbol |
+| Bar of color buttons (both kinds below) | 색상 팔레트 (repeated: 팔레트) | color palette (palette) | カラーパレット (パレット) | 调色板 | paleta de colores (paleta) | paleta de cores (paleta) | палитра | Farbpalette |
+| Browser menu on right-click | 우클릭 메뉴 | right-click menu | 右クリックメニュー | 右键菜单 | menú contextual | menu de contexto | контекстное меню | Kontextmenü |
+| Extension button in the browser toolbar | 툴바 아이콘 | toolbar icon | ツールバーアイコン | 工具栏图标 | icono de la barra de herramientas | ícone da barra de ferramentas | значок на панели инструментов | Symbol in der Symbolleiste |
 
 ru uses "значок маркера" rather than a literal "selection icon": in Russian
 "выделение" means both selection and highlight, so a literal term is ambiguous.
-es, pt and ru use their language's ordinary name for the right-click menu.
+es, pt, ru and de use their language's ordinary name for the right-click menu.
 
 ## The two palettes
 

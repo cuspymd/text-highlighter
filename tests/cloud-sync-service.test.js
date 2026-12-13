@@ -151,7 +151,20 @@ describe('cloud-sync-service', () => {
         lastSyncedAt: null,
         lastError: null,
         lastTrimmedCount: 0,
+        usedBytes: null,
+        limitBytes: 1_000_000,
       });
+    });
+
+    it('reports the cloud copy size recorded by the last cycle', async () => {
+      chrome.storage.local.get.mockResolvedValueOnce({
+        cloudSyncEnabled: true,
+        cloudSyncCode: 'ABCD-EFGH-IJKL',
+        cloudSyncLastSizeBytes: 812_345,
+      });
+      const status = await getCloudSyncStatus();
+      expect(status.usedBytes).toBe(812_345);
+      expect(status.limitBytes).toBe(1_000_000);
     });
   });
 
@@ -189,6 +202,30 @@ describe('cloud-sync-service', () => {
 
       expect(chrome.storage.local.set).toHaveBeenCalledWith(
         expect.objectContaining({ cloudSyncLastSyncedAt: expect.any(Number), cloudSyncLastError: null })
+      );
+    });
+
+    it('records the size of the envelope it pushed as the sync usage', async () => {
+      const code = generateSyncCode();
+      chrome.storage.local.get.mockImplementation((keys) => {
+        if (keys === null) {
+          return Promise.resolve({
+            'https://a.test': [{ groupId: 'g1', text: 'x'.repeat(5000), updatedAt: 1 }],
+            'https://a.test_meta': { title: 'A', lastUpdated: '2024-01-01T00:00:00.000Z', deletedGroupIds: {} },
+          });
+        }
+        return Promise.resolve({ cloudSyncEnabled: true, cloudSyncCode: code });
+      });
+      global.fetch = jest.fn()
+        .mockResolvedValueOnce({ status: 404, ok: false }) // GET
+        .mockResolvedValueOnce({ ok: true, status: 204 }); // PUT
+
+      const result = await runCloudSync();
+
+      const pushedBytes = new TextEncoder().encode(global.fetch.mock.calls[1][1].body).byteLength;
+      expect(result.usedBytes).toBe(pushedBytes);
+      expect(chrome.storage.local.set).toHaveBeenCalledWith(
+        expect.objectContaining({ cloudSyncLastSizeBytes: pushedBytes })
       );
     });
 
@@ -849,6 +886,7 @@ describe('cloud-sync-service', () => {
       const result = trimBlobToFit(blob, envelopeBytesOf(blob));
       expect(result.trimmedCount).toBe(0);
       expect(result.blob).toBe(blob);
+      expect(result.envelopeBytes).toBe(envelopeBytesOf(blob));
     });
 
     it.each([2, 7, 42, 1234])('agrees with re-serialising after every drop, at every limit (seed %i)', (seed) => {
@@ -861,6 +899,8 @@ describe('cloud-sync-service', () => {
         const actual = trimBlobToFit(blob, maxBytes);
         expect(actual.trimmedCount).toBe(expected.trimmedCount);
         expect(JSON.stringify(actual.blob)).toBe(JSON.stringify(expected.blob));
+        // The usage figure is the trimmed blob's real envelope size, not the input's.
+        expect(actual.envelopeBytes).toBe(envelopeBytesOf(actual.blob));
       }
     });
 
