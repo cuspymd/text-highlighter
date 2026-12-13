@@ -1,0 +1,547 @@
+{
+  "openHighlight": {
+    "message": "Markierung auf der Originalseite öffnen"
+  },
+  "highlightSearchSummary": {
+    "message": "$1 Seiten · $2 passende Markierungen"
+  },
+  "highlightTitleMatch": {
+    "message": "Seitentitel stimmt überein"
+  },
+  "showOtherHighlights": {
+    "message": "Weitere Markierungen anzeigen ($1)"
+  },
+  "hideOtherHighlights": {
+    "message": "Weitere Markierungen ausblenden"
+  },
+  "highlightNavigationLoading": {
+    "message": "Markierung wird geöffnet …"
+  },
+  "highlightNavigationSuccess": {
+    "message": "Zur Markierung gesprungen."
+  },
+  "highlightNavigationMissing": {
+    "message": "Diese Markierung wurde auf der Originalseite nicht gefunden."
+  },
+  "highlightNavigationCancelled": {
+    "message": "Der Vorgang wurde abgebrochen, weil der Tab geschlossen oder seine Adresse geändert wurde."
+  },
+  "highlightNavigationUnavailable": {
+    "message": "Die Seite war möglicherweise noch nicht bereit. Wähle die Markierung erneut aus."
+  },
+  "extensionName": {
+    "message": "Marks: Text Highlighter"
+  },
+  "extensionDescription": {
+    "message": "Text auf Webseiten auswählen und farbig markieren"
+  },
+  "highlightText": {
+    "message": "Text markieren"
+  },
+  "removeHighlight": {
+    "message": "Markierung entfernen"
+  },
+  "yellowColor": {
+    "message": "Gelb"
+  },
+  "greenColor": {
+    "message": "Grün"
+  },
+  "blueColor": {
+    "message": "Blau"
+  },
+  "pinkColor": {
+    "message": "Rosa"
+  },
+  "orangeColor": {
+    "message": "Orange"
+  },
+  "deleteHighlight": {
+    "message": "Markierung löschen"
+  },
+  "commandSlot1": {
+    "message": "Farbplatz 1"
+  },
+  "commandSlot2": {
+    "message": "Farbplatz 2"
+  },
+  "commandSlot3": {
+    "message": "Farbplatz 3"
+  },
+  "commandSlot4": {
+    "message": "Farbplatz 4"
+  },
+  "commandSlot5": {
+    "message": "Farbplatz 5"
+  },
+  "commandNextHighlight": {
+    "message": "Zur nächsten Markierung springen"
+  },
+  "commandPreviousHighlight": {
+    "message": "Zur vorherigen Markierung springen"
+  },
+  "popupTitle": {
+    "message": "Marks"
+  },
+  "popupDescription": {
+    "message": "Wähle Text auf einer Webseite und anschließend eine Farbe aus der Farbpalette aus, um ihn zu markieren."
+  },
+  "exportAll": {
+    "message": "Exportieren"
+  },
+  "importHighlights": {
+    "message": "Importieren"
+  },
+  "importHighlightsTooltip": {
+    "message": "Markierungen aus einer JSON-Datei importieren"
+  },
+  "exportAllTooltip": {
+    "message": "Alle Markierungen in eine JSON-Datei exportieren"
+  },
+  "importOverwriteConfirm": {
+    "message": "Einige Seiten haben bereits Markierungen. Die vorhandenen Markierungen dieser Seiten werden gelöscht und durch die importierten Daten ersetzt. Fortfahren?"
+  },
+  "importInvalidFormat": {
+    "message": "Das Dateiformat ist für den Import ungültig."
+  },
+  "importUnsafeUrlSkipped": {
+    "message": "Übersprungene Seiten mit ungültiger oder unsicherer URL: $1"
+  },
+  "importAllUnsafeUrl": {
+    "message": "Es konnten keine Seiten importiert werden, da alle URLs ungültig oder unsicher sind."
+  },
+  "importAllInvalidSchema": {
+    "message": "Es konnten keine Seiten importiert werden, da keine Daten dem erwarteten Format entsprechen."
+  },
+  "importSchemaInvalidItemsSkipped": {
+    "message": "Beim Import übersprungene ungültige Einträge: $1"
+  },
+  "importError": {
+    "message": "Der Import ist fehlgeschlagen."
+  },
+  "exportError": {
+    "message": "Der Export ist fehlgeschlagen."
+  },
+  "noHighlightsToExport": {
+    "message": "Keine Markierungen zum Exportieren vorhanden."
+  },
+  "importSuccess": {
+    "message": "Import abgeschlossen."
+  },
+  "currentPageHighlights": {
+    "message": "Markierungen auf dieser Seite"
+  },
+  "noHighlights": {
+    "message": "Auf dieser Seite gibt es keine Markierungen."
+  },
+  "deleteAllHighlights": {
+    "message": "Alle Markierungen auf dieser Seite löschen"
+  },
+  "popupClearAll": {
+    "message": "Alle löschen",
+    "description": "Short label for the popup footer action that deletes every highlight on the current page; deleteAllHighlights is its tooltip."
+  },
+  "viewAllPages": {
+    "message": "Markierte Seiten"
+  },
+  "showMinimap": {
+    "message": "Minikarte anzeigen"
+  },
+  "showControlsOnSelection": {
+    "message": "Auswahlsymbol bei Textauswahl anzeigen"
+  },
+  "oneClickHighlight": {
+    "message": "Mit einem Klick markieren"
+  },
+  "oneClickHighlightHelp": {
+    "message": "Wenn du auf das Auswahlsymbol klickst, wird der Text sofort mit der zuletzt verwendeten Farbe markiert. Die Farbpalette bleibt dabei geschlossen. Für eine andere Farbe klicke auf die Markierung und wähle sie in der Farbpalette aus."
+  },
+  "confirmClearAll": {
+    "message": "Wirklich alle Markierungen auf dieser Seite löschen?"
+  },
+  "confirmDeleteHighlight": {
+    "message": "Diese Markierung löschen?"
+  },
+  "pagesListTitle": {
+    "message": "Markierte Seiten"
+  },
+  "noPagesFound": {
+    "message": "Keine markierten Seiten gefunden."
+  },
+  "highlightCount": {
+    "message": "Markierungen"
+  },
+  "lastUpdated": {
+    "message": "Zuletzt aktualisiert"
+  },
+  "showDetails": {
+    "message": "Details anzeigen"
+  },
+  "hideDetails": {
+    "message": "Ausblenden"
+  },
+  "openPage": {
+    "message": "Seite öffnen"
+  },
+  "deletePage": {
+    "message": "Löschen"
+  },
+  "confirmDeletePage": {
+    "message": "Alle Markierungen für diese Seite löschen?"
+  },
+  "noTitle": {
+    "message": "(Ohne Titel)"
+  },
+  "unknown": {
+    "message": "Unbekannt"
+  },
+  "deleteAllPages": {
+    "message": "Alle Seiten löschen"
+  },
+  "confirmDeleteAllPages": {
+    "message": "Wirklich alle markierten Seiten löschen?"
+  },
+  "deleteCustomColors": {
+    "message": "Eigene Farben löschen"
+  },
+  "confirmDeleteCustomColors": {
+    "message": "Wirklich alle eigenen Farben löschen?"
+  },
+  "deletedCustomColors": {
+    "message": "Eigene Farben gelöscht."
+  },
+  "addColor": {
+    "message": "Farbe hinzufügen"
+  },
+  "moreOptions": {
+    "message": "Mehr"
+  },
+  "refresh": {
+    "message": "Aktualisieren",
+    "description": "Button text for refreshing the highlighted pages list"
+  },
+  "customColor": {
+    "message": "Eigene Farbe"
+  },
+  "noCustomColorsToDelete": {
+    "message": "Keine eigenen Farben zum Löschen vorhanden."
+  },
+  "selectColor": {
+    "message": "Farbe auswählen"
+  },
+  "apply": {
+    "message": "Übernehmen"
+  },
+  "colorHexCode": {
+    "message": "Hex-Code"
+  },
+  "cancel": {
+    "message": "Abbrechen"
+  },
+  "ok": {
+    "message": "OK"
+  },
+  "searchTooltip": {
+    "message": "Markierungen durchsuchen"
+  },
+  "searchPlaceholder": {
+    "message": "Suchen …"
+  },
+  "sortNewestFirst": {
+    "message": "Nach Datum sortieren (neueste zuerst)"
+  },
+  "sortOldestFirst": {
+    "message": "Nach Datum sortieren (älteste zuerst)"
+  },
+  "expandAllHighlights": {
+    "message": "Alle Markierungen aufklappen"
+  },
+  "collapseAllHighlights": {
+    "message": "Alle Markierungen zuklappen"
+  },
+  "moreActions": {
+    "message": "Weitere Aktionen"
+  },
+  "settingsTitle": {
+    "message": "Einstellungen"
+  },
+  "settingsIconLabel": {
+    "message": "Einstellungen öffnen"
+  },
+  "generalSection": {
+    "message": "Allgemein"
+  },
+  "customColorsSection": {
+    "message": "Eigene Farben"
+  },
+  "shortcutsSection": {
+    "message": "Tastenkürzel"
+  },
+  "addCustomColor": {
+    "message": "+ Eigene Farbe hinzufügen"
+  },
+  "editColor": {
+    "message": "Ändern"
+  },
+  "removeColor": {
+    "message": "Entfernen"
+  },
+  "moveColorUp": {
+    "message": "$NAME$ nach oben verschieben",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "moveColorDown": {
+    "message": "$NAME$ nach unten verschieben",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reorderColors": {
+    "message": "Reihenfolge ändern"
+  },
+  "saveColorOrder": {
+    "message": "Speichern"
+  },
+  "reorderColorsHint": {
+    "message": "Ziehe eine Farbe am Griff oder verwende die Pfeile. Speichere anschließend die Reihenfolge."
+  },
+  "colorOrderOutdated": {
+    "message": "Die Farben wurden an anderer Stelle geändert. Die neue Reihenfolge wurde nicht gespeichert. Ordne die Farben bitte erneut."
+  },
+  "reorderingColors": {
+    "message": "Reihenfolge wird geändert"
+  },
+  "colorOrderSaved": {
+    "message": "✓ Farbreihenfolge gespeichert."
+  },
+  "removeAllColors": {
+    "message": "Alle entfernen"
+  },
+  "noCustomColors": {
+    "message": "Noch keine eigenen Farben vorhanden."
+  },
+  "hideDefaultColors": {
+    "message": "Standardfarben ausblenden"
+  },
+  "hideDefaultColorsHelp": {
+    "message": "In der Farbpalette und im Kontextmenü werden nur deine eigenen Farben angezeigt. Tastenkürzel und vorhandene Markierungen in Standardfarben funktionieren weiterhin. Ohne eigene Farben werden die Standardfarben trotzdem angezeigt."
+  },
+  "hideDefaultColorsFallback": {
+    "message": "Du hast noch keine eigenen Farben, daher werden die Standardfarben weiterhin angezeigt. Füge eine eigene Farbe hinzu, um die Standardfarben auszublenden."
+  },
+  "editNameTooltip": {
+    "message": "Klicken, um den Namen zu bearbeiten"
+  },
+  "nameAlreadyExists": {
+    "message": "Dieser Name ist bereits vergeben."
+  },
+  "colorAlreadyExists": {
+    "message": "Diese Farbe gibt es bereits."
+  },
+  "shortcutSlot": {
+    "message": "Farbplatz"
+  },
+  "notAssigned": {
+    "message": "(Nicht zugewiesen)"
+  },
+  "changeShortcuts": {
+    "message": "Tastenkürzel ändern"
+  },
+  "colorChangeWarning": {
+    "message": "Änderungen wirken sich nicht auf vorhandene Markierungen aus."
+  },
+  "cloudSyncSection": {
+    "message": "Cloud-Synchronisierung (Beta)"
+  },
+  "cloudSyncIntro": {
+    "message": "Synchronisiere deine Markierungen geräteübergreifend über eine verschlüsselte Cloud-Sicherung, wenn die Browser-Synchronisierung nicht verfügbar ist (z. B. in Firefox für Android). Die Daten werden vor dem Hochladen auf diesem Gerät verschlüsselt. Nur mit dem Sync-Code lassen sie sich entschlüsseln."
+  },
+  "cloudSyncGenerateCode": {
+    "message": "Neuen Code erstellen"
+  },
+  "cloudSyncPairCodePlaceholder": {
+    "message": "Sync-Code eines anderen Geräts eingeben"
+  },
+  "cloudSyncPairCodeButton": {
+    "message": "Verbinden"
+  },
+  "cloudSyncInvalidCode": {
+    "message": "Der Sync-Code scheint ungültig zu sein. Prüfe ihn und versuche es erneut."
+  },
+  "cloudSyncYourCode": {
+    "message": "Dein Sync-Code"
+  },
+  "cloudSyncSaveCodeWarning": {
+    "message": "Bewahre diesen Code sicher auf. Wenn du ihn verlierst, lassen sich diese Daten nicht wiederherstellen."
+  },
+  "cloudSyncCopyCode": {
+    "message": "Kopieren"
+  },
+  "cloudSyncShowCode": {
+    "message": "Anzeigen"
+  },
+  "cloudSyncHideCode": {
+    "message": "Ausblenden"
+  },
+  "cloudSyncCodeCopied": {
+    "message": "Kopiert!"
+  },
+  "cloudSyncCopyFailed": {
+    "message": "Der Code konnte nicht automatisch kopiert werden. Er wird jetzt oben angezeigt. Kopiere ihn bitte manuell."
+  },
+  "cloudSyncEnabledLabel": {
+    "message": "Cloud-Synchronisierung"
+  },
+  "cloudSyncNowButton": {
+    "message": "Jetzt synchronisieren"
+  },
+  "cloudSyncSyncing": {
+    "message": "Wird synchronisiert …"
+  },
+  "cloudSyncNeverSynced": {
+    "message": "Noch nicht synchronisiert"
+  },
+  "cloudSyncLastSyncedPrefix": {
+    "message": "Zuletzt synchronisiert: "
+  },
+  "cloudSyncErrorPrefix": {
+    "message": "Synchronisierungsfehler: "
+  },
+  "cloudSyncResetButton": {
+    "message": "Sync-Code vergessen"
+  },
+  "cloudSyncResetConfirm": {
+    "message": "Dieses Gerät wird getrennt und der Sync-Code auf diesem Gerät dauerhaft gelöscht. Fortfahren?"
+  },
+  "cloudSyncPagesExcludedNotice": {
+    "message": "($1 ältere Seite(n) wegen des Größenlimits nicht synchronisiert)",
+    "description": "Appended to the last-synced status when the oldest pages were dropped from the cloud sync upload to fit the size limit. $1 is the number of excluded pages."
+  },
+  "cloudSyncUsageLabel": {
+    "message": "Belegter Cloud-Speicher"
+  },
+  "cloudSyncUsageValue": {
+    "message": "$1 von $2 ($3 %)"
+  },
+  "cloudSyncSizeKilobytes": {
+    "message": "$1 KB"
+  },
+  "cloudSyncSizeMegabytes": {
+    "message": "$1 MB"
+  },
+  "cloudSyncUsageNearLimitWarning": {
+    "message": "Der Cloud-Speicher ist fast voll. Sobald er voll ist, werden die ältesten Seiten nicht mehr in die Cloud-Kopie übernommen. Lösche Markierungen, die du nicht mehr brauchst, um Platz freizugeben."
+  },
+  "cloudSyncUsageFullWarning": {
+    "message": "Der Cloud-Speicher ist voll. Die ältesten Seiten werden deshalb nicht in die Cloud-Kopie übernommen und erreichen deine anderen Geräte nicht. Auf diesem Gerät bleiben sie erhalten. Lösche Markierungen, die du nicht mehr brauchst, um Platz freizugeben."
+  },
+  "jumpToHighlight": {
+    "message": "Zu dieser Markierung auf der Seite springen"
+  },
+  "highlightNotFoundOnPage": {
+    "message": "Diese Markierung wurde auf der Seite nicht gefunden."
+  },
+  "highlightMissingOnPage": {
+    "message": "Auf dieser Seite nicht gefunden",
+    "description": "Shown on a popup highlight entry whose text could not be located in the current page."
+  },
+  "retryFindHighlight": {
+    "message": "Erneut suchen",
+    "description": "Button on a popup highlight entry that asks the page to search for that highlight again."
+  },
+  "retryFindHighlightFailed": {
+    "message": "Die Markierung wurde weiterhin nicht gefunden. Der Seiteninhalt hat sich möglicherweise geändert.",
+    "description": "Shown when the retry search still could not locate the highlight."
+  },
+  "onboardingPageTitle": {
+    "message": "Erste Schritte mit Marks"
+  },
+  "onboardingIntro": {
+    "message": "Mit Marks kannst du Text auf jeder Webseite markieren und beim nächsten Besuch wiederfinden. Hier siehst du, was Marks alles kann."
+  },
+  "onboardingCreateTitle": {
+    "message": "Text markieren"
+  },
+  "onboardingCreateBody": {
+    "message": "Wähle Text auf einer Seite aus. Daneben erscheint das Auswahlsymbol. Klicke darauf, um die Farbpalette zu öffnen, und wähle eine Farbe aus."
+  },
+  "onboardingEditTitle": {
+    "message": "Farbe ändern oder Markierung entfernen"
+  },
+  "onboardingEditBody": {
+    "message": "Klicke auf eine vorhandene Markierung, um die Farbpalette zu öffnen. Dort kannst du ihre Farbe ändern oder die Markierung löschen."
+  },
+  "onboardingContextMenuTitle": {
+    "message": "Das Kontextmenü verwenden"
+  },
+  "onboardingContextMenuBody": {
+    "message": "Wähle Text aus und klicke mit der rechten Maustaste. Du kannst ihn direkt im Kontextmenü markieren, ohne das Auswahlsymbol zu verwenden."
+  },
+  "onboardingShortcutsTitle": {
+    "message": "Tastenkürzel"
+  },
+  "onboardingShortcutsBody": {
+    "message": "Mit Strg+Umschalt+1 bis 4 (Befehl+Umschalt unter macOS) markierst du den ausgewählten Text sofort. Mit weiteren Tastenkürzeln springst du zur nächsten oder vorherigen Markierung. Die Tasten und Farben findest du in den Einstellungen."
+  },
+  "onboardingMinimapTitle": {
+    "message": "Minikarte"
+  },
+  "onboardingMinimapBody": {
+    "message": "Striche am rechten Seitenrand zeigen dir, wo sich deine Markierungen befinden. Klicke auf einen Strich, um zur Markierung zu springen. In den Einstellungen kannst du die Minikarte deaktivieren."
+  },
+  "onboardingManageTitle": {
+    "message": "Deine Markierungen wiederfinden"
+  },
+  "onboardingManageBody": {
+    "message": "Das Symbol in der Symbolleiste zeigt dir die Markierungen der aktuellen Seite. Klicke auf einen Eintrag, um dorthin zu springen. In der Liste der markierten Seiten findest du alle entsprechenden Seiten. Dort kannst du deine Markierungen zur Sicherung exportieren oder aus einer Sicherung importieren."
+  },
+  "onboardingSettingsLink": {
+    "message": "Einstellungen öffnen"
+  },
+  "onboardingGuideLink": {
+    "message": "Online-Anleitung öffnen"
+  },
+  "onboardingGuideUrl": {
+    "message": "https://cuspymd.github.io/text-highlighter/guide/index.en.html",
+    "description": "URL of the online user guide in this locale's language. Point at index.en.html if no page exists for this language yet."
+  },
+  "helpSection": {
+    "message": "Hilfe"
+  },
+  "openGuide": {
+    "message": "Anleitung ansehen"
+  },
+  "popupTipSelect": {
+    "message": "Wähle Text auf der Seite aus. Das Auswahlsymbol erscheint."
+  },
+  "popupTipPick": {
+    "message": "Klicke auf das Auswahlsymbol und wähle eine Farbe aus der Farbpalette."
+  },
+  "popupTipManage": {
+    "message": "Klicke auf eine Markierung, um ihre Farbe zu ändern oder sie zu entfernen."
+  },
+  "popupGuideLink": {
+    "message": "Vollständige Anleitung ansehen"
+  },
+  "copyPageHighlightsLabel": {
+    "message": "Alle Markierungen dieser Seite kopieren"
+  },
+  "copyPageHighlightsSuccess": {
+    "message": "Kopierte Markierungen auf dieser Seite: $1"
+  },
+  "copySearchResultsLabel": {
+    "message": "Passende Markierungen aus diesen Suchergebnissen kopieren"
+  },
+  "copySearchResultsSuccess": {
+    "message": "Kopierte passende Markierungen: $1"
+  },
+  "copyHighlightsFailed": {
+    "message": "Die Markierungen konnten nicht kopiert werden. Bitte versuche es erneut."
+  }
+}
