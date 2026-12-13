@@ -348,9 +348,6 @@
   "changeShortcuts": {
     "message": "Изменить сочетания"
   },
-  "shortcutHint": {
-    "message": "Сочетания клавиш можно изменить в настройках браузера (Chrome: chrome://extensions/shortcuts, Firefox: about:addons)."
-  },
   "colorChangeWarning": {
     "message": "Изменения не затрагивают существующие выделения."
   },
@@ -420,6 +417,24 @@
   "cloudSyncPagesExcludedNotice": {
     "message": "(старых страниц исключено из-за ограничения размера: $1)",
     "description": "Appended to the last-synced status when the oldest pages were dropped from the cloud sync upload to fit the size limit. $1 is the number of excluded pages."
+  },
+  "cloudSyncUsageLabel": {
+    "message": "Использовано в облаке"
+  },
+  "cloudSyncUsageValue": {
+    "message": "$1 из $2 ($3%)"
+  },
+  "cloudSyncSizeKilobytes": {
+    "message": "$1 КБ"
+  },
+  "cloudSyncSizeMegabytes": {
+    "message": "$1 МБ"
+  },
+  "cloudSyncUsageNearLimitWarning": {
+    "message": "Облачное хранилище почти заполнено. Когда оно заполнится, самые старые страницы перестанут попадать в облачную копию. Удалите ненужные выделения, чтобы освободить место."
+  },
+  "cloudSyncUsageFullWarning": {
+    "message": "Облачное хранилище заполнено, поэтому самые старые страницы не входят в облачную копию и не попадают на другие устройства. На этом устройстве они остаются. Удалите ненужные выделения, чтобы освободить место."
   },
   "jumpToHighlight": {
     "message": "Перейти к этому выделению на странице"

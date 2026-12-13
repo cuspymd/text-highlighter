@@ -348,9 +348,6 @@
   "changeShortcuts": {
     "message": "ショートカットを変更"
   },
-  "shortcutHint": {
-    "message": "キーの組み合わせはブラウザのショートカット設定で変更できます (Chrome: chrome://extensions/shortcuts, Firefox: about:addons)。"
-  },
   "colorChangeWarning": {
     "message": "既存のハイライトには影響しません。"
   },
@@ -420,6 +417,24 @@
   "cloudSyncPagesExcludedNotice": {
     "message": "（サイズ制限のため古いページを$1件除外しました）",
     "description": "Appended to the last-synced status when the oldest pages were dropped from the cloud sync upload to fit the size limit. $1 is the number of excluded pages."
+  },
+  "cloudSyncUsageLabel": {
+    "message": "クラウド使用量"
+  },
+  "cloudSyncUsageValue": {
+    "message": "$1 / $2（$3%）"
+  },
+  "cloudSyncSizeKilobytes": {
+    "message": "$1 KB"
+  },
+  "cloudSyncSizeMegabytes": {
+    "message": "$1 MB"
+  },
+  "cloudSyncUsageNearLimitWarning": {
+    "message": "クラウドの保存容量がほぼいっぱいです。いっぱいになると、古いページからクラウドのコピーに含まれなくなります。不要なハイライトを削除すると空き容量が増えます。"
+  },
+  "cloudSyncUsageFullWarning": {
+    "message": "クラウドの保存容量がいっぱいのため、古いページがクラウドのコピーから除外され、他のデバイスに届きません。このデバイスには残っています。不要なハイライトを削除すると空き容量が増えます。"
   },
   "jumpToHighlight": {
     "message": "ページ内のハイライト位置へ移動"

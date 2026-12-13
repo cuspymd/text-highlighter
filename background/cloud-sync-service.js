@@ -353,11 +353,16 @@ async function fetchRemoteBlob(keyId, encryptionKey, { allowMissingRemote = true
  * as it was, so the blob shrinks by exactly that entry - its key, the colon, its
  * value - and the comma that separated it, if any entry is left. The figure has
  * to be exact, not an estimate: pushRemoteBlob refuses anything over the limit.
+ *
+ * The returned envelopeBytes is that exact figure for the blob returned, which
+ * is what the cloud copy takes up once pushed - the settings page shows it as
+ * the sync usage. It is over maxBytes only when every page was dropped and the
+ * rest still does not fit.
  */
 export function trimBlobToFit(blob, maxBytes) {
   let plaintextBytes = byteLength(JSON.stringify(blob));
   if (estimateEncryptedEnvelopeBytes(plaintextBytes) <= maxBytes) {
-    return { blob, trimmedCount: 0 };
+    return { blob, trimmedCount: 0, envelopeBytes: estimateEncryptedEnvelopeBytes(plaintextBytes) };
   }
 
   const pages = blob.pages || {};
@@ -377,7 +382,8 @@ export function trimBlobToFit(blob, maxBytes) {
     trimmedCount++;
   }
 
-  if (trimmedCount === 0) return { blob, trimmedCount };
+  const envelopeBytes = estimateEncryptedEnvelopeBytes(plaintextBytes);
+  if (trimmedCount === 0) return { blob, trimmedCount, envelopeBytes };
 
   // Built once, from the pages that survived, in their original order.
   const dropped = new Set(oldestFirst.slice(0, trimmedCount));
@@ -386,7 +392,7 @@ export function trimBlobToFit(blob, maxBytes) {
     if (!dropped.has(url)) trimmedPages[url] = pages[url];
   }
 
-  return { blob: { ...blob, pages: trimmedPages }, trimmedCount };
+  return { blob: { ...blob, pages: trimmedPages }, trimmedCount, envelopeBytes };
 }
 
 async function pushRemoteBlob(keyId, encryptionKey, blob) {
@@ -413,6 +419,7 @@ export async function getCloudSyncStatus() {
     CLOUD_SYNC_KEYS.LAST_SYNCED_AT,
     CLOUD_SYNC_KEYS.LAST_ERROR,
     CLOUD_SYNC_KEYS.LAST_TRIMMED_COUNT,
+    CLOUD_SYNC_KEYS.LAST_SIZE_BYTES,
   ]);
 
   return {
@@ -421,6 +428,12 @@ export async function getCloudSyncStatus() {
     lastSyncedAt: result[CLOUD_SYNC_KEYS.LAST_SYNCED_AT] || null,
     lastError: result[CLOUD_SYNC_KEYS.LAST_ERROR] || null,
     lastTrimmedCount: result[CLOUD_SYNC_KEYS.LAST_TRIMMED_COUNT] || 0,
+    // Size of the cloud copy as of the last successful cycle, or null until a
+    // cycle has measured it (a code paired before this was recorded included).
+    usedBytes: typeof result[CLOUD_SYNC_KEYS.LAST_SIZE_BYTES] === 'number'
+      ? result[CLOUD_SYNC_KEYS.LAST_SIZE_BYTES]
+      : null,
+    limitBytes: CLOUD_SYNC_MAX_BODY_BYTES,
   };
 }
 
@@ -483,7 +496,7 @@ async function runCloudSyncOnce({ allowMissingRemote = true, forcePush = false }
     // against what would actually be pushed — otherwise an over-limit profile re-triggers a PUT every
     // cycle: local storage keeps every page, so re-merging with the (already trimmed) remote blob
     // resurrects the trimmed-out pages into `merged`, which would never again equal `remoteBlob`.
-    const { blob: fittedBlob, trimmedCount } = trimBlobToFit(merged, CLOUD_SYNC_MAX_BODY_BYTES);
+    const { blob: fittedBlob, trimmedCount, envelopeBytes } = trimBlobToFit(merged, CLOUD_SYNC_MAX_BODY_BYTES);
 
     const { writtenPages, pagesBefore, removedUrls } =
       await applyMergedPagesToLocal(merged.pages, merged.deletedUrls, localBlob.pages);
@@ -514,9 +527,12 @@ async function runCloudSyncOnce({ allowMissingRemote = true, forcePush = false }
       [CLOUD_SYNC_KEYS.LAST_SYNCED_AT]: Date.now(),
       [CLOUD_SYNC_KEYS.LAST_ERROR]: null,
       [CLOUD_SYNC_KEYS.LAST_TRIMMED_COUNT]: trimmedCount || null,
+      // Measured from the fitted blob whether or not it was pushed: when the
+      // PUT is skipped, the cloud copy already holds this same content.
+      [CLOUD_SYNC_KEYS.LAST_SIZE_BYTES]: envelopeBytes,
     });
     debugLog('Cloud sync completed.');
-    return { success: true, trimmedCount };
+    return { success: true, trimmedCount, usedBytes: envelopeBytes };
   } catch (e) {
     errorLog('Cloud sync failed:', e.message);
     await browserAPI.storage.local.set({ [CLOUD_SYNC_KEYS.LAST_ERROR]: e.message });
@@ -573,6 +589,7 @@ export async function resetCloudSyncCode() {
     [CLOUD_SYNC_KEYS.LAST_SYNCED_AT]: null,
     [CLOUD_SYNC_KEYS.LAST_ERROR]: null,
     [CLOUD_SYNC_KEYS.LAST_TRIMMED_COUNT]: null,
+    [CLOUD_SYNC_KEYS.LAST_SIZE_BYTES]: null,
   });
 }
 
