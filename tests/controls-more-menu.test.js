@@ -129,7 +129,8 @@ describe('controls more menu (mobile)', () => {
   });
 
   describe('copy link', () => {
-    const PAGE_URL = 'https://example.com/article';
+    // jsdom serves the page from http://localhost.
+    const PAGE_URL = `${window.location.origin}/article`;
     let writeText;
 
     beforeEach(() => {
