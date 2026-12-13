@@ -648,6 +648,56 @@
         margin-top: 12px;
       }
 
+      /* How full the cloud copy is. The bar is the accent colour until the
+         warning threshold, then the danger colour, so a glance tells which. */
+      .cloud-sync-usage {
+        padding: 10px 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .cloud-sync-usage-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 13px;
+      }
+
+      .cloud-sync-usage-header > span:first-child {
+        color: var(--muted);
+      }
+
+      .cloud-sync-usage-bar {
+        height: 6px;
+        margin-top: 8px;
+        border-radius: 3px;
+        background: var(--surface-strong);
+        border: 1px solid var(--border);
+        overflow: hidden;
+      }
+
+      .cloud-sync-usage-fill {
+        height: 100%;
+        width: 0;
+        background: var(--accent);
+      }
+
+      .cloud-sync-usage[data-level="warning"] .cloud-sync-usage-fill,
+      .cloud-sync-usage[data-level="full"] .cloud-sync-usage-fill {
+        background: var(--danger);
+      }
+
+      .cloud-sync-usage-warning {
+        margin: 8px 0 0;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--danger-border);
+        background: var(--danger-tint);
+        color: var(--text);
+        font-size: 12px;
+        line-height: 1.4;
+      }
+
       /* The colour picker's layout is content-scripts/color-picker.css, the
          same as over a page. Its colours are this page's, so it reads as part
          of settings - light or dark with the rest. */
@@ -896,6 +946,25 @@
           <div class="cloud-sync-status-row">
             <span id="cloud-sync-status-text" class="hint-text"></span>
             <button id="cloud-sync-now-btn" class="btn" data-i18n="cloudSyncNowButton">Sync Now</button>
+          </div>
+
+          <!-- Hidden until a sync cycle has measured the cloud copy. -->
+          <div id="cloud-sync-usage" class="cloud-sync-usage" hidden>
+            <div class="cloud-sync-usage-header">
+              <span id="cloud-sync-usage-label" data-i18n="cloudSyncUsageLabel">Cloud storage used</span>
+              <span id="cloud-sync-usage-text"></span>
+            </div>
+            <div
+              id="cloud-sync-usage-bar"
+              class="cloud-sync-usage-bar"
+              role="progressbar"
+              aria-labelledby="cloud-sync-usage-label"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              <div id="cloud-sync-usage-fill" class="cloud-sync-usage-fill"></div>
+            </div>
+            <p id="cloud-sync-usage-warning" class="cloud-sync-usage-warning" role="status" hidden></p>
           </div>
 
           <button id="cloud-sync-reset-btn" class="btn-icon btn-danger" data-i18n="cloudSyncResetButton">Forget Code</button>

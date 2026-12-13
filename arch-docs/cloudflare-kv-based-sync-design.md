@@ -279,6 +279,7 @@ kv_namespaces = [
 - pull-merge-push 동기화 흐름 + alarm 기반 주기 실행
 - 동기화 코드 생성/입력 UI, 분실 안내
 - payload 크기 상한(1MB) — 클라이언트가 push 전 오래된 페이지부터(`lastUpdated` 기준) 잘라내어 상한 내로 맞추고, 그래도 초과하면 push를 막는 최종 안전장치(브라우저 `storage.sync`의 페이지 축출 방식과 동일한 패턴). 잘려나간 페이지는 로컬에는 그대로 남고 다음 push 대상에서만 제외된다
+- 동기화 사용량 표시 — 매 사이클이 push 대상 블롭(잘라낸 뒤)의 암호화 envelope 크기를 `cloudSyncLastSizeBytes`에 기록하고(`trimBlobToFit`의 `envelopeBytes`, 실제 PUT 본문 크기와 같음), 설정 화면이 상한 대비 사용량과 막대를 보여 준다. 상한의 80%(`CLOUD_SYNC_USAGE_WARNING_RATIO`)부터 경고, 페이지를 잘라낸 사이클 뒤에는 "가득 참" 경고를 띄운다. 크기는 서버에 묻지 않고 클라이언트가 계산하므로 KV 읽기·쓰기가 늘지 않는다
 - 클라우드 동기화 변경사항 없을 시 push 스킵(불필요한 KV 쓰기 방지) + KV 블롭 1년 TTL(방치된 코드의 자연 소멸)
 
 **제외 (문제가 확인되면 대응)**
