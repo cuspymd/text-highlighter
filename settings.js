@@ -4,6 +4,8 @@ import { createLocalizedModalHelpers } from './shared/modal.js';
 import { sendToBackground } from './shared/runtime-message.js';
 import { initializeThemeWatcher } from './shared/theme.js';
 import { copyTextToClipboard } from './shared/clipboard.js';
+import { describeCloudSyncUsage, formatSyncBytes } from './shared/cloud-sync-usage.js';
+import { CLOUD_SYNC_USAGE_WARNING_RATIO } from './constants/cloud-sync-config.js';
 
 function initializeI18n() {
   setDocumentLanguage();
@@ -909,6 +911,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   const cloudSyncStatusText = document.getElementById('cloud-sync-status-text');
   const cloudSyncNowBtn = document.getElementById('cloud-sync-now-btn');
   const cloudSyncResetBtn = document.getElementById('cloud-sync-reset-btn');
+  const cloudSyncUsage = document.getElementById('cloud-sync-usage');
+  const cloudSyncUsageText = document.getElementById('cloud-sync-usage-text');
+  const cloudSyncUsageBar = document.getElementById('cloud-sync-usage-bar');
+  const cloudSyncUsageFill = document.getElementById('cloud-sync-usage-fill');
+  const cloudSyncUsageWarning = document.getElementById('cloud-sync-usage-warning');
 
   let currentSyncCode = null;
   let isSyncCodeVisible = false;
@@ -956,6 +963,54 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  function formatSyncSize(bytes) {
+    const { value, unit } = formatSyncBytes(bytes);
+    const message = unit === 'MB'
+      ? browserAPI.i18n.getMessage('cloudSyncSizeMegabytes', [value])
+      : browserAPI.i18n.getMessage('cloudSyncSizeKilobytes', [value]);
+    return message || `${value} ${unit}`;
+  }
+
+  // The cloud copy's size against the per-code limit, and a warning once it
+  // nears the limit. Past the limit sync keeps working but leaves the oldest
+  // pages out of the cloud copy, so the warning has to come before that.
+  function renderCloudSyncUsage(status) {
+    const usage = describeCloudSyncUsage(status.usedBytes, status.limitBytes, {
+      trimmedCount: status.lastTrimmedCount,
+      warningRatio: CLOUD_SYNC_USAGE_WARNING_RATIO,
+    });
+    if (!usage) {
+      cloudSyncUsage.hidden = true;
+      return;
+    }
+
+    const used = formatSyncSize(status.usedBytes);
+    const limit = formatSyncSize(status.limitBytes);
+    const percent = String(usage.percent);
+    cloudSyncUsageText.textContent =
+      browserAPI.i18n.getMessage('cloudSyncUsageValue', [used, limit, percent]) ||
+      `${used} of ${limit} (${percent}%)`;
+
+    cloudSyncUsage.dataset.level = usage.level;
+    cloudSyncUsageFill.style.width = `${usage.percent}%`;
+    cloudSyncUsageBar.setAttribute('aria-valuenow', percent);
+    cloudSyncUsageBar.setAttribute('aria-valuetext', cloudSyncUsageText.textContent);
+
+    if (usage.level === 'full') {
+      cloudSyncUsageWarning.textContent = browserAPI.i18n.getMessage('cloudSyncUsageFullWarning') ||
+        'Cloud storage is full, so the oldest pages are left out of the cloud copy and do not reach your other devices. They are still on this device. Deleting highlights you no longer need frees up space.';
+      cloudSyncUsageWarning.hidden = false;
+    } else if (usage.level === 'warning') {
+      cloudSyncUsageWarning.textContent = browserAPI.i18n.getMessage('cloudSyncUsageNearLimitWarning') ||
+        'Cloud storage is almost full. Once it is full, the oldest pages are left out of the cloud copy. Deleting highlights you no longer need frees up space.';
+      cloudSyncUsageWarning.hidden = false;
+    } else {
+      cloudSyncUsageWarning.textContent = '';
+      cloudSyncUsageWarning.hidden = true;
+    }
+    cloudSyncUsage.hidden = false;
+  }
+
   function renderCloudSyncView(status) {
     if (currentSyncCode !== status.code) {
       isSyncCodeVisible = false;
@@ -967,6 +1022,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       cloudSyncConnected.style.display = '';
       renderSyncCodeDisplay();
       renderCloudSyncStatus(status);
+      renderCloudSyncUsage(status);
     } else {
       cloudSyncSetup.style.display = '';
       cloudSyncConnected.style.display = 'none';

@@ -348,9 +348,6 @@
   "changeShortcuts": {
     "message": "Change Shortcuts"
   },
-  "shortcutHint": {
-    "message": "Key combinations can be changed in browser shortcut settings (Chrome: chrome://extensions/shortcuts, Firefox: about:addons)."
-  },
   "colorChangeWarning": {
     "message": "Changes do not affect existing highlights."
   },
@@ -420,6 +417,30 @@
   "cloudSyncPagesExcludedNotice": {
     "message": "($1 older page(s) excluded due to the size limit)",
     "description": "Appended to the last-synced status when the oldest pages were dropped from the cloud sync upload to fit the size limit. $1 is the number of excluded pages."
+  },
+  "cloudSyncUsageLabel": {
+    "message": "Cloud storage used",
+    "description": "Settings, cloud sync: label beside how much of the per-code cloud storage limit is used."
+  },
+  "cloudSyncUsageValue": {
+    "message": "$1 of $2 ($3%)",
+    "description": "Settings, cloud sync usage. $1 is the size used, $2 the limit (both from cloudSyncSizeKilobytes/cloudSyncSizeMegabytes), $3 the percentage as a number."
+  },
+  "cloudSyncSizeKilobytes": {
+    "message": "$1 KB",
+    "description": "A size in kilobytes (1 KB = 1,000 bytes). $1 is the number, already formatted."
+  },
+  "cloudSyncSizeMegabytes": {
+    "message": "$1 MB",
+    "description": "A size in megabytes (1 MB = 1,000,000 bytes). $1 is the number, already formatted."
+  },
+  "cloudSyncUsageNearLimitWarning": {
+    "message": "Cloud storage is almost full. Once it is full, the oldest pages are left out of the cloud copy. Deleting highlights you no longer need frees up space.",
+    "description": "Settings, cloud sync: shown once the cloud copy passes 80% of its size limit."
+  },
+  "cloudSyncUsageFullWarning": {
+    "message": "Cloud storage is full, so the oldest pages are left out of the cloud copy and do not reach your other devices. They are still on this device. Deleting highlights you no longer need frees up space.",
+    "description": "Settings, cloud sync: shown once the cloud copy is at its size limit and the oldest pages were left out of it."
   },
   "jumpToHighlight": {
     "message": "Go to this highlight on the page"

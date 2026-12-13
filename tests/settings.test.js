@@ -1394,6 +1394,70 @@ describe('settings', () => {
       expect(byId('cloud-sync-status-text').textContent)
         .toContain('cloudSyncPagesExcludedNotice');
     });
+
+    describe('usage', () => {
+      // Messages with their substitutions, so the figures show in the text.
+      function withSubstitutions() {
+        chrome.i18n.getMessage.mockImplementation((key, subs) =>
+          (subs ? `${key}(${[].concat(subs).join('|')})` : key));
+      }
+
+      it('stays hidden until a sync cycle has measured the cloud copy', async () => {
+        respondToBackground({ getCloudSyncStatus: connected({ usedBytes: null, limitBytes: 1_000_000 }) });
+        await openSettings();
+
+        expect(byId('cloud-sync-usage').hidden).toBe(true);
+      });
+
+      it('shows the size used against the limit, with no warning well below it', async () => {
+        withSubstitutions();
+        respondToBackground({ getCloudSyncStatus: connected({ usedBytes: 13_200, limitBytes: 1_000_000 }) });
+        await openSettings();
+
+        expect(byId('cloud-sync-usage').hidden).toBe(false);
+        expect(byId('cloud-sync-usage').dataset.level).toBe('normal');
+        expect(byId('cloud-sync-usage-text').textContent).toBe(
+          'cloudSyncUsageValue(cloudSyncSizeKilobytes(13)|cloudSyncSizeMegabytes(1)|1)'
+        );
+        expect(byId('cloud-sync-usage-fill').style.width).toBe('1%');
+        expect(byId('cloud-sync-usage-bar').getAttribute('aria-valuenow')).toBe('1');
+        expect(byId('cloud-sync-usage-warning').hidden).toBe(true);
+      });
+
+      it('warns once the copy nears the limit', async () => {
+        respondToBackground({ getCloudSyncStatus: connected({ usedBytes: 844_000, limitBytes: 1_000_000 }) });
+        await openSettings();
+
+        expect(byId('cloud-sync-usage').dataset.level).toBe('warning');
+        expect(byId('cloud-sync-usage-fill').style.width).toBe('84%');
+        const warning = byId('cloud-sync-usage-warning');
+        expect(warning.hidden).toBe(false);
+        expect(warning.textContent).toBe('cloudSyncUsageNearLimitWarning');
+      });
+
+      it('says the copy is full once the last sync had to leave pages out', async () => {
+        respondToBackground({
+          getCloudSyncStatus: connected({ usedBytes: 989_000, limitBytes: 1_000_000, lastTrimmedCount: 4 }),
+        });
+        await openSettings();
+
+        expect(byId('cloud-sync-usage').dataset.level).toBe('full');
+        expect(byId('cloud-sync-usage-warning').textContent).toBe('cloudSyncUsageFullWarning');
+      });
+
+      it('clears the warning when space is freed', async () => {
+        respondToBackground({ getCloudSyncStatus: connected({ usedBytes: 900_000, limitBytes: 1_000_000 }) });
+        await openSettings();
+        expect(byId('cloud-sync-usage-warning').hidden).toBe(false);
+
+        respondToBackground({ getCloudSyncStatus: connected({ usedBytes: 400_000, limitBytes: 1_000_000 }) });
+        byId('cloud-sync-now-btn').click();
+        await flush();
+
+        expect(byId('cloud-sync-usage').dataset.level).toBe('normal');
+        expect(byId('cloud-sync-usage-warning').hidden).toBe(true);
+      });
+    });
   });
 
   // ===================================================================

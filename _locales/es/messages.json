@@ -348,9 +348,6 @@
   "changeShortcuts": {
     "message": "Cambiar atajos"
   },
-  "shortcutHint": {
-    "message": "Las combinaciones de teclas se pueden cambiar en la configuración de atajos del navegador (Chrome: chrome://extensions/shortcuts, Firefox: about:addons)."
-  },
   "colorChangeWarning": {
     "message": "Los cambios no afectan a los resaltados existentes."
   },
@@ -420,6 +417,24 @@
   "cloudSyncPagesExcludedNotice": {
     "message": "($1 página(s) antigua(s) excluida(s) por el límite de tamaño)",
     "description": "Appended to the last-synced status when the oldest pages were dropped from the cloud sync upload to fit the size limit. $1 is the number of excluded pages."
+  },
+  "cloudSyncUsageLabel": {
+    "message": "Almacenamiento en la nube usado"
+  },
+  "cloudSyncUsageValue": {
+    "message": "$1 de $2 ($3 %)"
+  },
+  "cloudSyncSizeKilobytes": {
+    "message": "$1 KB"
+  },
+  "cloudSyncSizeMegabytes": {
+    "message": "$1 MB"
+  },
+  "cloudSyncUsageNearLimitWarning": {
+    "message": "El almacenamiento en la nube está casi lleno. Cuando se llene, las páginas más antiguas quedarán fuera de la copia en la nube. Eliminar los resaltados que ya no necesitas libera espacio."
+  },
+  "cloudSyncUsageFullWarning": {
+    "message": "El almacenamiento en la nube está lleno, así que las páginas más antiguas quedan fuera de la copia en la nube y no llegan a tus otros dispositivos. Siguen en este dispositivo. Eliminar los resaltados que ya no necesitas libera espacio."
   },
   "jumpToHighlight": {
     "message": "Ir a este resaltado en la página"

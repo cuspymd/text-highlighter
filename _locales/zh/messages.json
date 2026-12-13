@@ -348,9 +348,6 @@
   "changeShortcuts": {
     "message": "更改快捷键"
   },
-  "shortcutHint": {
-    "message": "可在浏览器快捷键设置中更改按键组合 (Chrome: chrome://extensions/shortcuts, Firefox: about:addons)。"
-  },
   "colorChangeWarning": {
     "message": "更改不会影响已有的高亮显示。"
   },
@@ -420,6 +417,24 @@
   "cloudSyncPagesExcludedNotice": {
     "message": "（由于容量限制，已排除 $1 个较旧的页面）",
     "description": "Appended to the last-synced status when the oldest pages were dropped from the cloud sync upload to fit the size limit. $1 is the number of excluded pages."
+  },
+  "cloudSyncUsageLabel": {
+    "message": "云端已用空间"
+  },
+  "cloudSyncUsageValue": {
+    "message": "$1 / $2（$3%）"
+  },
+  "cloudSyncSizeKilobytes": {
+    "message": "$1 KB"
+  },
+  "cloudSyncSizeMegabytes": {
+    "message": "$1 MB"
+  },
+  "cloudSyncUsageNearLimitWarning": {
+    "message": "云端存储空间即将用满。用满后，最旧的页面将不再包含在云端副本中。删除不再需要的高亮可以释放空间。"
+  },
+  "cloudSyncUsageFullWarning": {
+    "message": "云端存储空间已满，最旧的页面已从云端副本中排除，不会同步到其他设备。它们仍保留在本设备上。删除不再需要的高亮可以释放空间。"
   },
   "jumpToHighlight": {
     "message": "跳转到页面中的此高亮"
