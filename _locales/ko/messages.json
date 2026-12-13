@@ -428,10 +428,10 @@
     "message": "$2 중 $1 ($3%)"
   },
   "cloudSyncSizeKilobytes": {
-    "message": "$1KB"
+    "message": "$1 KB"
   },
   "cloudSyncSizeMegabytes": {
-    "message": "$1MB"
+    "message": "$1 MB"
   },
   "cloudSyncUsageNearLimitWarning": {
     "message": "클라우드 저장 공간이 거의 찼습니다. 가득 차면 가장 오래된 페이지부터 클라우드 사본에서 제외됩니다. 필요 없는 하이라이트를 삭제하면 공간이 늘어납니다."
