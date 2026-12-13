@@ -215,6 +215,15 @@
   },
   "moreOptions": {
     "message": "더보기"
+  },
+  "copyHighlightLink": {
+    "message": "링크 복사"
+  },
+  "highlightLinkCopied": {
+    "message": "링크를 복사했습니다."
+  },
+  "highlightLinkCopyFailed": {
+    "message": "링크를 복사하지 못했습니다."
   },  "refresh": {
     "message": "새로고침",
     "description": "하이라이트 페이지 목록 새로고침 버튼 텍스트"

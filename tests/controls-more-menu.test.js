@@ -91,12 +91,12 @@ describe('controls more menu (mobile)', () => {
     expect(new Set(dots.map(dot => dot.getAttribute('cy'))).size).toBe(3);
   });
 
-  it('opens a menu with add colour, the pages list and settings', async () => {
+  it('opens a menu with add colour, copy link, the pages list and settings', async () => {
     await openMenu();
 
     const labels = Array.from(menu().querySelectorAll('.text-highlighter-more-menu-item'))
       .map(item => item.textContent);
-    expect(labels).toEqual(['addColor', 'viewAllPages', 'settingsTitle']);
+    expect(labels).toEqual(['addColor', 'copyHighlightLink', 'viewAllPages', 'settingsTitle']);
     expect(bar().querySelector('.text-highlighter-more-button').getAttribute('aria-expanded')).toBe('true');
   });
 
@@ -126,6 +126,81 @@ describe('controls more menu (mobile)', () => {
 
     picker.querySelector('.color-picker-close').click();
     expect(document.querySelector('.custom-color-picker')).toBeNull();
+  });
+
+  describe('copy link', () => {
+    const PAGE_URL = 'https://example.com/article';
+    let writeText;
+
+    beforeEach(() => {
+      window.history.replaceState(null, '', '/article');
+      writeText = jest.fn().mockResolvedValue(undefined);
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    });
+
+    afterEach(() => {
+      delete window.TextHighlighterState;
+      document.querySelectorAll('.text-highlighter-toast').forEach(el => el.remove());
+    });
+
+    function showBarFor(groupId, text) {
+      window.hideHighlightControls();
+      const span = document.createElement('span');
+      span.className = 'text-highlighter-extension';
+      span.dataset.groupId = groupId;
+      span.textContent = text;
+      document.body.appendChild(span);
+      window.showControlUi(span, { clientX: 20, clientY: 20 });
+      return span;
+    }
+
+    it('copies a link to the stored highlight text and says so', async () => {
+      window.TextHighlighterState = {
+        get: () => ({
+          highlights: [{
+            groupId: 'g1',
+            text: 'ick brown fo',
+            selectors: { quote: { exact: 'ick brown fo', prefix: 'The qu', suffix: 'x jumps' } },
+          }],
+        }),
+      };
+      showBarFor('g1', 'ick brown fo');
+      await wait(20);
+      await openMenu();
+
+      menuItem('copyHighlightLink').click();
+      await wait(0);
+
+      expect(writeText).toHaveBeenCalledWith(`${PAGE_URL}#:~:text=quick%20brown%20fox`);
+      expect(menu()).toBeNull();
+      expect(bar().classList.contains('visible')).toBe(true);
+      expect(document.querySelector('.text-highlighter-toast').textContent).toBe('highlightLinkCopied');
+    });
+
+    it('falls back to the text on the page when the group is not stored', async () => {
+      showBarFor('g2', 'lazy dog');
+      await wait(20);
+      await openMenu();
+
+      menuItem('copyHighlightLink').click();
+      await wait(0);
+
+      expect(writeText).toHaveBeenCalledWith(`${PAGE_URL}#:~:text=lazy%20dog`);
+    });
+
+    it('says so when the link could not be copied', async () => {
+      writeText.mockRejectedValue(new Error('denied'));
+      document.execCommand = jest.fn().mockReturnValue(false);
+      showBarFor('g3', 'some text');
+      await wait(20);
+      await openMenu();
+
+      menuItem('copyHighlightLink').click();
+      await wait(0);
+
+      expect(document.execCommand).toHaveBeenCalledWith('copy');
+      expect(document.querySelector('.text-highlighter-toast').textContent).toBe('highlightLinkCopyFailed');
+    });
   });
 
   it('closes on a tap outside it, and toggles from the more button', async () => {
@@ -175,6 +250,8 @@ describe('controls more menu (mobile)', () => {
     await wait(1010);
 
     await openMenu(selectionBar);
+    // Nothing is saved yet, so there is no highlight to link to.
+    expect(menuItem('copyHighlightLink')).toBeUndefined();
     menuItem('addColor').click();
     document.querySelector('.custom-color-picker .color-preset').click();
 

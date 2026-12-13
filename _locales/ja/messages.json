@@ -215,6 +215,15 @@
   },
   "moreOptions": {
     "message": "その他"
+  },
+  "copyHighlightLink": {
+    "message": "リンクをコピー"
+  },
+  "highlightLinkCopied": {
+    "message": "リンクをコピーしました。"
+  },
+  "highlightLinkCopyFailed": {
+    "message": "リンクをコピーできませんでした。"
   },  "refresh": {
     "message": "更新",
     "description": "ハイライトしたページ一覧の更新ボタンのテキスト"

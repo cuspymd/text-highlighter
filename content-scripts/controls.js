@@ -438,6 +438,10 @@ const ADD_COLOR_ICON_SHAPES = [
   ['line', { x1: 8, y1: 3, x2: 8, y2: 13 }],
   ['line', { x1: 3, y1: 8, x2: 13, y2: 8 }],
 ];
+const LINK_ICON_SHAPES = [
+  ['path', { d: 'M6.75 9.25a2.75 2.75 0 0 0 3.9 0l2.1-2.1a2.75 2.75 0 0 0-3.9-3.9l-.85.85' }],
+  ['path', { d: 'M9.25 6.75a2.75 2.75 0 0 0-3.9 0l-2.1 2.1a2.75 2.75 0 0 0 3.9 3.9l.85-.85' }],
+];
 const PAGES_LIST_ICON_SHAPES = [
   ['circle', { cx: 2.75, cy: 4, r: 1, fill: 'currentColor', stroke: 'none' }],
   ['circle', { cx: 2.75, cy: 8, r: 1, fill: 'currentColor', stroke: 'none' }],
@@ -548,6 +552,15 @@ function showMoreMenu(moreButton, onColorSelect) {
     showCustomColorPicker(moreButton, onColorSelect);
   });
 
+  // Only the bar opened by tapping a highlight has a highlight to link to; the
+  // selection bar's text is not saved yet.
+  const linkTarget = owner === highlightControlsContainer ? activeHighlightElement : null;
+  if (linkTarget) {
+    appendItem('copyHighlightLink', createSvgIcon(LINK_ICON_SHAPES), () => {
+      copyHighlightLink(linkTarget);
+    });
+  }
+
   const separator = document.createElement('div');
   separator.className = 'text-highlighter-more-menu-separator';
   separator.setAttribute('role', 'separator');
@@ -579,6 +592,108 @@ function showMoreMenu(moreButton, onColorSelect) {
     };
     document.addEventListener('click', moreMenuCloseHandler, true);
   }, 10);
+}
+
+// The text, and the page text around it, of the highlight group an element
+// belongs to - from the stored group when there is one, otherwise from the page.
+function getHighlightQuote(highlightElement) {
+  const groupId = highlightElement?.dataset?.groupId;
+  const state = window.TextHighlighterState?.get?.();
+  const group = groupId && state && Array.isArray(state.highlights)
+    ? state.highlights.find(item => item.groupId === groupId)
+    : null;
+  const quote = group?.selectors?.quote || {};
+  const text = group?.text
+    || (groupId ? findHighlightElementsByGroupId(groupId) : [highlightElement])
+      .map(element => element.textContent)
+      .join('');
+  return { text, prefix: quote.prefix || '', suffix: quote.suffix || '' };
+}
+
+function getPageTextForLink() {
+  const contentCore = window.TextHighlighterCore;
+  if (!contentCore || typeof contentCore.buildNormalizedTextModel !== 'function') return '';
+  try {
+    return contentCore.buildNormalizedTextModel(document.body, { includeHighlightedText: true }).text;
+  } catch (error) {
+    debugLog('Failed to read page text for the link:', error);
+    return '';
+  }
+}
+
+// A link to this page that opens scrolled to the highlight, for someone who
+// does not have Marks.
+function buildHighlightLink(highlightElement) {
+  const fragmentCore = window.TextHighlighterTextFragmentCore;
+  if (!fragmentCore) return null;
+  const directive = fragmentCore.buildTextDirective({
+    ...getHighlightQuote(highlightElement),
+    pageText: getPageTextForLink(),
+  });
+  if (!directive) return null;
+  // Marks' own selection marker is not part of the page's address.
+  const pageUrl = window.location.href.replace(/#selection-[\d.]+-[\d.]+$/, '');
+  return fragmentCore.appendTextDirective(pageUrl, directive);
+}
+
+// Content scripts cannot import shared/clipboard.js, so this is the same two
+// paths: the async clipboard API, then a selected textarea for Firefox for
+// Android versions where that API is missing or refused.
+async function writeTextToClipboard(text) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (error) {
+      debugLog('Async clipboard write failed, trying the fallback:', error);
+    }
+  }
+
+  let textarea;
+  try {
+    textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.left = '-9999px';
+    textarea.style.opacity = '0';
+    getUiMountRoot().appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    return document.execCommand('copy');
+  } catch (error) {
+    return false;
+  } finally {
+    textarea?.remove();
+  }
+}
+
+const TOAST_VISIBLE_MS = 2000;
+let toastElement = null;
+let toastTimer = null;
+
+function showToast(message) {
+  if (!message) return;
+  if (toastTimer) clearTimeout(toastTimer);
+  if (!toastElement || !toastElement.isConnected) {
+    toastElement = document.createElement('div');
+    toastElement.className = 'text-highlighter-toast';
+    toastElement.setAttribute('role', 'status');
+    getUiMountRoot().appendChild(toastElement);
+  }
+  toastElement.textContent = message;
+  toastTimer = setTimeout(() => {
+    toastElement?.remove();
+    toastElement = null;
+    toastTimer = null;
+  }, TOAST_VISIBLE_MS);
+}
+
+async function copyHighlightLink(highlightElement) {
+  const link = buildHighlightLink(highlightElement);
+  const copied = link ? await writeTextToClipboard(link) : false;
+  showToast(getMessage(copied ? 'highlightLinkCopied' : 'highlightLinkCopyFailed'));
+  return copied ? link : null;
 }
 
 function hideMoreMenu() {

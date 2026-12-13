@@ -215,6 +215,15 @@
   },
   "moreOptions": {
     "message": "Mais"
+  },
+  "copyHighlightLink": {
+    "message": "Copiar link"
+  },
+  "highlightLinkCopied": {
+    "message": "Link copiado."
+  },
+  "highlightLinkCopyFailed": {
+    "message": "Não foi possível copiar o link."
   },  "refresh": {
     "message": "Atualizar",
     "description": "Button text for refreshing the highlighted pages list"

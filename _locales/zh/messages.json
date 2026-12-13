@@ -215,6 +215,15 @@
   },
   "moreOptions": {
     "message": "更多"
+  },
+  "copyHighlightLink": {
+    "message": "复制链接"
+  },
+  "highlightLinkCopied": {
+    "message": "已复制链接。"
+  },
+  "highlightLinkCopyFailed": {
+    "message": "无法复制链接。"
   },  "refresh": {
     "message": "刷新",
     "description": "高亮页面列表刷新按钮文本"

@@ -417,6 +417,29 @@
   background-color: var(--th-stroke);
 }
 
+/* Short confirmation for an action with nothing else to show, such as copying
+   a highlight's link. */
+.text-highlighter-toast {
+  position: fixed;
+  z-index: 2147483647;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px !important;
+  margin: 0 !important;
+  background: rgba(28, 28, 33, 0.9);
+  color: #fff;
+  border-radius: 999px;
+  box-shadow: var(--th-shadow-2);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: center;
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .text-highlighter-more-menu {
     animation: none;

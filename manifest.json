@@ -78,6 +78,7 @@
         "content-scripts/content-core.js",
         "content-scripts/restore-core.js",
         "content-scripts/jump-core.js",
+        "content-scripts/text-fragment-core.js",
         "content-scripts/controls.js",
         "content-scripts/content.js"
       ],

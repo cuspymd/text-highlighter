@@ -215,6 +215,15 @@
   },
   "moreOptions": {
     "message": "Más"
+  },
+  "copyHighlightLink": {
+    "message": "Copiar enlace"
+  },
+  "highlightLinkCopied": {
+    "message": "Enlace copiado."
+  },
+  "highlightLinkCopyFailed": {
+    "message": "No se pudo copiar el enlace."
   },  "refresh": {
     "message": "Actualizar",
     "description": "Texto del botón para actualizar la lista de páginas resaltadas"

@@ -215,6 +215,15 @@
   },
   "moreOptions": {
     "message": "Ещё"
+  },
+  "copyHighlightLink": {
+    "message": "Копировать ссылку"
+  },
+  "highlightLinkCopied": {
+    "message": "Ссылка скопирована."
+  },
+  "highlightLinkCopyFailed": {
+    "message": "Не удалось скопировать ссылку."
   },  "refresh": {
     "message": "Обновить",
     "description": "Button text for refreshing the highlighted pages list"
