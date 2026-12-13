@@ -348,9 +348,6 @@
   "changeShortcuts": {
     "message": "Change Shortcuts"
   },
-  "shortcutHint": {
-    "message": "Key combinations can be changed in browser shortcut settings (Chrome: chrome://extensions/shortcuts, Firefox: about:addons)."
-  },
   "colorChangeWarning": {
     "message": "Changes do not affect existing highlights."
   },

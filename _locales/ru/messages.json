@@ -348,9 +348,6 @@
   "changeShortcuts": {
     "message": "Изменить сочетания"
   },
-  "shortcutHint": {
-    "message": "Сочетания клавиш можно изменить в настройках браузера (Chrome: chrome://extensions/shortcuts, Firefox: about:addons)."
-  },
   "colorChangeWarning": {
     "message": "Изменения не затрагивают существующие выделения."
   },

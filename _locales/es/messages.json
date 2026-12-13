@@ -348,9 +348,6 @@
   "changeShortcuts": {
     "message": "Cambiar atajos"
   },
-  "shortcutHint": {
-    "message": "Las combinaciones de teclas se pueden cambiar en la configuración de atajos del navegador (Chrome: chrome://extensions/shortcuts, Firefox: about:addons)."
-  },
   "colorChangeWarning": {
     "message": "Los cambios no afectan a los resaltados existentes."
   },
