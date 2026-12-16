@@ -60,8 +60,12 @@ describe('one-click highlighting', () => {
     page = loadContentScripts(['common', 'controls', 'content']);
     await jest.advanceTimersByTimeAsync(600);
 
-    const watcherCalls = chrome.storage.onChanged.addListener.mock.calls;
-    storageWatcher = watcherCalls.length ? watcherCalls[watcherCalls.length - 1][0] : null;
+    // content.js registers more than one storage watcher (the last-used colour
+    // and the per-site switch), so hand each change to all of them.
+    const watchers = chrome.storage.onChanged.addListener.mock.calls.map(([listener]) => listener);
+    storageWatcher = watchers.length
+      ? (changes, areaName) => watchers.forEach(listener => listener(changes, areaName))
+      : null;
   });
 
   afterAll(() => {
