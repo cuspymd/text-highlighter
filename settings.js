@@ -6,6 +6,10 @@ import { initializeThemeWatcher } from './shared/theme.js';
 import { copyTextToClipboard } from './shared/clipboard.js';
 import { describeCloudSyncUsage, formatSyncBytes } from './shared/cloud-sync-usage.js';
 import { CLOUD_SYNC_USAGE_WARNING_RATIO } from './constants/cloud-sync-config.js';
+import { STORAGE_KEYS } from './constants/storage-keys.js';
+import './content-scripts/site-core.js';
+
+const siteCore = window.TextHighlighterSiteCore;
 
 function initializeI18n() {
   setDocumentLanguage();
@@ -182,6 +186,82 @@ document.addEventListener('DOMContentLoaded', async () => {
       oneClickHighlightEnabled: oneClickToggle.checked
     });
   });
+
+  // --- Turned-off Sites ---
+  // Turned off from the popup, one site at a time; turned back on here as well,
+  // so a site can be turned on again without going back to it. Stored on this
+  // device only, so the list is this device's.
+  const disabledSitesList = document.getElementById('disabled-sites-list');
+
+  function buildDisabledSiteRow({ site }, index) {
+    const row = document.createElement('div');
+    row.className = 'site-row';
+
+    const name = document.createElement('span');
+    name.className = 'site-name';
+    name.id = `disabled-site-${index}`;
+    name.textContent = site;
+    name.title = site;
+
+    // Every row's button says the same thing, so its accessible name also
+    // reads out the site it acts on.
+    const turnOnBtn = document.createElement('button');
+    turnOnBtn.type = 'button';
+    turnOnBtn.className = 'btn-icon';
+    turnOnBtn.id = `${name.id}-turn-on`;
+    turnOnBtn.textContent = browserAPI.i18n.getMessage('turnSiteBackOn') || 'Turn on';
+    turnOnBtn.setAttribute('aria-labelledby', `${turnOnBtn.id} ${name.id}`);
+    turnOnBtn.addEventListener('click', async () => {
+      turnOnBtn.disabled = true;
+      try {
+        await turnSiteBackOn(site);
+      } finally {
+        turnOnBtn.disabled = false;
+      }
+    });
+
+    row.appendChild(name);
+    row.appendChild(turnOnBtn);
+    return row;
+  }
+
+  function renderDisabledSites(disabledSites) {
+    disabledSitesList.innerHTML = '';
+    const sites = siteCore.listDisabledSites(disabledSites);
+
+    if (sites.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-text';
+      empty.textContent = browserAPI.i18n.getMessage('noDisabledSites') || 'No sites are turned off.';
+      disabledSitesList.appendChild(empty);
+      return;
+    }
+
+    sites.forEach((entry, index) => {
+      disabledSitesList.appendChild(buildDisabledSiteRow(entry, index));
+    });
+  }
+
+  async function loadDisabledSites() {
+    const result = await browserAPI.storage.local.get([STORAGE_KEYS.DISABLED_SITES]);
+    renderDisabledSites(result && result[STORAGE_KEYS.DISABLED_SITES]);
+  }
+
+  async function turnSiteBackOn(site) {
+    const result = await browserAPI.storage.local.get([STORAGE_KEYS.DISABLED_SITES]);
+    const next = siteCore.withSiteDisabled(result && result[STORAGE_KEYS.DISABLED_SITES], site, false, Date.now());
+    await browserAPI.storage.local.set({ [STORAGE_KEYS.DISABLED_SITES]: next });
+    renderDisabledSites(next);
+  }
+
+  // A site turned off in the popup while this page is open shows up at once.
+  if (browserAPI.storage && browserAPI.storage.onChanged) {
+    browserAPI.storage.onChanged.addListener((changes, areaName) => {
+      if (areaName && areaName !== 'local') return;
+      const change = changes && changes[STORAGE_KEYS.DISABLED_SITES];
+      if (change) renderDisabledSites(change.newValue);
+    });
+  }
 
   // --- Custom Colors ---
   const customColorsList = document.getElementById('custom-colors-list');
@@ -1147,6 +1227,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   await Promise.all([
     loadGeneralSettings(),
+    loadDisabledSites(),
     loadCustomColors(),
     loadShortcuts(),
     loadCloudSyncStatus()

@@ -92,6 +92,121 @@
         outline-offset: -2px;
       }
 
+      /* "Use Marks on this site". A row of its own under the header, drawn
+         like the settings page's switches. Hidden on pages with no site to
+         turn off - the browser's own pages, local files. */
+      .site-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 0 10px 6px;
+        padding: 7px 4px 9px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .site-toggle[hidden] {
+        display: none;
+      }
+
+      .site-toggle-text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .site-toggle-text label {
+        color: var(--text);
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .site-toggle-host {
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 11.5px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .toggle-switch {
+        position: relative;
+        width: 36px;
+        height: 20px;
+        flex: 0 0 36px;
+      }
+
+      .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+
+      .toggle-slider {
+        position: absolute;
+        inset: 0;
+        border-radius: 999px;
+        background: #b8bcc6;
+        transition: background-color 0.2s ease;
+        cursor: pointer;
+      }
+
+      .toggle-slider::before {
+        content: "";
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        left: 3px;
+        top: 3px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform 0.2s ease;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      }
+
+      .toggle-switch input:checked + .toggle-slider {
+        background: var(--accent);
+      }
+
+      .toggle-switch input:checked + .toggle-slider::before {
+        transform: translateX(16px);
+      }
+
+      .toggle-switch input:focus-visible + .toggle-slider {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .toggle-switch input:disabled + .toggle-slider {
+        opacity: 0.5;
+        cursor: default;
+      }
+
+      .site-off-note {
+        margin: 0 14px 8px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .site-off-note[hidden] {
+        display: none;
+      }
+
+      /* With Marks off here nothing is drawn on the page, so an entry has
+         nowhere to jump to. It stays readable, and delete still works. */
+      .highlights-list.is-site-off .highlight-item {
+        cursor: default;
+      }
+
+      .highlights-list.is-site-off .highlight-item:hover,
+      .highlights-list.is-site-off .highlight-item:active {
+        background: none;
+      }
+
+      .highlights-list.is-site-off .highlight-text {
+        color: var(--muted);
+      }
+
       .highlights-list {
         max-height: 320px;
         overflow-y: auto;
@@ -377,6 +492,21 @@
           opacity: 1;
         }
 
+        .toggle-switch {
+          width: 42px;
+          height: 24px;
+          flex-basis: 42px;
+        }
+
+        .toggle-slider::before {
+          width: 18px;
+          height: 18px;
+        }
+
+        .toggle-switch input:checked + .toggle-slider::before {
+          transform: translateX(18px);
+        }
+
         .footer-action {
           min-height: 40px;
           padding: 8px 10px;
@@ -388,7 +518,9 @@
         .highlight-item,
         .delete-btn,
         .icon-btn,
-        .footer-action {
+        .footer-action,
+        .toggle-slider,
+        .toggle-slider::before {
           transition: none;
         }
       }
@@ -412,6 +544,20 @@
           </svg>
       </button>
     </header>
+
+    <div id="site-toggle-row" class="site-toggle" hidden>
+      <div class="site-toggle-text">
+        <label for="site-toggle" data-i18n="siteToggleLabel">Use Marks on this site</label>
+        <span id="site-toggle-host" class="site-toggle-host"></span>
+      </div>
+      <label class="toggle-switch">
+        <input type="checkbox" id="site-toggle" role="switch" checked />
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <p id="site-off-note" class="site-off-note" data-i18n="siteOffNote" hidden>
+      Marks is off on this site. Your highlights are kept and show again when you turn it back on.
+    </p>
 
     <main>
       <h2 class="visually-hidden" data-i18n="currentPageHighlights">Current Page Highlights</h2>

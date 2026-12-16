@@ -565,6 +565,37 @@
         margin-top: 12px;
       }
 
+      /* Turned-off sites */
+      .disabled-sites-hint {
+        margin: 0 0 4px;
+      }
+
+      .site-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .site-row:last-child {
+        border-bottom: none;
+      }
+
+      .site-name {
+        min-width: 0;
+        overflow: hidden;
+        font-size: 14px;
+        font-weight: 500;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .site-row button {
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+
       .empty-text {
         color: var(--muted);
         font-size: 13px;
@@ -846,6 +877,15 @@
             <span class="toggle-slider"></span>
           </label>
         </div>
+      </section>
+
+      <!-- Turned-off Sites Section -->
+      <section class="section-card" id="disabled-sites-section">
+        <h2 class="section-title" data-i18n="disabledSitesSection">Turned-off Sites</h2>
+        <p class="hint-text disabled-sites-hint" data-i18n="disabledSitesHint">
+          Sites where you turned Marks off from the popup. Their highlights are kept.
+        </p>
+        <div id="disabled-sites-list"></div>
       </section>
 
       <!-- Custom Colors Section -->

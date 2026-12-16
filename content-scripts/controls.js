@@ -1,5 +1,5 @@
 // Shared with the other content scripts, which the manifest runs in one scope.
-/* exported activeHighlightElement, highlightControlsContainer, createHighlightControls, hideHighlightControls, refreshHighlightControlsColors, setHideDefaultColors, setOneClickHighlightEnabled, setSelectionControlsVisibility, showControlUi */
+/* exported activeHighlightElement, highlightControlsContainer, createHighlightControls, dismissSelectionUi, hideHighlightControls, refreshHighlightControlsColors, setHideDefaultColors, setOneClickHighlightEnabled, setSelectionControlsVisibility, showControlUi */
 const colorCore = window.TextHighlighterColorCore;
 
 // Highlight controller UI container
@@ -169,6 +169,13 @@ function enableTouchDragForControls(container) {
 
 function getContentApi() {
   return window.TextHighlighterContentAPI || null;
+}
+
+// Whether Marks is turned off on this site. content.js owns that state; the
+// selection icon and its palette ask on every show rather than keep a copy.
+function isMarksOffOnSite() {
+  const contentApi = getContentApi();
+  return !!(contentApi && typeof contentApi.isSiteDisabled === 'function' && contentApi.isSiteDisabled());
 }
 
 function removeHighlightViaApi(element) {
@@ -1281,6 +1288,7 @@ function applySelectionIconAppearance() {
 // Show selection icon near mouse position
 function showSelectionIcon(mouseX, mouseY) {
   if (selectionControlsContainer) return;
+  if (isMarksOffOnSite()) return;
   hideSelectionIcon(); // Remove any existing icon
 
   let iconUrl;
@@ -1360,6 +1368,7 @@ function hideSelectionIcon() {
 // Show selection controls (reusing existing controls.js UI without delete button)
 function showSelectionControls(mouseX, mouseY) {
   if (!currentSelection) return;
+  if (isMarksOffOnSite()) return;
   const iconRect = selectionIcon ? selectionIcon.getBoundingClientRect() : null;
   
   hideSelectionControls(); // Remove any existing controls
@@ -1536,6 +1545,14 @@ function hideSelectionControls() {
     selectionControlsContainer.remove();
     selectionControlsContainer = null;
   }
+}
+
+// Take down whatever a selection put up - the icon, its palette - and forget
+// the selection. content.js calls this when Marks is turned off on the site.
+function dismissSelectionUi() {
+  hideSelectionControls();
+  hideSelectionIcon();
+  currentSelection = null;
 }
 
 // Set selection controls visibility

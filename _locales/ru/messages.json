@@ -528,5 +528,11 @@
   "copyPageHighlightsSuccess": { "message": "Скопировано выделений с этой страницы: $1." },
   "copySearchResultsLabel": { "message": "Копировать подходящие выделения из результатов поиска" },
   "copySearchResultsSuccess": { "message": "Скопировано подходящих выделений: $1." },
-  "copyHighlightsFailed": { "message": "Не удалось скопировать выделения. Попробуйте ещё раз." }
+  "copyHighlightsFailed": { "message": "Не удалось скопировать выделения. Попробуйте ещё раз." },
+  "siteToggleLabel": { "message": "Использовать Marks на этом сайте" },
+  "siteOffNote": { "message": "Marks отключён на этом сайте. Выделения сохранены и снова появятся, когда вы его включите." },
+  "disabledSitesSection": { "message": "Отключённые сайты" },
+  "disabledSitesHint": { "message": "Сайты, на которых вы отключили Marks через значок на панели инструментов. Выделения сохранены и снова появятся, когда вы его включите." },
+  "noDisabledSites": { "message": "Отключённых сайтов нет." },
+  "turnSiteBackOn": { "message": "Включить" }
 }

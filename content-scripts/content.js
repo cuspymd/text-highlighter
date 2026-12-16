@@ -32,6 +32,21 @@ let hasScheduledRestoreRetry = false;
 const PENDING_RESTORE_RECHECK_MS = 300;
 const restoreCore = window.TextHighlighterRestoreCore;
 const jumpCore = window.TextHighlighterJumpCore;
+const siteCore = window.TextHighlighterSiteCore;
+
+// Whether Marks is turned off on this site (the popup's switch). While it is,
+// nothing is drawn and nothing new is highlighted; the stored highlights stay
+// where they are, so turning it back on brings them back. The setting lives in
+// storage.local, and every open tab of the site follows a change to it from
+// storage.onChanged - the way the last used colour reaches every tab.
+//
+// The first restore waits for the stored value, so a turned-off site never
+// paints its highlights for a moment first.
+let siteDisabled = false;
+let siteStateRead = null;
+// Bumped by every change to the setting, so a startup read that answers after
+// one does not put the older value back.
+let siteStateVersion = 0;
 
 // The group the last next/previous shortcut landed on. Pressing again moves on
 // from it while it is still in view - or while the smooth scroll towards it is
@@ -76,6 +91,10 @@ window.TextHighlighterContentAPI = {
   refreshColors(colors) {
     currentColors = colors || currentColors;
     refreshHighlightControlsColors();
+  },
+  // The selection icon asks this before it shows itself.
+  isSiteDisabled() {
+    return siteDisabled;
   },
 };
 
@@ -183,6 +202,72 @@ window.addEventListener('message', (event) => {
 
 injectNavigationBridge();
 
+function isSiteDisabledIn(disabledSites) {
+  if (!siteCore || typeof siteCore.isSiteDisabled !== 'function') return false;
+  return siteCore.isSiteDisabled(disabledSites, window.location.href);
+}
+
+function disabledSitesKey() {
+  return siteCore ? siteCore.DISABLED_SITES_KEY : 'disabledSites';
+}
+
+async function readSiteDisabled() {
+  const versionAtRead = siteStateVersion;
+  try {
+    const key = disabledSitesKey();
+    const result = await browserAPI.storage.local.get([key]);
+    if (siteStateVersion !== versionAtRead) return;
+    siteDisabled = isSiteDisabledIn(result && result[key]);
+    debugLog('Marks turned off on this site:', siteDisabled);
+  } catch (error) {
+    // Unreadable reads as on, which is how every page behaved before the switch.
+    debugLog('Could not read the turned-off sites:', error);
+  }
+}
+
+function watchSiteDisabled() {
+  if (!browserAPI.storage || !browserAPI.storage.onChanged) return;
+  browserAPI.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName && areaName !== 'local') return;
+    const change = changes && changes[disabledSitesKey()];
+    if (!change) return;
+    siteStateVersion += 1;
+    setSiteDisabled(isSiteDisabledIn(change.newValue));
+  });
+}
+
+// Turn Marks off or back on in this tab while it is open.
+function setSiteDisabled(disabled) {
+  if (disabled === siteDisabled) return;
+  siteDisabled = disabled;
+  debugLog('Marks turned', disabled ? 'off' : 'on', 'on this site');
+
+  if (disabled) {
+    if (typeof dismissSelectionUi === 'function') {
+      dismissSelectionUi();
+    }
+    if (typeof hideHighlightControls === 'function') {
+      hideHighlightControls();
+    }
+    // A retry still queued would paint the groups it holds back in.
+    clearRestoreRetryTimeout();
+    hasScheduledRestoreRetry = false;
+    // Only the spans go; `highlights` and storage keep every group.
+    clearAllHighlights();
+    clearRestorePending();
+    updateMinimapMarkers();
+    return;
+  }
+
+  // The popup that turned it back on asks which groups were restored; this
+  // tells it to wait for the pass rather than mark every entry missing.
+  markRestorePending(PENDING_RESTORE_RECHECK_MS);
+  loadHighlights();
+}
+
+siteStateRead = readSiteDisabled();
+watchSiteDisabled();
+
 // The restore is already pending here, from the initial value of restorePending:
 // this round trip is part of the wait, and the popup can open during it. The
 // deadline is only set once the timer it describes actually exists.
@@ -204,10 +289,21 @@ getColorsFromBackground().then(() => {
 // Handle messages received from background
 browserAPI.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === 'highlight') {
+    if (siteDisabled) {
+      sendResponse({ success: false, reason: 'site-disabled' });
+      return true;
+    }
     highlightSelectedText(message.color);
     sendResponse({ success: true });
   }
   else if (message.action === 'refreshHighlights') {
+    if (siteDisabled) {
+      // Keep the list current for nothing but the record; turning the site
+      // back on loads it afresh anyway.
+      highlights = message.highlights || [];
+      sendResponse({ success: true });
+      return true;
+    }
     // The tab's own save comes back through here - see refreshChangesNothing.
     if (restoreCore.refreshChangesNothing(highlights, message.highlights, collectRestoredGroupIds())) {
       debugLog('Refresh carries the highlights already on the page; leaving it alone');
@@ -253,11 +349,16 @@ browserAPI.runtime.onMessage.addListener((message, sender, sendResponse) => {
     sendResponse({
       success: true,
       groupIds: Array.from(collectRestoredGroupIds()),
-      pendingRestoreMs: getPendingRestoreMs()
+      pendingRestoreMs: getPendingRestoreMs(),
+      siteDisabled
     });
     return true;
   }
   else if (message.action === 'retryRestoreHighlight') {
+    if (siteDisabled) {
+      sendResponse({ success: false, reason: 'site-disabled' });
+      return true;
+    }
     const groupId = message.groupId != null ? String(message.groupId) : '';
     const group = highlights.find(candidate => String(candidate.groupId) === groupId);
 
@@ -370,6 +471,14 @@ async function getColorsFromBackground() {
 }
 
 async function loadHighlights() {
+  await siteStateRead;
+  if (siteDisabled) {
+    debugLog('Marks is off on this site; not restoring highlights');
+    // No pass is coming, so stop reporting one as pending.
+    clearRestorePending();
+    return;
+  }
+
   debugLog('Loading highlights for URL:', currentUrl);
   const requestUrl = currentUrl;
 
@@ -385,6 +494,12 @@ async function loadHighlights() {
 
   if (requestUrl !== currentUrl) {
     debugLog('Ignoring stale highlights response for previous URL:', requestUrl);
+    return;
+  }
+
+  // Turned off while the answer was on its way.
+  if (siteDisabled) {
+    clearRestorePending();
     return;
   }
 
@@ -1098,6 +1213,12 @@ function createVisibilityResolver() {
 
 // Refactored highlightSelectedText function with tree traversal algorithm
 function highlightSelectedText(color) {
+  // Covers every way in: the selection icon, the shortcuts and the right-click
+  // menu all end here.
+  if (siteDisabled) {
+    debugLog('Marks is off on this site; not highlighting');
+    return;
+  }
   const selection = window.getSelection();
   const selectedText = selection.toString();
   if (selectedText.trim() === '') return;

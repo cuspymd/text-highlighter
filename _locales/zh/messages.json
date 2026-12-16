@@ -528,5 +528,11 @@
   "copyPageHighlightsSuccess": { "message": "已复制此页面的 $1 条高亮。" },
   "copySearchResultsLabel": { "message": "仅复制搜索结果中匹配的高亮" },
   "copySearchResultsSuccess": { "message": "已复制 $1 条匹配的高亮。" },
-  "copyHighlightsFailed": { "message": "无法复制高亮，请重试。" }
+  "copyHighlightsFailed": { "message": "无法复制高亮，请重试。" },
+  "siteToggleLabel": { "message": "在此网站上使用 Marks" },
+  "siteOffNote": { "message": "此网站已关闭 Marks。高亮会保留，重新开启后会再次显示。" },
+  "disabledSitesSection": { "message": "已关闭的网站" },
+  "disabledSitesHint": { "message": "通过工具栏图标关闭 Marks 的网站。高亮会保留，重新开启后会再次显示。" },
+  "noDisabledSites": { "message": "没有已关闭的网站。" },
+  "turnSiteBackOn": { "message": "重新开启" }
 }

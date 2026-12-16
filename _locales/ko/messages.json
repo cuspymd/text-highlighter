@@ -528,5 +528,11 @@
   "copyPageHighlightsSuccess": { "message": "이 페이지의 하이라이트 $1개를 복사했습니다." },
   "copySearchResultsLabel": { "message": "검색 결과에서 일치하는 하이라이트만 복사" },
   "copySearchResultsSuccess": { "message": "일치하는 하이라이트 $1개를 복사했습니다." },
-  "copyHighlightsFailed": { "message": "하이라이트를 복사하지 못했습니다. 다시 시도해 주세요." }
+  "copyHighlightsFailed": { "message": "하이라이트를 복사하지 못했습니다. 다시 시도해 주세요." },
+  "siteToggleLabel": { "message": "이 사이트에서 Marks 사용" },
+  "siteOffNote": { "message": "이 사이트에서는 Marks가 꺼져 있어요. 하이라이트는 그대로 남아 있고, 다시 켜면 보여요." },
+  "disabledSitesSection": { "message": "꺼진 사이트" },
+  "disabledSitesHint": { "message": "툴바 아이콘에서 Marks를 끈 사이트예요. 하이라이트는 지워지지 않고, 다시 켜면 보여요." },
+  "noDisabledSites": { "message": "꺼진 사이트가 없어요." },
+  "turnSiteBackOn": { "message": "다시 켜기" }
 }

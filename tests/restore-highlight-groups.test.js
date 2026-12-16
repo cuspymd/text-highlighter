@@ -553,6 +553,7 @@ describe('restoring highlight groups', () => {
         success: true,
         groupIds: ['ok'],
         pendingRestoreMs: 0,
+        siteDisabled: false,
       });
     });
 
@@ -575,6 +576,7 @@ describe('restoring highlight groups', () => {
         success: true,
         groupIds: ['late'],
         pendingRestoreMs: 0,
+        siteDisabled: false,
       });
     });
 
@@ -633,6 +635,7 @@ describe('restoring highlight groups', () => {
         success: true,
         groupIds: [],
         pendingRestoreMs: 0,
+        siteDisabled: false,
       });
     });
 
