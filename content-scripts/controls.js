@@ -351,7 +351,8 @@ function colorDisplayName(colorInfo) {
 function createColorButton(colorInfo) {
   const colorButton = document.createElement('div');
   colorButton.className = 'text-highlighter-control-button color-button';
-  colorButton.style.backgroundColor = colorInfo.color;
+  // A swatch, so a dark-mode extension cannot recolour it (color-core.js).
+  colorCore.paintSwatch(colorButton, colorInfo.color);
   // The selection palette is a clone, and its buttons lose this closure; they
   // read the colour back from here.
   colorButton.dataset.color = colorInfo.color;
@@ -1280,7 +1281,7 @@ function applySelectionIconAppearance() {
   selectionIcon.classList.add('one-click');
   const swatch = document.createElement('div');
   swatch.className = 'text-highlighter-selection-icon-swatch';
-  swatch.style.backgroundColor = oneClickColor.color;
+  colorCore.paintSwatch(swatch, oneClickColor.color);
   selectionIcon.appendChild(swatch);
   selectionIcon.title = `${getMessage('highlightText')} (${colorDisplayName(oneClickColor)})`;
 }

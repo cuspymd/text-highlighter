@@ -64,7 +64,10 @@
     const presetGrid = createElement('div', 'color-preset-grid');
     PRESET_COLORS.forEach(color => {
       const preset = createElement('div', 'color-preset');
-      preset.style.backgroundColor = color;
+      // Swatches, so a dark-mode extension on the page cannot recolour them
+      // (color-core.js); the settings page is never touched by one, but the
+      // in-page picker is.
+      colorCore.paintSwatch(preset, color);
       preset.dataset.color = color;
       presetGrid.appendChild(preset);
     });
@@ -133,10 +136,10 @@
       hueHandle.style.setProperty('--th-hue-position', String(hsv.h / 360));
       svHandle.style.left = `${hsv.s}%`;
       svHandle.style.top = `${100 - hsv.v}%`;
-      svPicker.style.background = `
+      colorCore.paintSwatch(svPicker, 'transparent', `
       linear-gradient(to bottom, transparent 0%, black 100%),
-      linear-gradient(to right, white 0%, hsl(${hsv.h}, 100%, 50%) 100%)`;
-      colorPreview.style.backgroundColor = currentHex;
+      linear-gradient(to right, white 0%, hsl(${hsv.h}, 100%, 50%) 100%)`);
+      colorCore.paintSwatch(colorPreview, currentHex);
       if (hexField && !keepHexField) {
         hexField.value = currentHex.toUpperCase();
         markHexInvalid(false);

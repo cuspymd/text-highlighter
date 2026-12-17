@@ -58,6 +58,17 @@ describe('controls colour strip', () => {
     Object.defineProperty(element, 'scrollLeft', { configurable: true, writable: true, value: scrollLeft });
   }
 
+  // Dark Reader recolours inline backgrounds unless they are important; the
+  // palette's buttons turned dark while the highlights kept their colours.
+  it('paints the colour buttons as important, so dark-mode extensions keep their colours', () => {
+    const buttons = [...controls().querySelectorAll('.color-button')];
+    expect(buttons).toHaveLength(window.currentColors.length);
+    buttons.forEach((button) => {
+      expect(button.style.getPropertyPriority('background-color')).toBe('important');
+    });
+    expect(buttons[0].style.backgroundColor).toBe('rgb(255, 255, 0)');
+  });
+
   it('keeps the delete and + buttons outside the scrollable strip', () => {
     const container = controls();
     const children = Array.from(container.children).map(el => el.className);
