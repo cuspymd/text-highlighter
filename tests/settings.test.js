@@ -1502,4 +1502,54 @@ describe('settings', () => {
     expect(backgroundMessages('getCloudSyncStatus')).toHaveLength(reloads);
     expect(backgroundMessages('getColors')).toHaveLength(reloads * 2);
   });
+
+  describe('Turned-off Sites', () => {
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+    let stored;
+
+    // storage.local that takes a moment to answer, as the real one does, so
+    // two writes can overlap.
+    function useSlowStorage(initial) {
+      stored = JSON.parse(JSON.stringify(initial));
+      chrome.storage.local.get.mockImplementation(async keys => {
+        await wait(5);
+        const result = {};
+        [].concat(keys).forEach(key => {
+          if (key in stored) result[key] = JSON.parse(JSON.stringify(stored[key]));
+        });
+        return result;
+      });
+      chrome.storage.local.set.mockImplementation(async items => {
+        await wait(5);
+        Object.assign(stored, items);
+      });
+    }
+
+    function turnOnButtons() {
+      return [...byId('disabled-sites-list').querySelectorAll('button')];
+    }
+
+    it('lists the turned-off sites, the most recently turned off first', async () => {
+      useSlowStorage({ disabledSites: { 'old.example': 1000, 'new.example': 2000 } });
+      await openSettings();
+
+      const names = [...byId('disabled-sites-list').querySelectorAll('.site-name')].map(el => el.textContent);
+      expect(names).toEqual(['new.example', 'old.example']);
+    });
+
+    // Both clicks used to read the same map, so the second write put back the
+    // site the first had removed.
+    it('keeps both sites on when "Turn on" is pressed on two rows in quick succession', async () => {
+      useSlowStorage({ disabledSites: { 'a.example': 2000, 'b.example': 1000 } });
+      await openSettings();
+
+      const [first, second] = turnOnButtons();
+      first.click();
+      second.click();
+      await wait(60);
+
+      expect(stored.disabledSites).toEqual({});
+      expect(turnOnButtons()).toHaveLength(0);
+    });
+  });
 });

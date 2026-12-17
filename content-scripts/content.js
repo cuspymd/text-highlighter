@@ -40,9 +40,12 @@ const siteCore = window.TextHighlighterSiteCore;
 // storage.local, and every open tab of the site follows a change to it from
 // storage.onChanged - the way the last used colour reaches every tab.
 //
-// The first restore waits for the stored value, so a turned-off site never
-// paints its highlights for a moment first.
+// Nothing that draws or saves runs before the stored value is in: the first
+// restore waits for it, and so do the messages that paint or add a highlight
+// (see SITE_STATE_GATED_ACTIONS), so a turned-off site never paints its
+// highlights for a moment first or takes a new one in that window.
 let siteDisabled = false;
+let siteStateKnown = false;
 let siteStateRead = null;
 // Bumped by every change to the setting, so a startup read that answers after
 // one does not put the older value back.
@@ -92,9 +95,10 @@ window.TextHighlighterContentAPI = {
     currentColors = colors || currentColors;
     refreshHighlightControlsColors();
   },
-  // The selection icon asks this before it shows itself.
+  // The selection icon asks this before it shows itself. Until the setting has
+  // been read it answers as off, so no icon comes up in that window.
   isSiteDisabled() {
-    return siteDisabled;
+    return marksHeldBackOnSite();
   },
 };
 
@@ -211,17 +215,26 @@ function disabledSitesKey() {
   return siteCore ? siteCore.DISABLED_SITES_KEY : 'disabledSites';
 }
 
+// Off on this site, or not known yet: either way nothing is drawn or added.
+function marksHeldBackOnSite() {
+  return siteDisabled || !siteStateKnown;
+}
+
 async function readSiteDisabled() {
   const versionAtRead = siteStateVersion;
   try {
     const key = disabledSitesKey();
     const result = await browserAPI.storage.local.get([key]);
     if (siteStateVersion !== versionAtRead) return;
-    siteDisabled = isSiteDisabledIn(result && result[key]);
+    // Through setSiteDisabled rather than a plain assignment, so that anything
+    // that did get onto the page in the meantime is taken back off.
+    setSiteDisabled(isSiteDisabledIn(result && result[key]));
     debugLog('Marks turned off on this site:', siteDisabled);
   } catch (error) {
     // Unreadable reads as on, which is how every page behaved before the switch.
     debugLog('Could not read the turned-off sites:', error);
+  } finally {
+    siteStateKnown = true;
   }
 }
 
@@ -232,6 +245,7 @@ function watchSiteDisabled() {
     const change = changes && changes[disabledSitesKey()];
     if (!change) return;
     siteStateVersion += 1;
+    siteStateKnown = true;
     setSiteDisabled(isSiteDisabledIn(change.newValue));
   });
 }
@@ -286,8 +300,22 @@ getColorsFromBackground().then(() => {
 
 // Event listener is now combined below to handle both highlight and selection controls
 
+// Messages that paint highlights or add one. On a page that has only just
+// loaded they can arrive before the turned-off sites have been read, so they
+// wait for that read and are then handled as usual - by then a turned-off site
+// refuses them.
+const SITE_STATE_GATED_ACTIONS = new Set(['highlight', 'refreshHighlights', 'retryRestoreHighlight']);
+
 // Handle messages received from background
 browserAPI.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (!siteStateKnown && message && SITE_STATE_GATED_ACTIONS.has(message.action)) {
+    Promise.resolve(siteStateRead).then(() => handleRuntimeMessage(message, sender, sendResponse));
+    return true;
+  }
+  return handleRuntimeMessage(message, sender, sendResponse);
+});
+
+function handleRuntimeMessage(message, sender, sendResponse) {
   if (message.action === 'highlight') {
     if (siteDisabled) {
       sendResponse({ success: false, reason: 'site-disabled' });
@@ -398,7 +426,7 @@ browserAPI.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
     return true;
   }
-});
+}
 
 // Reading-order list of the highlight groups on the page, each placed at its
 // first visible span. Spans that render no box (hidden, collapsed) cannot be
@@ -1214,9 +1242,9 @@ function createVisibilityResolver() {
 // Refactored highlightSelectedText function with tree traversal algorithm
 function highlightSelectedText(color) {
   // Covers every way in: the selection icon, the shortcuts and the right-click
-  // menu all end here.
-  if (siteDisabled) {
-    debugLog('Marks is off on this site; not highlighting');
+  // menu all end here. Also refuses while the setting is still being read.
+  if (marksHeldBackOnSite()) {
+    debugLog('Marks is off on this site (or not known yet); not highlighting');
     return;
   }
   const selection = window.getSelection();

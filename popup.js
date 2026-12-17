@@ -7,6 +7,7 @@ import { sendToBackground } from './shared/runtime-message.js';
 import { sendMessageToTab } from './shared/tab-broadcast.js';
 import { STORAGE_KEYS } from './constants/storage-keys.js';
 import './content-scripts/site-core.js';
+import { setSiteDisabled } from './shared/disabled-sites.js';
 
 const siteCore = window.TextHighlighterSiteCore;
 
@@ -138,14 +139,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     const turnOff = !siteToggle.checked;
     siteToggle.disabled = true;
     try {
-      const result = await browserAPI.storage.local.get([STORAGE_KEYS.DISABLED_SITES]);
-      const next = siteCore.withSiteDisabled(
-        result && result[STORAGE_KEYS.DISABLED_SITES],
-        site,
-        turnOff,
-        Date.now()
-      );
-      await browserAPI.storage.local.set({ [STORAGE_KEYS.DISABLED_SITES]: next });
+      await setSiteDisabled(site, turnOff);
       siteOff = turnOff;
     } catch (error) {
       console.warn('Could not change Marks for this site:', error);

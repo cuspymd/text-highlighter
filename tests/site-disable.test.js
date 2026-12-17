@@ -157,4 +157,103 @@ describe('Marks turned off on a site', () => {
 
     expect(highlightedGroupIds()).toEqual(['g1']);
   });
+
+  // A message can reach a page that has only just loaded before it has read
+  // which sites are turned off. Handled then, a refresh painted and a highlight
+  // command saved on a turned-off site, and nothing took them back.
+  describe('before the turned-off sites have been read', () => {
+    let finishRead;
+
+    // Load with the disabled-sites read held open until finishRead is called.
+    function loadWithPendingRead() {
+      respondToBackground(message => {
+        if (message.action === 'getColors') return { colors: [] };
+        if (message.action === 'getHighlights') return { highlights: [] };
+        return { success: true };
+      });
+      const read = new Promise(resolve => { finishRead = resolve; });
+      chrome.storage.local.get.mockImplementation((keys, callback) => {
+        if (typeof callback === 'function') {
+          callback({ minimapVisible: false });
+          return undefined;
+        }
+        return keys.includes('disabledSites') ? read : Promise.resolve({});
+      });
+      page = loadContentScripts(['common', 'content']);
+    }
+
+    function selectQuick() {
+      const text = document.querySelector('p').firstChild;
+      const range = document.createRange();
+      range.setStart(text, 4);
+      range.setEnd(text, 9);
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+    }
+
+    function saves() {
+      return chrome.runtime.sendMessage.mock.calls.filter(([message]) => message.action === 'saveHighlights');
+    }
+
+    it('holds a refresh until the read and then paints nothing on a turned-off site', async () => {
+      loadWithPendingRead();
+      const answered = page.sendToContentScript({ action: 'refreshHighlights', highlights: storedGroups });
+      await jest.advanceTimersByTimeAsync(50);
+      expect(highlightedGroupIds()).toEqual([]);
+
+      finishRead({ disabledSites: OFF_HERE });
+      await jest.advanceTimersByTimeAsync(600);
+
+      await expect(answered).resolves.toEqual({ success: true });
+      expect(highlightedGroupIds()).toEqual([]);
+    });
+
+    it('paints a held refresh once the read says the site is on', async () => {
+      loadWithPendingRead();
+      const answered = page.sendToContentScript({ action: 'refreshHighlights', highlights: storedGroups });
+      await jest.advanceTimersByTimeAsync(50);
+
+      finishRead({ disabledSites: OFF_ELSEWHERE });
+      await expect(answered).resolves.toEqual({ success: true });
+
+      expect(highlightedGroupIds()).toEqual(['g1']);
+    });
+
+    it('refuses a held highlight command on a turned-off site, and saves nothing', async () => {
+      loadWithPendingRead();
+      selectQuick();
+      const answered = page.sendToContentScript({ action: 'highlight', color: '#ffff00' });
+      await jest.advanceTimersByTimeAsync(50);
+      expect(saves()).toHaveLength(0);
+
+      finishRead({ disabledSites: OFF_HERE });
+      await jest.advanceTimersByTimeAsync(600);
+
+      await expect(answered).resolves.toEqual({ success: false, reason: 'site-disabled' });
+      expect(saves()).toHaveLength(0);
+      expect(highlightedGroupIds()).toEqual([]);
+    });
+
+    it('carries out a held highlight command once the read says the site is on', async () => {
+      loadWithPendingRead();
+      selectQuick();
+      const answered = page.sendToContentScript({ action: 'highlight', color: '#ffff00' });
+      await jest.advanceTimersByTimeAsync(50);
+
+      finishRead({ disabledSites: OFF_ELSEWHERE });
+      await expect(answered).resolves.toEqual({ success: true });
+
+      expect(saves()).toHaveLength(1);
+    });
+
+    it('shows no selection icon until the read is in', async () => {
+      loadWithPendingRead();
+      expect(window.TextHighlighterContentAPI.isSiteDisabled()).toBe(true);
+
+      finishRead({ disabledSites: OFF_ELSEWHERE });
+      await jest.advanceTimersByTimeAsync(0);
+
+      expect(window.TextHighlighterContentAPI.isSiteDisabled()).toBe(false);
+    });
+  });
 });

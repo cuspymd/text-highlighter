@@ -8,6 +8,7 @@ import { describeCloudSyncUsage, formatSyncBytes } from './shared/cloud-sync-usa
 import { CLOUD_SYNC_USAGE_WARNING_RATIO } from './constants/cloud-sync-config.js';
 import { STORAGE_KEYS } from './constants/storage-keys.js';
 import './content-scripts/site-core.js';
+import { setSiteDisabled } from './shared/disabled-sites.js';
 
 const siteCore = window.TextHighlighterSiteCore;
 
@@ -248,9 +249,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   async function turnSiteBackOn(site) {
-    const result = await browserAPI.storage.local.get([STORAGE_KEYS.DISABLED_SITES]);
-    const next = siteCore.withSiteDisabled(result && result[STORAGE_KEYS.DISABLED_SITES], site, false, Date.now());
-    await browserAPI.storage.local.set({ [STORAGE_KEYS.DISABLED_SITES]: next });
+    const next = await setSiteDisabled(site, false);
     renderDisabledSites(next);
   }
 
