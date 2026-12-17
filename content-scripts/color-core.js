@@ -315,6 +315,28 @@
     }
   }
 
+  /**
+   * Paint a swatch - anything drawn in a highlight colour that is not the
+   * highlight itself: palette buttons, the one-click swatch, minimap ticks,
+   * picker presets. Important, as paintHighlight() makes the highlight's own
+   * background: dark-mode extensions such as Dark Reader recolour inline
+   * backgrounds with an !important stylesheet rule, which only an inline
+   * !important declaration outranks. Without it the highlights kept their
+   * colours and every swatch for them turned dark.
+   *
+   * Longhands rather than the shorthand: they are what Dark Reader overrides,
+   * and a gradient swatch needs its image kept - or cleared - as deliberately as
+   * its colour.
+   *
+   * @param {HTMLElement} element
+   * @param {string} color
+   * @param {string} [image]
+   */
+  function paintSwatch(element, color, image = 'none') {
+    element.style.setProperty('background-color', color, 'important');
+    element.style.setProperty('background-image', image, 'important');
+  }
+
   window.TextHighlighterColorCore = {
     FALLBACK_HEX,
     TEXT_TONE_ATTRIBUTE,
@@ -329,5 +351,6 @@
     parseRgb,
     highlightTextColor,
     paintHighlight,
+    paintSwatch,
   };
 })();

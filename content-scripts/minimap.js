@@ -9,16 +9,12 @@
 // hundred-odd ticks however many highlights there are. Layout is read once per
 // rebuild, in one batch; scrolling reads only scrollY and writes one transform
 // plus the ticks whose in-view state changed. Preview text is built on demand.
-// Paint a tick or a preview bar in highlight colours. Important, as
-// paintHighlight() makes the highlight's own background: dark-mode extensions
-// such as Dark Reader recolour inline backgrounds with an !important stylesheet
-// rule, which only an inline !important declaration outranks. Without it the
-// highlights kept their colours and their ticks turned dark.
-// Longhands rather than the shorthand: they are what Dark Reader overrides, and
-// a gradient tick needs its image cleared or kept as deliberately as its colour.
-function paintSwatch(element, color, image = 'none') {
-  element.style.setProperty('background-color', color, 'important');
-  element.style.setProperty('background-image', image, 'important');
+
+// Ticks and preview bars are swatches: see paintSwatch() in color-core.js for
+// why they are painted as important. Looked up on each call, because the
+// manifest runs this file before color-core.js.
+function paintSwatch(element, color, image) {
+  window.TextHighlighterColorCore.paintSwatch(element, color, image);
 }
 
 class MinimapManager {

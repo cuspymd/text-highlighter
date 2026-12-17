@@ -37,6 +37,17 @@ describe('color-picker', () => {
     expect(part(picker, '.color-picker-hex')).toBeNull();
   });
 
+  // The in-page picker sits on pages a dark-mode extension recolours.
+  it('paints presets and the preview as important, so dark-mode extensions keep their colours', () => {
+    const picker = createColorPicker({ getMessage });
+    const swatches = [...picker.element.querySelectorAll('.color-preset')];
+    swatches.push(part(picker, '.color-preview'));
+    swatches.forEach((swatch) => {
+      expect(swatch.style.getPropertyPriority('background-color')).toBe('important');
+    });
+    expect(swatches[0].style.backgroundColor).toBe('rgb(255, 107, 107)');
+  });
+
   it('opens on a strong red with no colour to start from', () => {
     const picker = createColorPicker({ getMessage });
 

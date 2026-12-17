@@ -128,6 +128,20 @@ describe('color-core', () => {
     });
   });
 
+  describe('paintSwatch', () => {
+    // Dark Reader recolours inline backgrounds with an !important stylesheet
+    // rule; only an inline !important declaration keeps the swatch colour.
+    it('paints the colour as important and clears any image', () => {
+      const swatch = document.createElement('div');
+      core.paintSwatch(swatch, '#F7DC6F');
+
+      expect(swatch.style.backgroundColor).toBe('rgb(247, 220, 111)');
+      expect(swatch.style.getPropertyPriority('background-color')).toBe('important');
+      expect(swatch.style.getPropertyValue('background-image')).toBe('none');
+      expect(swatch.style.getPropertyPriority('background-image')).toBe('important');
+    });
+  });
+
   describe('paintHighlight', () => {
     it('sets the background and leaves the text to the stylesheet on a light colour', () => {
       const span = document.createElement('span');
