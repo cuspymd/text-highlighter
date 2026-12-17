@@ -35,7 +35,11 @@
     ],
     "testPathIgnorePatterns": [
       "<rootDir>/e2e-tests/",
-      "<rootDir>/e2e-tests-firefox/"
+      "<rootDir>/e2e-tests-firefox/",
+      "<rootDir>/.claude/"
+    ],
+    "modulePathIgnorePatterns": [
+      "<rootDir>/.claude/"
     ]
   }
 }
