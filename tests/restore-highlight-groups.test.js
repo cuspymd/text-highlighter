@@ -469,7 +469,9 @@ describe('restoring highlight groups', () => {
       restore([makeGroup('ok', 'Present content')]);
 
       expect(highlightedTextFor('ok')).toBe('Present content');
-      expect(jest.getTimerCount()).toBe(queuedBeforeRestore);
+      // The one timer added is the detach watch's tick, which only reads
+      // whether the spans are still in the document.
+      expect(jest.getTimerCount()).toBe(queuedBeforeRestore + 1);
     });
 
     it('resolves a retried group against the text the page had before restoring', async () => {
@@ -532,6 +534,177 @@ describe('restoring highlight groups', () => {
       document.body.innerHTML += '<p>Late content arrives.</p>';
       await jest.advanceTimersByTimeAsync(60000);
 
+      expect(document.querySelectorAll('.text-highlighter-extension')).toHaveLength(0);
+    });
+  });
+
+  // A page that renders its content and then has a framework render it again
+  // replaces the DOM the restored spans were in (#179).
+  describe('restore after the page re-renders', () => {
+    const WATCH_TICK_MS = 500;
+    const SETTLE_MS = 400;
+    const WINDOW_MS = 15000;
+
+    function rerenderPage(html) {
+      document.body.innerHTML = html;
+    }
+
+    function send(message) {
+      let response;
+      page.messageListener(message, {}, value => { response = value; });
+      return response;
+    }
+
+    it('restores groups whose spans the page replaced after the restore', async () => {
+      const html = '<p>Alpha one here.</p><p>Beta two here.</p>';
+      document.body.innerHTML = html;
+      const groups = [makeGroup('a', 'Alpha one'), makeGroup('b', 'Beta two')];
+
+      await loadContentScript({ highlightsResponse: {} });
+      restore(groups);
+      expect(highlightedTextFor('a')).toBe('Alpha one');
+
+      await jest.advanceTimersByTimeAsync(1000);
+      rerenderPage(html);
+      expect(document.querySelectorAll('.text-highlighter-extension')).toHaveLength(0);
+
+      await jest.advanceTimersByTimeAsync(WATCH_TICK_MS + SETTLE_MS);
+
+      expect(highlightedTextFor('a')).toBe('Alpha one');
+      expect(highlightedTextFor('b')).toBe('Beta two');
+      expect(document.querySelectorAll('.text-highlighter-extension')).toHaveLength(2);
+    });
+
+    it('waits for the page to settle before restoring into it', async () => {
+      const html = '<p>Alpha one here.</p>';
+      document.body.innerHTML = html;
+
+      await loadContentScript({ highlightsResponse: {} });
+      restore([makeGroup('a', 'Alpha one')]);
+
+      rerenderPage(html);
+      await jest.advanceTimersByTimeAsync(WATCH_TICK_MS);
+      expect(highlightedTextFor('a')).toBe('');
+
+      await jest.advanceTimersByTimeAsync(SETTLE_MS);
+      expect(highlightedTextFor('a')).toBe('Alpha one');
+    });
+
+    it('tells the popup a taken-off group is coming back, even between ticks', async () => {
+      const html = '<p>Alpha one here.</p>';
+      document.body.innerHTML = html;
+
+      await loadContentScript({ highlightsResponse: {} });
+      restore([makeGroup('a', 'Alpha one')]);
+
+      // No tick has run since the page re-rendered.
+      rerenderPage(html);
+      const pending = send({ action: 'getRestoredGroupIds' });
+      expect(pending.groupIds).toEqual([]);
+      expect(pending.pendingRestoreMs).toBeGreaterThan(0);
+
+      await jest.advanceTimersByTimeAsync(SETTLE_MS);
+      expect(send({ action: 'getRestoredGroupIds' })).toEqual({
+        success: true,
+        groupIds: ['a'],
+        pendingRestoreMs: 0,
+        siteDisabled: false,
+      });
+    });
+
+    it('stops watching once its window is over', async () => {
+      const html = '<p>Alpha one here.</p>';
+      document.body.innerHTML = html;
+
+      await loadContentScript({ highlightsResponse: {} });
+      restore([makeGroup('a', 'Alpha one')]);
+
+      await jest.advanceTimersByTimeAsync(WINDOW_MS + WATCH_TICK_MS);
+      expect(jest.getTimerCount()).toBe(0);
+
+      rerenderPage(html);
+      await jest.advanceTimersByTimeAsync(60000);
+      expect(highlightedTextFor('a')).toBe('');
+    });
+
+    it('restores at most twice per load', async () => {
+      const html = '<p>Alpha one here.</p>';
+      document.body.innerHTML = html;
+
+      await loadContentScript({ highlightsResponse: {} });
+      restore([makeGroup('a', 'Alpha one')]);
+
+      for (let i = 0; i < 2; i++) {
+        rerenderPage(html);
+        await jest.advanceTimersByTimeAsync(WATCH_TICK_MS + SETTLE_MS);
+        expect(highlightedTextFor('a')).toBe('Alpha one');
+      }
+
+      // A page that keeps re-rendering does not get a pass every time.
+      rerenderPage(html);
+      await jest.advanceTimersByTimeAsync(WINDOW_MS);
+      expect(highlightedTextFor('a')).toBe('');
+      expect(jest.getTimerCount()).toBe(0);
+    });
+
+    it('runs no restore pass on a page that never re-renders', async () => {
+      document.body.innerHTML = '<p>Alpha one here.</p>';
+
+      await loadContentScript({ highlightsResponse: {} });
+      restore([makeGroup('a', 'Alpha one')]);
+
+      const buildSpy = jest.spyOn(core, 'buildNormalizedTextModel');
+      try {
+        await jest.advanceTimersByTimeAsync(WINDOW_MS + WATCH_TICK_MS);
+        expect(buildSpy).not.toHaveBeenCalled();
+      } finally {
+        buildSpy.mockRestore();
+      }
+      expect(highlightedTextFor('a')).toBe('Alpha one');
+    });
+
+    it('does not put back a group the user removed', async () => {
+      document.body.innerHTML = '<p>Alpha one here.</p><p>Beta two here.</p>';
+
+      const a = makeGroup('a', 'Alpha one');
+      const b = makeGroup('b', 'Beta two');
+
+      await loadContentScript({ highlightsResponse: {} });
+      restore([a, b]);
+
+      // What removeHighlight does: unwrap the group's spans and drop it from
+      // the list. The watched span leaves the document, and the group is gone.
+      const span = document.querySelector('[data-group-id="a"]');
+      span.replaceWith(...span.childNodes);
+      window.TextHighlighterState.set({ highlights: [b] });
+      expect(highlightedTextFor('a')).toBe('');
+
+      await jest.advanceTimersByTimeAsync(WINDOW_MS);
+      expect(highlightedTextFor('a')).toBe('');
+      expect(highlightedTextFor('b')).toBe('Beta two');
+    });
+
+    it('does not restore anything after the page navigates', async () => {
+      const html = '<p>Alpha one here.</p>';
+      document.body.innerHTML = html;
+
+      await loadContentScript({ highlightsResponse: {} });
+      restore([makeGroup('a', 'Alpha one')]);
+
+      window.location.hash = '#/elsewhere';
+      window.dispatchEvent(new MessageEvent('message', {
+        source: window,
+        data: {
+          source: 'text-highlighter-navigation-bridge',
+          type: 'location-changed',
+          href: window.location.href,
+          trigger: 'test',
+        },
+      }));
+      rerenderPage(html);
+
+      // The navigation's own deferred load answers with no stored groups.
+      await jest.advanceTimersByTimeAsync(WINDOW_MS);
       expect(document.querySelectorAll('.text-highlighter-extension')).toHaveLength(0);
     });
   });

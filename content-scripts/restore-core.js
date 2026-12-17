@@ -189,7 +189,62 @@
     };
   }
 
+  /**
+   * One reference span per restored group, for the detach watch to check.
+   *
+   * @param {Iterable<Element>} spans - highlight spans carrying data-group-id
+   * @returns {Map<string, Element>}
+   */
+  function pickWatchedSpans(spans) {
+    const watched = new Map();
+    for (const span of spans) {
+      const id = span && span.dataset ? span.dataset.groupId : undefined;
+      if (id != null && !watched.has(id)) watched.set(id, span);
+    }
+    return watched;
+  }
+
+  /**
+   * Whether every watched span is still in the document. The only work the
+   * watch does on a page that never re-renders, so it is property reads only.
+   *
+   * @param {Map<string, Element>} watched
+   * @returns {boolean}
+   */
+  function allWatchedConnected(watched) {
+    for (const span of watched.values()) {
+      if (!span.isConnected) return false;
+    }
+    return true;
+  }
+
+  /**
+   * The groups the page itself took off: their watched span has left the
+   * document, no span of theirs is on the page any more, and they are still
+   * stored. A span that left because Marks removed or rebuilt it fails one of
+   * the last two - a deleted group is no longer stored, a recoloured one has
+   * new spans on the page.
+   *
+   * @param {Map<string, Element>} watched
+   * @param {Set<string>} presentGroupIds - groups with a span on the page now
+   * @param {Set<string>} storedGroupIds - groups the page holds
+   * @returns {string[]}
+   */
+  function findDetachedGroupIds(watched, presentGroupIds, storedGroupIds) {
+    const detached = [];
+    for (const [id, span] of watched) {
+      if (span.isConnected) continue;
+      if (presentGroupIds.has(id)) continue;
+      if (!storedGroupIds.has(id)) continue;
+      detached.push(id);
+    }
+    return detached;
+  }
+
   window.TextHighlighterRestoreCore = {
+    pickWatchedSpans,
+    allWatchedConnected,
+    findDetachedGroupIds,
     CLAIMED_REGION_FILLER,
     needsQuoteRestore,
     overlapsClaimedRegion,

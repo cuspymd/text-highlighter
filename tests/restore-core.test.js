@@ -362,4 +362,62 @@ describe('restore-core', () => {
       expect(restore.refreshChangesNothing([group(1)], [group('1')], onPage(1))).toBe(true);
     });
   });
+  describe('detach watch', () => {
+    function span(groupId) {
+      const el = document.createElement('span');
+      el.className = 'text-highlighter-extension';
+      el.dataset.groupId = groupId;
+      document.body.appendChild(el);
+      return el;
+    }
+
+    beforeEach(() => {
+      document.body.innerHTML = '';
+    });
+
+    it('watches the first span of each group', () => {
+      const a1 = span('a');
+      span('a');
+      const b1 = span('b');
+
+      const watched = restore.pickWatchedSpans(document.querySelectorAll('span'));
+
+      expect([...watched.keys()]).toEqual(['a', 'b']);
+      expect(watched.get('a')).toBe(a1);
+      expect(watched.get('b')).toBe(b1);
+    });
+
+    it('sees every watched span still in the document', () => {
+      const watched = restore.pickWatchedSpans([span('a'), span('b')]);
+      expect(restore.allWatchedConnected(watched)).toBe(true);
+
+      watched.get('b').remove();
+      expect(restore.allWatchedConnected(watched)).toBe(false);
+    });
+
+    it('reports a group the page took off', () => {
+      const watched = restore.pickWatchedSpans([span('a'), span('b')]);
+      document.body.innerHTML = '';
+
+      expect(restore.findDetachedGroupIds(watched, new Set(), new Set(['a', 'b']))).toEqual(['a', 'b']);
+    });
+
+    it('leaves out a group that has spans on the page again', () => {
+      // Recoloured or rebuilt by Marks itself: the watched span is gone, new
+      // ones are there.
+      const watched = restore.pickWatchedSpans([span('a')]);
+      watched.get('a').remove();
+      span('a');
+
+      expect(restore.findDetachedGroupIds(watched, new Set(['a']), new Set(['a']))).toEqual([]);
+    });
+
+    it('leaves out a group that is no longer stored', () => {
+      // Deleted by the user: the span went with it.
+      const watched = restore.pickWatchedSpans([span('a')]);
+      watched.get('a').remove();
+
+      expect(restore.findDetachedGroupIds(watched, new Set(), new Set())).toEqual([]);
+    });
+  });
 });
