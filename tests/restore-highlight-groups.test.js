@@ -627,6 +627,44 @@ describe('restoring highlight groups', () => {
       expect(highlightedTextFor('a')).toBe('');
     });
 
+    it('still restores a group taken off just before the delayed retry re-picks the watch', async () => {
+      const html = '<p>Alpha one here.</p>';
+      document.body.innerHTML = html;
+
+      await loadContentScript({ highlightsResponse: {} });
+      restore([makeGroup('a', 'Alpha one'), lateGroup('late', 'Late content')]);
+      expect(highlightedTextFor('a')).toBe('Alpha one');
+
+      // Watch ticks at 500 and 1000 find nothing; the page re-renders at 1400,
+      // and the delayed retry for 'late' runs at 1500, before the next tick.
+      await jest.advanceTimersByTimeAsync(1400);
+      rerenderPage(html);
+      await jest.advanceTimersByTimeAsync(100);
+
+      await jest.advanceTimersByTimeAsync(WATCH_TICK_MS + SETTLE_MS);
+      expect(highlightedTextFor('a')).toBe('Alpha one');
+    });
+
+    it('still restores a group taken off while another waits to settle', async () => {
+      document.body.innerHTML = '<p>Alpha one here.</p><div id="b"><p>Beta two here.</p></div>';
+
+      await loadContentScript({ highlightsResponse: {} });
+      restore([makeGroup('a', 'Alpha one'), makeGroup('b', 'Beta two')]);
+
+      // 'a' goes first; the watch sees it and starts its settle wait.
+      const first = document.querySelector('p');
+      first.replaceWith(Object.assign(document.createElement('p'), { textContent: 'Alpha one here.' }));
+      await jest.advanceTimersByTimeAsync(WATCH_TICK_MS);
+
+      // 'b' goes during that wait.
+      document.getElementById('b').innerHTML = '<p>Beta two here.</p>';
+      await jest.advanceTimersByTimeAsync(SETTLE_MS);
+      expect(highlightedTextFor('a')).toBe('Alpha one');
+
+      await jest.advanceTimersByTimeAsync(WATCH_TICK_MS + SETTLE_MS);
+      expect(highlightedTextFor('b')).toBe('Beta two');
+    });
+
     it('restores at most twice per load', async () => {
       const html = '<p>Alpha one here.</p>';
       document.body.innerHTML = html;

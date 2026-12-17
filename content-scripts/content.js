@@ -994,9 +994,7 @@ function refreshDetachWatch() {
     return;
   }
 
-  detachWatchedSpans = restoreCore.pickWatchedSpans(
-    document.querySelectorAll('.text-highlighter-extension[data-group-id]')
-  );
+  detachWatchedSpans = rewatchKeepingDetached(detachWatchedSpans);
   if (detachWatchedSpans.size === 0) {
     // Nothing on the page to lose. A later pass that places something calls
     // this again.
@@ -1004,6 +1002,25 @@ function refreshDetachWatch() {
   }
 
   scheduleDetachWatchTick();
+}
+
+// The spans on the page now, plus the old reference of any group the page took
+// off that no tick has dealt with yet. A pass between two ticks - the delayed
+// retry, or the restore of another group - must not forget it: its old span is
+// detached, so the next tick still sees it go.
+function rewatchKeepingDetached(previous) {
+  const next = restoreCore.pickWatchedSpans(
+    document.querySelectorAll('.text-highlighter-extension[data-group-id]')
+  );
+  if (previous.size === 0) return next;
+
+  const pendingIds = restoreCore.findDetachedGroupIds(
+    previous,
+    new Set(next.keys()),
+    new Set(highlights.map(group => String(group.groupId)))
+  );
+  pendingIds.forEach(id => next.set(id, previous.get(id)));
+  return next;
 }
 
 function scheduleDetachWatchTick() {
