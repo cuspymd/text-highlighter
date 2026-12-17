@@ -87,10 +87,10 @@
     "message": "ウェブページでテキストを選択し、カラーパレットから色を選んでハイライトできます。"
   },
   "exportAll": {
-    "message": "エクスポート"
+    "message": "エクスポート（JSON）"
   },
   "importHighlights": {
-    "message": "インポート"
+    "message": "インポート（JSON）"
   },
   "importHighlightsTooltip": {
     "message": "JSONファイルからハイライトをインポート"
@@ -534,5 +534,16 @@
   "disabledSitesSection": { "message": "オフにしたサイト" },
   "disabledSitesHint": { "message": "ツールバーアイコンからMarksをオフにしたサイトです。ハイライトは残っていて、オンに戻すと再び表示されます。" },
   "noDisabledSites": { "message": "オフにしたサイトはありません。" },
-  "turnSiteBackOn": { "message": "オンにする" }
+  "turnSiteBackOn": { "message": "オンにする" },
+  "exportMarkdown": { "message": "エクスポート（Markdown）" },
+  "exportMarkdownTooltip": { "message": "すべてのハイライトをMarkdownファイルにエクスポート" },
+  "shareMarkdown": { "message": "共有（Markdown）" },
+  "shareMarkdownTooltip": { "message": "すべてのハイライトをMarkdownテキストとして共有" },
+  "markdownExportTitle": { "message": "Marks ハイライト" },
+  "markdownExportedOn": { "message": "エクスポート日: $1" },
+  "importMarkdownNotSupported": { "message": "Markdownファイルはインポートできません。JSONのバックアップファイルを選択してください。" },
+  "sharePageHighlightsLabel": { "message": "このページのすべてのハイライトを共有" },
+  "shareSearchResultsLabel": { "message": "検索結果に一致するハイライトのみを共有" },
+  "shareFailedCopyPrompt": { "message": "ハイライトを共有できませんでした。代わりにコピーしますか？" },
+  "copyHighlightsAction": { "message": "コピー" }
 }

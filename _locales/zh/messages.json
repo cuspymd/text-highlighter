@@ -87,10 +87,10 @@
     "message": "在网页上选择文本后，可从调色板中选择颜色进行高亮。"
   },
   "exportAll": {
-    "message": "导出"
+    "message": "导出（JSON）"
   },
   "importHighlights": {
-    "message": "导入"
+    "message": "导入（JSON）"
   },
   "importHighlightsTooltip": {
     "message": "从JSON文件导入高亮"
@@ -534,5 +534,16 @@
   "disabledSitesSection": { "message": "已关闭的网站" },
   "disabledSitesHint": { "message": "通过工具栏图标关闭 Marks 的网站。高亮会保留，重新开启后会再次显示。" },
   "noDisabledSites": { "message": "没有已关闭的网站。" },
-  "turnSiteBackOn": { "message": "重新开启" }
+  "turnSiteBackOn": { "message": "重新开启" },
+  "exportMarkdown": { "message": "导出（Markdown）" },
+  "exportMarkdownTooltip": { "message": "将所有高亮导出为Markdown文件" },
+  "shareMarkdown": { "message": "分享（Markdown）" },
+  "shareMarkdownTooltip": { "message": "以Markdown文本分享所有高亮" },
+  "markdownExportTitle": { "message": "Marks 高亮" },
+  "markdownExportedOn": { "message": "导出日期：$1" },
+  "importMarkdownNotSupported": { "message": "无法导入Markdown文件。请选择JSON备份文件。" },
+  "sharePageHighlightsLabel": { "message": "分享此页面的所有高亮" },
+  "shareSearchResultsLabel": { "message": "仅分享搜索结果中匹配的高亮" },
+  "shareFailedCopyPrompt": { "message": "无法分享高亮。要改为复制吗？" },
+  "copyHighlightsAction": { "message": "复制" }
 }

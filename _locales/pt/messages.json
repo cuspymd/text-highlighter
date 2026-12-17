@@ -87,10 +87,10 @@
     "message": "Selecione um texto em uma página da web e escolha uma cor na paleta de cores para marcá-lo."
   },
   "exportAll": {
-    "message": "Exportar"
+    "message": "Exportar (JSON)"
   },
   "importHighlights": {
-    "message": "Importar"
+    "message": "Importar (JSON)"
   },
   "importHighlightsTooltip": {
     "message": "Importar marcações de um arquivo JSON"
@@ -534,5 +534,16 @@
   "disabledSitesSection": { "message": "Sites desativados" },
   "disabledSitesHint": { "message": "Sites em que você desativou o Marks pelo ícone da barra de ferramentas. Os destaques ficam guardados e voltam a aparecer quando você o reativar." },
   "noDisabledSites": { "message": "Nenhum site desativado." },
-  "turnSiteBackOn": { "message": "Ativar" }
+  "turnSiteBackOn": { "message": "Ativar" },
+  "exportMarkdown": { "message": "Exportar (Markdown)" },
+  "exportMarkdownTooltip": { "message": "Exportar todos os destaques para um arquivo Markdown" },
+  "shareMarkdown": { "message": "Compartilhar (Markdown)" },
+  "shareMarkdownTooltip": { "message": "Compartilhar todos os destaques como texto Markdown" },
+  "markdownExportTitle": { "message": "Destaques do Marks" },
+  "markdownExportedOn": { "message": "Exportado em $1" },
+  "importMarkdownNotSupported": { "message": "Não é possível importar arquivos Markdown. Escolha um arquivo de backup JSON." },
+  "sharePageHighlightsLabel": { "message": "Compartilhar todos os destaques desta página" },
+  "shareSearchResultsLabel": { "message": "Compartilhar apenas os destaques correspondentes da pesquisa" },
+  "shareFailedCopyPrompt": { "message": "Não foi possível compartilhar os destaques. Copiar em vez disso?" },
+  "copyHighlightsAction": { "message": "Copiar" }
 }

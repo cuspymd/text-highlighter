@@ -74,3 +74,28 @@ export function formatPagesMarkdown(pages, options = {}) {
     .filter(Boolean)
     .join('\n\n---\n\n');
 }
+
+// YYYY-MM-DD in the local time zone: the day the user sees on their calendar,
+// not the UTC day toISOString would give.
+export function localDateStamp(date = new Date()) {
+  const pad = value => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+export function markdownExportFilename(date = new Date()) {
+  return `marks-highlights-${localDateStamp(date)}.md`;
+}
+
+/**
+ * Every page as one Markdown document, headed by a title and the export date.
+ * The pages keep the order they are given in, and each one is formatted the way
+ * the page copy button formats it. Returns '' when no page has text to export.
+ */
+export function formatMarkdownExport(pages, options = {}) {
+  const body = formatPagesMarkdown(pages, options);
+  if (!body) return '';
+  const title = String(options.title || 'Marks highlights').replace(/\s+/g, ' ').trim();
+  const header = [`# ${title}`];
+  if (options.exportedOn) header.push(String(options.exportedOn));
+  return `${header.join('\n\n')}\n\n${body}\n`;
+}

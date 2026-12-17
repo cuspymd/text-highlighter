@@ -119,10 +119,10 @@ export function showAlertModal({ message, okText = 'OK' }) {
 
 export function createLocalizedModalHelpers(getMessage) {
   return {
-    showConfirmModal(message, { danger = false } = {}) {
+    showConfirmModal(message, { danger = false, confirmText } = {}) {
       return showConfirmModal({
         message,
-        confirmText: getMessage('ok', 'OK'),
+        confirmText: confirmText ?? getMessage('ok', 'OK'),
         cancelText: getMessage('cancel', 'Cancel'),
         danger
       });

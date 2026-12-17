@@ -9,10 +9,15 @@ import { openHighlight } from './shared/highlight-navigation.js';
 import { copyTextToClipboard } from './shared/clipboard.js';
 import {
   copyableHighlights,
+  formatMarkdownExport,
   formatPageMarkdown,
   formatPagesMarkdown,
+  localDateStamp,
+  markdownExportFilename,
+  pageTitleForCopy,
   sortHighlightsByPosition,
 } from './shared/highlight-copy.js';
+import { canShareText, downloadTextFile, shareText } from './shared/text-share.js';
 
 document.addEventListener('DOMContentLoaded', function () {
   // Initialize theme watcher
@@ -32,6 +37,10 @@ document.addEventListener('DOMContentLoaded', function () {
   const navigationStatus = document.getElementById('navigation-status');
   let navigationController = null;
   let copyPending = false;
+  // On Firefox for Android the copy buttons and the Markdown export open the
+  // share sheet instead. Decided once when the page opens, so a click can call
+  // the share sheet at once, inside its user activation.
+  let shareMode = false;
   const copyFeedbackTimers = new WeakMap();
   window.addEventListener('pagehide', () => navigationController?.abort(), { once: true });
 
@@ -83,9 +92,11 @@ document.addEventListener('DOMContentLoaded', function () {
   const collapseAllIconPath = 'M3 5h18v2H3V5Zm4 4h10v2H7V9Zm-4 4h18v2H3v-2Zm4 4h10v2H7v-2Z';
   const chevronIconPath = 'M9.3 6.3 10.7 4.9 17.8 12l-7.1 7.1-1.4-1.4 5.7-5.7-5.7-5.7Z';
   const deleteIconPath = 'M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12Zm13-15h-3.5l-1-1h-5l-1 1H5v2h14V4Z';
+  const shareIconPath = 'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0 0 21 5a3 3 0 1 0-5.91.7L8.04 9.81A3 3 0 1 0 6 15c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08Z';
 
+  // In share mode the copy buttons share, so they wear the share icon.
   function createCopyIcon() {
-    return createIconSvg(copyIconPath, { hidden: true });
+    return createIconSvg(shareMode ? shareIconPath : copyIconPath, { hidden: true });
   }
 
   copySearchResultsBtn.replaceChildren(createCopyIcon());
@@ -137,13 +148,40 @@ document.addEventListener('DOMContentLoaded', function () {
     };
   }
 
-  // Overlapping copies are dropped rather than queued: a deferred write would
-  // run without its click's transient user activation, which Firefox rejects
-  // because no manifest asks for clipboardWrite.
-  async function copyMarkdown(text, button, successMessage) {
+  async function detectShareMode() {
+    if (!canShareText()) return false;
+    try {
+      const info = await browserAPI.runtime.getPlatformInfo();
+      return info?.os === 'android';
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // Overlapping copies and shares are dropped rather than queued: a deferred
+  // write would run without its click's transient user activation, which
+  // Firefox rejects because no manifest asks for clipboardWrite, and a second
+  // share sheet cannot open over the first.
+  async function copyMarkdown(text, button, successMessage, shareTitle) {
     if (!text || copyPending) return;
     copyPending = true;
     try {
+      if (shareMode) {
+        copyStatus.textContent = '';
+        // A share gives no sign that anything was sent, so it gets no
+        // "copied" message. Only a share that could not happen falls back.
+        const result = await shareText({ text, title: shareTitle });
+        if (result === 'shared' || result === 'cancelled') return;
+        if (result === 'failed') {
+          // The share used up this click's user activation, so a copy now
+          // would be refused. Ask first: the press on Copy is a fresh click.
+          const copy = await showConfirmModal(
+            getMessage('shareFailedCopyPrompt', "Couldn't share the highlights. Copy them instead?"),
+            { confirmText: getMessage('copyHighlightsAction', 'Copy') },
+          );
+          if (!copy) return;
+        }
+      }
       await runCopyMarkdown(text, button, successMessage);
     } finally {
       copyPending = false;
@@ -373,12 +411,13 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // Sort functionality
+  function sortPagesInPlace(pages) {
+    const direction = currentSortMode === 'timeDesc' ? -1 : 1;
+    return pages.sort((a, b) => direction * (new Date(a.lastUpdated) - new Date(b.lastUpdated)));
+  }
+
   function sortPages() {
-    if (currentSortMode === 'timeDesc') {
-      filteredPages.sort((a, b) => new Date(b.lastUpdated) - new Date(a.lastUpdated));
-    } else {
-      filteredPages.sort((a, b) => new Date(a.lastUpdated) - new Date(b.lastUpdated));
-    }
+    sortPagesInPlace(filteredPages);
   }
 
   // Sort and display pages
@@ -460,7 +499,9 @@ document.addEventListener('DOMContentLoaded', function () {
     searchSummary.textContent = term ? getMessage('highlightSearchSummary', '$1 pages · $2 matching highlights',
       [String(pages.length), String(matchCount)]) : '';
     copySearchResultsBtn.hidden = !term || matchCount === 0;
-    copySearchResultsBtn.title = getMessage('copySearchResultsLabel', 'Copy matching highlights');
+    copySearchResultsBtn.title = shareMode
+      ? getMessage('shareSearchResultsLabel', 'Share matching highlights')
+      : getMessage('copySearchResultsLabel', 'Copy matching highlights');
     copySearchResultsBtn.setAttribute('aria-label', copySearchResultsBtn.title);
     if (pages.length > 0) {
       noPages.style.display = 'none';
@@ -549,7 +590,9 @@ document.addEventListener('DOMContentLoaded', function () {
           copyPageBtn.type = 'button';
           copyPageBtn.className = 'copy-icon-btn copy-page-btn';
           copyPageBtn.replaceChildren(createCopyIcon());
-          copyPageBtn.title = getMessage('copyPageHighlightsLabel', 'Copy all highlights from this page');
+          copyPageBtn.title = shareMode
+            ? getMessage('sharePageHighlightsLabel', 'Share all highlights from this page')
+            : getMessage('copyPageHighlightsLabel', 'Copy all highlights from this page');
           copyPageBtn.setAttribute('aria-label', copyPageBtn.title);
           titleRow.appendChild(copyPageBtn);
           copyPageBtn.addEventListener('click', async () => {
@@ -557,6 +600,7 @@ document.addEventListener('DOMContentLoaded', function () {
               formatPageMarkdown(page, page.highlights, copyFormatOptions()),
               copyPageBtn,
               getMessage('copyPageHighlightsSuccess', 'Copied $1 highlights from this page.', [String(pageCopyCount)]),
+              pageTitleForCopy(page, getMessage('noTitle', '(No title)')),
             );
           });
         }
@@ -669,6 +713,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const refreshBtn = document.getElementById('refresh-btn');
   const expandAllBtn = document.getElementById('expand-all-btn');
   const exportAllBtn = document.getElementById('export-all-btn');
+  const exportMarkdownBtn = document.getElementById('export-markdown-btn');
   const importBtn = document.getElementById('import-btn');
   const importFileInput = document.getElementById('import-file');
   const searchInput = document.getElementById('search-input');
@@ -782,6 +827,13 @@ document.addEventListener('DOMContentLoaded', function () {
     importFileInput.addEventListener('change', function (event) {
       const file = event.target.files[0];
       if (!file) return;
+      // The Markdown export is for reading, not a backup: it has no positions
+      // to put the highlights back on the page with.
+      if (/\.(md|markdown)$/i.test(file.name || '') || file.type === 'text/markdown') {
+        showAlertModal(getMessage('importMarkdownNotSupported',
+          'Markdown files can\'t be imported. Please choose a JSON backup file.'));
+        return;
+      }
       const reader = new FileReader();
       reader.onload = async function (e) {
         try {
@@ -938,16 +990,55 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
       }
 
-      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), pages: exportData }, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'all-highlights-' + new Date().getTime() + '.json';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      downloadTextFile(
+        JSON.stringify({ exportedAt: new Date().toISOString(), pages: exportData }, null, 2),
+        'all-highlights-' + new Date().getTime() + '.json',
+        'application/json',
+      );
     });
+  }
+
+  // Markdown export: every page in the list's current order, as one document
+  // for reading or pasting into notes. It works from the pages the list already
+  // holds rather than asking the background again, so on a phone the share
+  // sheet opens inside the click's user activation.
+  if (exportMarkdownBtn) {
+    exportMarkdownBtn.addEventListener('click', async function () {
+      closeMoreMenu();
+      if (copyPending) return;
+      const now = new Date();
+      const title = getMessage('markdownExportTitle', 'Marks highlights');
+      const text = formatMarkdownExport(sortPagesInPlace([...allPages]), {
+        ...copyFormatOptions(),
+        title,
+        exportedOn: getMessage('markdownExportedOn', 'Exported on $1', [localDateStamp(now)]),
+      });
+
+      if (!text) {
+        await showAlertModal(getMessage('noHighlightsToExport', 'No highlights to export.'));
+        return;
+      }
+
+      copyPending = true;
+      try {
+        if (shareMode) {
+          const result = await shareText({ text, title });
+          if (result === 'shared' || result === 'cancelled') return;
+        }
+        downloadTextFile(text, markdownExportFilename(now), 'text/markdown;charset=utf-8');
+      } finally {
+        copyPending = false;
+      }
+    });
+  }
+
+  function applyShareMode() {
+    copySearchResultsBtn.replaceChildren(createCopyIcon());
+    if (!exportMarkdownBtn || !shareMode) return;
+    exportMarkdownBtn.title = getMessage('shareMarkdownTooltip', 'Share all highlights as Markdown text');
+    exportMarkdownBtn.querySelector('svg')?.replaceWith(createIconSvg(shareIconPath));
+    const label = exportMarkdownBtn.querySelector('[data-i18n]');
+    if (label) label.textContent = getMessage('shareMarkdown', 'Share (Markdown)');
   }
 
   // Connect Delete All button events
@@ -980,5 +1071,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 
-  loadAllHighlightedPages();
+  // The list waits for the platform answer so its copy buttons are drawn once,
+  // as copy or as share. getPlatformInfo answers from the page itself, without
+  // waking the background.
+  detectShareMode().then(mode => {
+    shareMode = mode;
+    applyShareMode();
+    return loadAllHighlightedPages();
+  });
 });
