@@ -202,23 +202,41 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        /* The circle is 16px, but a finger needs more: on a phone a tap a
+           couple of millimetres off a 16px target opened nothing. The padding
+           makes the box 40px to touch, the negative margin takes it back out
+           of the layout, and the circle is painted into the middle 16px. */
+        --help-tip-ring: var(--border);
+        box-sizing: content-box;
         flex: 0 0 16px;
         width: 16px;
         height: 16px;
-        border: 1px solid var(--border);
+        padding: 12px;
+        margin: -12px;
         border-radius: 50%;
-        background: var(--surface-strong);
+        background: radial-gradient(
+          circle closest-side,
+          var(--surface-strong) calc(100% - 1px),
+          var(--help-tip-ring) calc(100% - 1px) 100%,
+          transparent 100%
+        ) content-box;
         color: var(--muted);
         font-size: 11px;
         font-weight: 600;
         line-height: 1;
         cursor: help;
+        -webkit-tap-highlight-color: transparent;
       }
 
       .help-tip:hover,
       .help-tip:focus-visible {
+        --help-tip-ring: var(--accent);
         color: var(--text);
-        border-color: var(--accent);
+      }
+
+      /* Drawn around the circle, not around the larger touch box. */
+      .help-tip:focus-visible {
+        outline-offset: -12px;
       }
 
       .help-bubble {
