@@ -20,6 +20,30 @@ const RESTORE_RETRY_DELAY_MS = 1500;
 let restoreRetryTimeout = null;
 let hasScheduledRestoreRetry = false;
 
+// Restored highlights can also be taken off again: a page that renders its
+// content and then has a client framework re-render it (a GitHub issue page)
+// replaces the DOM the spans were in. On a fast machine that happens before the
+// restore; on a slow one after it, and the highlights vanish (#179). How long
+// after grows with CPU slowness - 0.4 s at 4x throttle, 8 s at 20x - and comes
+// after the load event, so no fixed delay or page event catches it.
+//
+// So for a bounded window after a restore, check whether one span per restored
+// group is still in the document, and restore the groups the page took off.
+// The check is a few property reads every DETACH_WATCH_INTERVAL_MS, the same on
+// every page whatever its DOM churn - not a MutationObserver, which runs on
+// every change. A restore pass only runs once something has actually gone, and
+// at most DETACH_RESTORE_LIMIT times per load.
+const DETACH_WATCH_INTERVAL_MS = 500;
+const DETACH_WATCH_WINDOW_MS = 15000;
+// Let the page finish its own re-render before restoring into it.
+const DETACH_SETTLE_MS = 400;
+const DETACH_RESTORE_LIMIT = 2;
+let detachWatchTimer = null;
+let detachWatchDeadline = 0;
+let detachWatchedSpans = new Map();
+let detachRestoreTimer = null;
+let detachRestoreCount = 0;
+
 // Whether a restore pass is still coming. The popup asks for this so it can
 // wait rather than marking entries missing that are simply not restored yet - a
 // mark it would never take back.
@@ -374,6 +398,9 @@ function handleRuntimeMessage(message, sender, sendResponse) {
     return true;
   }
   else if (message.action === 'getRestoredGroupIds') {
+    // A group the page took off since the last watch tick is about to be
+    // restored, not missing: look now, so the answer says pending.
+    checkDetachedHighlights();
     sendResponse({
       success: true,
       groupIds: Array.from(collectRestoredGroupIds()),
@@ -665,6 +692,9 @@ function changeHighlightColor(highlightElement, newColor) {
 // Remove all highlights from the page
 function clearAllHighlights() {
   debugLog('Clearing all highlights');
+  // Every caller - navigation, turning the site off, a refresh that rebuilds
+  // the page - takes the spans off on purpose; the watch must not put them back.
+  stopDetachWatch();
   const highlightElements = document.querySelectorAll('.text-highlighter-extension');
   unwrapHighlightSpans(highlightElements);
 }
@@ -920,9 +950,134 @@ function scheduleSingleRestoreRetry(failedGroups) {
     restoreRetryTimeout = null;
     debugLog('Retrying failed highlight restores once after delay:', failedGroups.length, 'groups');
     processRestoreGroups(failedGroups, 'delayed restore retry');
-    clearRestorePending();
+    // The restore pending state is cleared below; a detach restore already
+    // waiting to run keeps it marked.
+    if (!detachRestoreTimer) clearRestorePending();
     updateMinimapMarkers();
+    // Groups this pass placed are watched from now on too.
+    refreshDetachWatch();
   }, RESTORE_RETRY_DELAY_MS);
+}
+
+function stopDetachWatch() {
+  if (detachWatchTimer) {
+    clearTimeout(detachWatchTimer);
+    detachWatchTimer = null;
+  }
+  if (detachRestoreTimer) {
+    clearTimeout(detachRestoreTimer);
+    detachRestoreTimer = null;
+  }
+  detachWatchDeadline = 0;
+  detachWatchedSpans = new Map();
+}
+
+// A new restore cycle: a fresh window and a fresh restore allowance.
+function startDetachWatch() {
+  stopDetachWatch();
+  detachRestoreCount = 0;
+  detachWatchDeadline = Date.now() + DETACH_WATCH_WINDOW_MS;
+  refreshDetachWatch();
+}
+
+// Re-pick the watched spans after a pass changed which groups are on the page,
+// and keep ticking while the window and the allowance last.
+function refreshDetachWatch() {
+  if (!detachWatchDeadline || detachRestoreTimer) return;
+  if (detachWatchTimer) {
+    clearTimeout(detachWatchTimer);
+    detachWatchTimer = null;
+  }
+
+  if (Date.now() >= detachWatchDeadline || detachRestoreCount >= DETACH_RESTORE_LIMIT) {
+    stopDetachWatch();
+    return;
+  }
+
+  detachWatchedSpans = rewatchKeepingDetached(detachWatchedSpans);
+  if (detachWatchedSpans.size === 0) {
+    // Nothing on the page to lose. A later pass that places something calls
+    // this again.
+    return;
+  }
+
+  scheduleDetachWatchTick();
+}
+
+// The spans on the page now, plus the old reference of any group the page took
+// off that no tick has dealt with yet. A pass between two ticks - the delayed
+// retry, or the restore of another group - must not forget it: its old span is
+// detached, so the next tick still sees it go.
+function rewatchKeepingDetached(previous) {
+  const next = restoreCore.pickWatchedSpans(
+    document.querySelectorAll('.text-highlighter-extension[data-group-id]')
+  );
+  if (previous.size === 0) return next;
+
+  const pendingIds = restoreCore.findDetachedGroupIds(
+    previous,
+    new Set(next.keys()),
+    new Set(highlights.map(group => String(group.groupId)))
+  );
+  pendingIds.forEach(id => next.set(id, previous.get(id)));
+  return next;
+}
+
+function scheduleDetachWatchTick() {
+  detachWatchTimer = setTimeout(() => {
+    detachWatchTimer = null;
+    checkDetachedHighlights();
+    if (!detachRestoreTimer && detachWatchDeadline) {
+      if (Date.now() >= detachWatchDeadline) {
+        stopDetachWatch();
+      } else {
+        scheduleDetachWatchTick();
+      }
+    }
+  }, DETACH_WATCH_INTERVAL_MS);
+}
+
+// Look for groups the page took off, and queue their restore once it settles.
+// Returns whether a restore is queued. Also run on the popup's question, so a
+// popup opened between two ticks does not mark a group that is about to return.
+function checkDetachedHighlights() {
+  if (detachRestoreTimer) return true;
+  if (detachWatchedSpans.size === 0) return false;
+  if (restoreCore.allWatchedConnected(detachWatchedSpans)) return false;
+
+  const detachedIds = restoreCore.findDetachedGroupIds(
+    detachWatchedSpans,
+    collectRestoredGroupIds(),
+    new Set(highlights.map(group => String(group.groupId)))
+  );
+
+  if (detachedIds.length === 0) {
+    // Spans Marks itself removed or rebuilt. Watch what is there now.
+    detachWatchedSpans = restoreCore.pickWatchedSpans(
+      document.querySelectorAll('.text-highlighter-extension[data-group-id]')
+    );
+    return false;
+  }
+
+  debugLog('Restored highlights left the page:', detachedIds);
+  if (detachWatchTimer) {
+    clearTimeout(detachWatchTimer);
+    detachWatchTimer = null;
+  }
+  // Not "not found" yet: a restore is about to run.
+  markRestorePending(DETACH_SETTLE_MS);
+  detachRestoreTimer = setTimeout(() => {
+    detachRestoreTimer = null;
+    detachRestoreCount += 1;
+    const ids = new Set(detachedIds);
+    const groups = highlights.filter(group => ids.has(String(group.groupId)));
+    const failed = processRestoreGroups(groups, 'restore after page re-render');
+    debugLog('Restored highlights after page re-render:', groups.length - failed.length, 'of', groups.length);
+    if (!restoreRetryTimeout) clearRestorePending();
+    updateMinimapMarkers();
+    refreshDetachWatch();
+  }, DETACH_SETTLE_MS);
+  return true;
 }
 
 // Apply highlights to the page using saved highlight information
@@ -940,6 +1095,7 @@ function applyHighlights() {
   clearRestorePending();
   updateMinimapMarkers();
   scheduleSingleRestoreRetry(failed);
+  startDetachWatch();
 }
 
 // Walk the document once for the text nodes a legacy restore may search.
