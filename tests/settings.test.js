@@ -198,6 +198,26 @@ describe('settings', () => {
       expect(bubble.closest('.help-tip').getAttribute('tabindex')).toBe('0');
     });
 
+    // A section that needs explaining says so the same way: a help tip beside
+    // its title, not a paragraph under it.
+    it.each([
+      ['disabled-sites-section', 'disabledSitesSection', 'disabled-sites-help', 'disabledSitesHint'],
+      ['cloud-sync-section', 'cloudSyncSection', 'cloud-sync-help', 'cloudSyncIntro'],
+    ])('explains %s through a help tip beside its title', async (sectionId, titleKey, bubbleId, helpKey) => {
+      await openSettings();
+
+      const section = byId(sectionId);
+      const title = section.querySelector('.section-title');
+      const bubble = byId(bubbleId);
+
+      expect(title.textContent).toBe(titleKey);
+      expect(bubble.textContent).toBe(helpKey);
+      expect(title.contains(bubble)).toBe(false);
+      expect(bubble.closest('.section-title-group')).toBe(title.parentElement);
+      expect(bubble.closest('.help-tip').getAttribute('tabindex')).toBe('0');
+      expect(section.querySelector(':scope > p.hint-text[data-i18n="' + helpKey + '"]')).toBeNull();
+    });
+
     // Without the selection icon there is nothing for a one-click press to
     // happen on, so the row says so rather than accepting a dead setting.
     it('disables the one-click row while the selection icon is turned off', async () => {

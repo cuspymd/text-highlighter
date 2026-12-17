@@ -79,6 +79,20 @@
         margin-bottom: 0;
       }
 
+      /* A section title with a help tip beside it, which holds the section's
+         explanation. The tip is a sibling of the title for the same reason as
+         in .toggle-label: the i18n pass overwrites the title's textContent. */
+      .section-title-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+
+      .section-title-group .section-title {
+        margin-bottom: 0;
+      }
+
       .section-title {
         margin: 0 0 12px;
         font-size: 13px;
@@ -228,6 +242,26 @@
         opacity: 0;
         visibility: hidden;
         transition: opacity 0.15s ease;
+      }
+
+      /* The bubble hangs from the start of the row the tip sits in - a
+         setting's row or a section's title row - rather than from the tip, and
+         is no wider than that row: hung from the tip it ran off the right edge
+         of a phone-width page. */
+      .toggle-container,
+      .section-title-group {
+        position: relative;
+      }
+
+      .toggle-container .help-tip,
+      .section-title-group .help-tip {
+        position: static;
+      }
+
+      .toggle-container .help-bubble,
+      .section-title-group .help-bubble {
+        left: 0;
+        max-width: min(320px, 100%);
       }
 
       .help-tip:hover .help-bubble,
@@ -566,10 +600,6 @@
       }
 
       /* Turned-off sites */
-      .disabled-sites-hint {
-        margin: 0 0 4px;
-      }
-
       .site-row {
         display: flex;
         align-items: center;
@@ -881,10 +911,17 @@
 
       <!-- Turned-off Sites Section -->
       <section class="section-card" id="disabled-sites-section">
-        <h2 class="section-title" data-i18n="disabledSitesSection">Turned-off Sites</h2>
-        <p class="hint-text disabled-sites-hint" data-i18n="disabledSitesHint">
-          Sites where you turned Marks off from the popup. Their highlights are kept.
-        </p>
+        <div class="section-title-group">
+          <h2 class="section-title" data-i18n="disabledSitesSection">Turned-off Sites</h2>
+          <span class="help-tip" tabindex="0" aria-describedby="disabled-sites-help">?
+            <span
+              class="help-bubble"
+              id="disabled-sites-help"
+              role="tooltip"
+              data-i18n="disabledSitesHint"
+            >Sites where you turned Marks off from the popup. Their highlights are kept.</span>
+          </span>
+        </div>
         <div id="disabled-sites-list"></div>
       </section>
 
@@ -943,12 +980,19 @@
 
       <!-- Cloud Sync Section -->
       <section class="section-card" id="cloud-sync-section">
-        <h2 class="section-title" data-i18n="cloudSyncSection">Cloud Sync (Beta)</h2>
-        <p class="hint-text" data-i18n="cloudSyncIntro">
-          Sync highlights across devices via an encrypted cloud backup, for platforms
+        <div class="section-title-group">
+          <h2 class="section-title" data-i18n="cloudSyncSection">Cloud Sync (Beta)</h2>
+          <span class="help-tip" tabindex="0" aria-describedby="cloud-sync-help">?
+            <span
+              class="help-bubble"
+              id="cloud-sync-help"
+              role="tooltip"
+              data-i18n="cloudSyncIntro"
+            >Sync highlights across devices via an encrypted cloud backup, for platforms
           (like Firefox for Android) where browser sync isn't available. Your data is
-          encrypted on this device before upload; the sync code is the only way to decrypt it.
-        </p>
+          encrypted on this device before upload; the sync code is the only way to decrypt it.</span>
+          </span>
+        </div>
 
         <div id="cloud-sync-setup">
           <button id="cloud-sync-generate-btn" class="btn btn-primary" data-i18n="cloudSyncGenerateCode">Generate New Code</button>
