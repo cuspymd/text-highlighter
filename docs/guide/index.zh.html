@@ -47,6 +47,7 @@
                 <li><a href="#settings">设置界面</a>
                     <ul class="toc-sublist">
                         <li><a href="#settings-general">常规</a></li>
+                        <li><a href="#settings-disabled-sites">已关闭的网站</a></li>
                         <li><a href="#settings-shortcuts">快捷键</a></li>
                     </ul>
                 </li>
@@ -185,6 +186,7 @@
                 <p>点击浏览器工具栏中的 Marks 图标时出现的菜单。</p>
                 <ul>
                     <li><strong>设置 (⚙) 图标:</strong> 点击右上角的齿轮可打开<a href="#settings">设置界面</a>。小地图、选择图标、一键高亮等选项均在其中。</li>
+                    <li><strong>在此网站上使用 Marks:</strong> 关闭后，当前网站上的选择图标、调色板和页面高亮都会消失，通过右键菜单或快捷键也无法再新建高亮。该网站所有已打开的标签页会立即生效。已保存的高亮不会被删除，重新开启后会再次显示。关闭期间，点击列表中的条目不会跳转到页面。<code>www.example.com</code> 与 <code>example.com</code> 视为同一网站，其他子域名视为不同网站。浏览器自带页面和本地文件中不会显示此开关。</li>
                     <li><strong>当前页面高亮:</strong> 当前页面已保存的高亮列表。点击条目可跳转到相应位置，点击右上角的<strong>X按钮</strong>可单个删除。</li>
                     <li><strong>已高亮页面列表:</strong> 打开管理所有已保存页面的仪表板屏幕。</li>
                     <li><strong>删除此页面上的所有高亮:</strong> 清除当前页面的所有高亮。没有可删除的高亮时该按钮为禁用状态。</li>
@@ -209,6 +211,9 @@
                     <span class="note-title">注意</span>
                     一键高亮需要选择图标才能生效，因此当“选择文本时显示选择图标”关闭时，该项会变灰且无法使用。
                 </div>
+
+                <h3 id="settings-disabled-sites">已关闭的网站</h3>
+                <p>列出通过弹出菜单中的<a href="#popup-menu">“在此网站上使用 Marks”</a>开关关闭了 Marks 的网站。点击网站旁的<strong>“重新开启”</strong>按钮，无需打开该网站即可重新开启 Marks；该网站已打开的标签页会立即重新显示高亮。</p>
 
                 <h3>自定义颜色</h3>
                 <p>可对添加的颜色进行重命名、更改颜色、单个删除和全部删除。详情请参阅<a href="#custom-colors">自定义颜色</a>。打开同一部分中的<strong>“隐藏默认颜色”</strong>开关后，调色板和右键菜单中只显示自定义颜色，具体行为请参阅<a href="#hide-default-colors">隐藏默认颜色</a>。</p>
@@ -261,6 +266,7 @@
                 <ul>
                     <li><strong>每页容量限制：</strong>同一页面 URL 的全部高亮和元数据合计超过 8 KB 时，浏览器自带同步会跳过该页。本地数据仍会保留。</li>
                     <li><strong>清理旧数据:</strong> 当容量已满时，最久未更新页面的同步数据将被自动删除以腾出空间。（本地数据将保留。）</li>
+                    <li><strong>已关闭的网站:</strong> 关闭了 Marks 的网站列表保存在各设备本地，浏览器自带同步和云同步都不会将其同步到其他设备。</li>
                 </ul>
 
                 <h3 id="cloud-sync">云同步 (测试版)</h3>

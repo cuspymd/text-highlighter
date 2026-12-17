@@ -47,6 +47,7 @@
                 <li><a href="#settings">Tela de configurações</a>
                     <ul class="toc-sublist">
                         <li><a href="#settings-general">Geral</a></li>
+                        <li><a href="#settings-disabled-sites">Sites desativados</a></li>
                         <li><a href="#settings-shortcuts">Atalhos de Teclado</a></li>
                     </ul>
                 </li>
@@ -185,6 +186,7 @@
                 <p>É o menu que aparece ao clicar no ícone do Marks na barra de ferramentas do navegador.</p>
                 <ul>
                     <li><strong>Ícone de configurações (⚙):</strong> a engrenagem no canto superior direito abre a <a href="#settings">tela de configurações</a>. Opções como o minimapa, o ícone de seleção e o destaque com um clique ficam todas lá.</li>
+                    <li><strong>Usar o Marks neste site:</strong> ao desativar, o ícone de seleção, a paleta de cores e os destaques da página somem no site que você está vendo, e não é possível destacar nada novo ali, nem pelo menu de contexto nem pelos atalhos. Vale na hora para todas as abas abertas desse site. Os destaques salvos não são excluídos: ao reativar a chave, eles aparecem de novo. Enquanto estiver desativado, os itens da lista não levam até a página. <code>www.example.com</code> e <code>example.com</code> contam como o mesmo site; outros subdomínios contam como sites diferentes. A chave não aparece nas páginas do próprio navegador nem em arquivos locais.</li>
                     <li><strong>Destaques da página atual:</strong> os destaques salvos na página que você está vendo. Clique em um item para ir até ele, ou use o <strong>botão X</strong> no canto superior direito dele para excluí-lo.</li>
                     <li><strong>Lista de páginas destacadas:</strong> abre o painel onde todas as páginas salvas são gerenciadas.</li>
                     <li><strong>Excluir Todas as Marcações da Página:</strong> remove todos os destaques da página atual. O botão fica desativado quando não há nada a excluir.</li>
@@ -209,6 +211,9 @@
                     <span class="note-title">Observação</span>
                     O destaque com um clique depende da existência do ícone de seleção, então enquanto "Mostrar Ícone de Seleção ao Selecionar Texto" estiver desativado, esta linha fica esmaecida e não pode ser usada.
                 </div>
+
+                <h3 id="settings-disabled-sites">Sites desativados</h3>
+                <p>Lista os sites em que você desativou o Marks pela chave <a href="#popup-menu">"Usar o Marks neste site"</a> do menu pop-up. Toque em <strong>"Ativar"</strong> ao lado de um site para reativar o Marks nele sem precisar voltar até lá; as abas abertas desse site mostram os destaques de novo na hora.</p>
 
                 <h3>Cores personalizadas</h3>
                 <p>Permite renomear uma cor, alterar o tom dela e excluir cores uma a uma ou todas de uma vez. Veja <a href="#custom-colors">Cores personalizadas</a> para mais detalhes. O interruptor <strong>"Ocultar cores padrão"</strong> da mesma seção limita a paleta de cores e o menu de contexto às suas cores personalizadas; veja <a href="#hide-default-colors">Ocultar as cores padrão</a> para saber como funciona.</p>
@@ -261,6 +266,7 @@
                 <ul>
                     <li><strong>Limite por página:</strong> se todos os destaques e metadados de um URL excederem 8 KB, a sincronização nativa ignora essa página. Os dados locais são mantidos.</li>
                     <li><strong>Limpeza de dados antigos:</strong> quando o armazenamento enche, os dados sincronizados das páginas atualizadas há mais tempo são removidos automaticamente para abrir espaço. (Os dados locais são preservados.)</li>
+                    <li><strong>Sites desativados:</strong> a lista de sites em que o Marks está desativado fica guardada em cada dispositivo. Nem a sincronização nativa nem a sincronização na nuvem a levam para outros dispositivos.</li>
                 </ul>
 
                 <h3 id="cloud-sync">Sincronização na nuvem (Beta)</h3>
