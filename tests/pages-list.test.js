@@ -1185,7 +1185,7 @@ describe('pages-list', () => {
     it('keeps its items out of the Tab order', async () => {
       await openPagesList();
 
-      expect(menuItems().map(item => item.id)).toEqual(['export-all-btn', 'export-markdown-btn', 'import-btn']);
+      expect(menuItems().map(item => item.id)).toEqual(['export-markdown-btn', 'export-all-btn', 'import-btn']);
       expect(menuItems().map(item => item.tabIndex)).toEqual([-1, -1, -1]);
     });
 
