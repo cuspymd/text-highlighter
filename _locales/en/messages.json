@@ -549,5 +549,7 @@
   "markdownExportedOn": { "message": "Exported on $1" },
   "importMarkdownNotSupported": { "message": "Markdown files can't be imported. Please choose a JSON backup file." },
   "sharePageHighlightsLabel": { "message": "Share all highlights from this page" },
-  "shareSearchResultsLabel": { "message": "Share matching highlights from these search results" }
+  "shareSearchResultsLabel": { "message": "Share matching highlights from these search results" },
+  "shareFailedCopyPrompt": { "message": "Couldn't share the highlights. Copy them instead?" },
+  "copyHighlightsAction": { "message": "Copy" }
 }

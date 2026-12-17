@@ -543,5 +543,7 @@
   "markdownExportedOn": { "message": "Экспортировано: $1" },
   "importMarkdownNotSupported": { "message": "Файлы Markdown нельзя импортировать. Выберите резервную копию в формате JSON." },
   "sharePageHighlightsLabel": { "message": "Поделиться всеми выделениями этой страницы" },
-  "shareSearchResultsLabel": { "message": "Поделиться подходящими выделениями из результатов поиска" }
+  "shareSearchResultsLabel": { "message": "Поделиться подходящими выделениями из результатов поиска" },
+  "shareFailedCopyPrompt": { "message": "Не удалось поделиться выделениями. Скопировать их вместо этого?" },
+  "copyHighlightsAction": { "message": "Копировать" }
 }

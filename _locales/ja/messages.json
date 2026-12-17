@@ -543,5 +543,7 @@
   "markdownExportedOn": { "message": "エクスポート日: $1" },
   "importMarkdownNotSupported": { "message": "Markdownファイルはインポートできません。JSONのバックアップファイルを選択してください。" },
   "sharePageHighlightsLabel": { "message": "このページのすべてのハイライトを共有" },
-  "shareSearchResultsLabel": { "message": "検索結果に一致するハイライトのみを共有" }
+  "shareSearchResultsLabel": { "message": "検索結果に一致するハイライトのみを共有" },
+  "shareFailedCopyPrompt": { "message": "ハイライトを共有できませんでした。代わりにコピーしますか？" },
+  "copyHighlightsAction": { "message": "コピー" }
 }

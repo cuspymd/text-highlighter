@@ -543,5 +543,7 @@
   "markdownExportedOn": { "message": "导出日期：$1" },
   "importMarkdownNotSupported": { "message": "无法导入Markdown文件。请选择JSON备份文件。" },
   "sharePageHighlightsLabel": { "message": "分享此页面的所有高亮" },
-  "shareSearchResultsLabel": { "message": "仅分享搜索结果中匹配的高亮" }
+  "shareSearchResultsLabel": { "message": "仅分享搜索结果中匹配的高亮" },
+  "shareFailedCopyPrompt": { "message": "无法分享高亮。要改为复制吗？" },
+  "copyHighlightsAction": { "message": "复制" }
 }

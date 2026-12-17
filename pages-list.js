@@ -172,6 +172,15 @@ document.addEventListener('DOMContentLoaded', function () {
         // "copied" message. Only a share that could not happen falls back.
         const result = await shareText({ text, title: shareTitle });
         if (result === 'shared' || result === 'cancelled') return;
+        if (result === 'failed') {
+          // The share used up this click's user activation, so a copy now
+          // would be refused. Ask first: the press on Copy is a fresh click.
+          const copy = await showConfirmModal(
+            getMessage('shareFailedCopyPrompt', "Couldn't share the highlights. Copy them instead?"),
+            { confirmText: getMessage('copyHighlightsAction', 'Copy') },
+          );
+          if (!copy) return;
+        }
       }
       await runCopyMarkdown(text, button, successMessage);
     } finally {

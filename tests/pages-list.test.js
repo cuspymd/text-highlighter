@@ -923,6 +923,7 @@ describe('pages-list', () => {
 
     afterEach(() => {
       delete navigator.share;
+      delete navigator.canShare;
       URL.createObjectURL = savedUrlMethods.create;
       URL.revokeObjectURL = savedUrlMethods.revoke;
       jest.restoreAllMocks();
@@ -993,17 +994,47 @@ describe('pages-list', () => {
       expect(alertText()).toBeNull();
     });
 
-    it('copies instead when the share cannot happen', async () => {
+    it('offers a copy button when the share fails', async () => {
       onAndroid(jest.fn().mockRejectedValue(new DOMException('no activation', 'NotAllowedError')));
       await openPagesList();
 
       itemFor(OLDER.url).querySelector('.copy-page-btn').click();
       await flush();
 
+      expect(navigator.clipboard.writeText).not.toHaveBeenCalled();
+      expect(alertText()).toBe('shareFailedCopyPrompt');
+      expect(document.querySelector('.modal-confirm').textContent).toBe('copyHighlightsAction');
+
+      await confirmModal(true);
+
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
         '## [Older article](https://example.com/older)\n\n> first sentence\n\n> second sentence',
       );
       expect(document.getElementById('copy-status').textContent).toBe('copyPageHighlightsSuccess');
+    });
+
+    it('copies nothing when the copy offer after a failed share is declined', async () => {
+      onAndroid(jest.fn().mockRejectedValue(new TypeError('share failed')));
+      await openPagesList();
+
+      itemFor(OLDER.url).querySelector('.copy-page-btn').click();
+      await confirmModal(false);
+
+      expect(navigator.clipboard.writeText).not.toHaveBeenCalled();
+      expect(document.getElementById('copy-status').textContent).toBe('');
+    });
+
+    it('copies straight away when the text is too long to share', async () => {
+      const share = onAndroid();
+      await openPagesList();
+      Object.defineProperty(navigator, 'canShare', { value: jest.fn().mockReturnValue(false), configurable: true });
+
+      itemFor(OLDER.url).querySelector('.copy-page-btn').click();
+      await flush();
+
+      expect(share).not.toHaveBeenCalled();
+      expect(alertText()).toBeNull();
+      expect(navigator.clipboard.writeText).toHaveBeenCalledTimes(1);
     });
 
     it('shares the Markdown export as text without asking the background again', async () => {

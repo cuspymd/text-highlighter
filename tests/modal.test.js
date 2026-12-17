@@ -62,6 +62,17 @@ describe('shared modal', () => {
     await expect(promise).resolves.toBe(true);
   });
 
+  it('lets the localized confirm name its own button', async () => {
+    const { showConfirmModal: localized } = createLocalizedModalHelpers(key => key);
+    const promise = localized('Copy instead?', { confirmText: 'Copy' });
+
+    const confirm = document.querySelector('.modal-confirm');
+    expect(confirm.textContent).toBe('Copy');
+    expect(document.querySelector('.modal-cancel').textContent).toBe('cancel');
+    confirm.click();
+    await expect(promise).resolves.toBe(true);
+  });
+
   it('resolves on OK click for alert modal', async () => {
     const promise = showAlertModal({ message: 'Done.' });
     expect(document.querySelector('.custom-modal')).not.toBeNull();
