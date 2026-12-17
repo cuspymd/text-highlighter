@@ -92,7 +92,7 @@ browsers, and the harness stubs serve both shapes, but it is the odd one out.
 
 ## Testing page scripts
 
-`popup.js`, `pages-list.js` and `settings.js` are not importable modules: each
+`popup.js`, `pages-list.js`, `settings.js` and `onboarding.js` are not importable modules: each
 one is a single `DOMContentLoaded` closure with no exports. `tests/helpers/extension-page.js`
 drives them the way the browser does - it puts the page's own `<body>` into jsdom,
 loads the script, and hands back its handler to await. See `tests/popup.test.js`.
@@ -107,12 +107,16 @@ Two things it takes care of, both of which fail confusingly otherwise:
 
 ## Content script structure
 
-Logic that needs no extension API lives in its own file, wrapped in an IIFE that
-publishes a namespace on `window`: `content-core.js` (text anchoring),
-`restore-core.js` (which group claims which region, and whether a restore is
-still coming), `color-core.js` (the picker's colour maths). `content.js` and
-`controls.js` keep same-named wrappers that delegate, so call sites read as
-before.
+Logic that needs no extension API lives in its own `*-core.js` file, wrapped in
+an IIFE that publishes a namespace on `window`: `content-core.js` (text
+anchoring), `restore-core.js` (which group claims which region, and whether a
+restore is still coming), `color-core.js` (the picker's colour maths),
+`jump-core.js`, `minimap-core.js` and `site-core.js` (which sites Marks is
+turned off on). `content.js` and `controls.js` keep same-named wrappers that
+delegate, so call sites read as before.
+
+`site-core.js` is also imported by `popup.js` and `settings.js`, for its
+namespace on `window`; that is one more reason it stays free of extension APIs.
 
 `color-picker.js` (the custom colour picker, styled by `color-picker.css`) and
 `color-core.js` are also loaded by `settings.html`, as classic scripts ahead of
@@ -156,7 +160,7 @@ added there reaches all of them.
   that call is still a callback.
 - The returned object exposes `sendToContentScript(message)` for the messages
   the background and popup send in.
-- Loading is async now: the colours round trip is a promise, so a test has to
+- Loading is async: the colours round trip is a promise, so a test has to
   let it settle before advancing timers. `jest.advanceTimersByTimeAsync` does
   both; the synchronous form does not.
 
@@ -190,6 +194,27 @@ name per locale, listed in `arch-docs/ui-terminology.md`. Follow it in
 `_locales/`, the extension pages and `docs/guide/`. Code identifiers keep their
 old names (`selectionControlsVisible`, "controls" in `controls.js`), so they are
 not a guide to wording.
+
+## Online guide
+
+`docs/guide/` is the user guide published on the website, one page per
+language: `index.html` (Korean) and `index.en`, `.es`, `.ja`, `.pt`, `.zh.html`.
+**A change that adds, removes, renames or changes the behaviour of a menu, a
+popup control or a setting updates the guide in the same change, in all six
+pages.** No test catches a guide that is behind: the per-site switch (#175)
+went up for review with no guide text at all.
+
+What to touch, for a typical change:
+- the popup section (`#popup-menu`) or the settings section (`#settings`),
+  under the same name the extension shows - take it from `_locales/` and
+  `arch-docs/ui-terminology.md`;
+- the table of contents (`.toc-list`), when the change adds a heading with an id;
+- the sync limitations, when the setting is kept on one device and not synced.
+
+The six pages keep the same structure line for line, so one edit lands in the
+same place in each. `de` and `ru` have extension strings but no guide page.
+`docs/index*.html` is the landing page: change it only where it already
+describes the feature.
 
 ## Skills
 

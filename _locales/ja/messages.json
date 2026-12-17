@@ -528,5 +528,11 @@
   "copyPageHighlightsSuccess": { "message": "このページのハイライト$1件をコピーしました。" },
   "copySearchResultsLabel": { "message": "検索結果に一致するハイライトのみをコピー" },
   "copySearchResultsSuccess": { "message": "一致するハイライト$1件をコピーしました。" },
-  "copyHighlightsFailed": { "message": "ハイライトをコピーできませんでした。もう一度お試しください。" }
+  "copyHighlightsFailed": { "message": "ハイライトをコピーできませんでした。もう一度お試しください。" },
+  "siteToggleLabel": { "message": "このサイトでMarksを使う" },
+  "siteOffNote": { "message": "このサイトではMarksがオフです。ハイライトは残っていて、オンに戻すと再び表示されます。" },
+  "disabledSitesSection": { "message": "オフにしたサイト" },
+  "disabledSitesHint": { "message": "ツールバーアイコンからMarksをオフにしたサイトです。ハイライトは残っていて、オンに戻すと再び表示されます。" },
+  "noDisabledSites": { "message": "オフにしたサイトはありません。" },
+  "turnSiteBackOn": { "message": "オンにする" }
 }

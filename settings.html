@@ -79,6 +79,20 @@
         margin-bottom: 0;
       }
 
+      /* A section title with a help tip beside it, which holds the section's
+         explanation. The tip is a sibling of the title for the same reason as
+         in .toggle-label: the i18n pass overwrites the title's textContent. */
+      .section-title-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+
+      .section-title-group .section-title {
+        margin-bottom: 0;
+      }
+
       .section-title {
         margin: 0 0 12px;
         font-size: 13px;
@@ -188,23 +202,41 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        /* The circle is 16px, but a finger needs more: on a phone a tap a
+           couple of millimetres off a 16px target opened nothing. The padding
+           makes the box 40px to touch, the negative margin takes it back out
+           of the layout, and the circle is painted into the middle 16px. */
+        --help-tip-ring: var(--border);
+        box-sizing: content-box;
         flex: 0 0 16px;
         width: 16px;
         height: 16px;
-        border: 1px solid var(--border);
+        padding: 12px;
+        margin: -12px;
         border-radius: 50%;
-        background: var(--surface-strong);
+        background: radial-gradient(
+          circle closest-side,
+          var(--surface-strong) calc(100% - 1px),
+          var(--help-tip-ring) calc(100% - 1px) 100%,
+          transparent 100%
+        ) content-box;
         color: var(--muted);
         font-size: 11px;
         font-weight: 600;
         line-height: 1;
         cursor: help;
+        -webkit-tap-highlight-color: transparent;
       }
 
       .help-tip:hover,
       .help-tip:focus-visible {
+        --help-tip-ring: var(--accent);
         color: var(--text);
-        border-color: var(--accent);
+      }
+
+      /* Drawn around the circle, not around the larger touch box. */
+      .help-tip:focus-visible {
+        outline-offset: -12px;
       }
 
       .help-bubble {
@@ -228,6 +260,26 @@
         opacity: 0;
         visibility: hidden;
         transition: opacity 0.15s ease;
+      }
+
+      /* The bubble hangs from the start of the row the tip sits in - a
+         setting's row or a section's title row - rather than from the tip, and
+         is no wider than that row: hung from the tip it ran off the right edge
+         of a phone-width page. */
+      .toggle-container,
+      .section-title-group {
+        position: relative;
+      }
+
+      .toggle-container .help-tip,
+      .section-title-group .help-tip {
+        position: static;
+      }
+
+      .toggle-container .help-bubble,
+      .section-title-group .help-bubble {
+        left: 0;
+        max-width: min(320px, 100%);
       }
 
       .help-tip:hover .help-bubble,
@@ -565,6 +617,33 @@
         margin-top: 12px;
       }
 
+      /* Turned-off sites */
+      .site-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .site-row:last-child {
+        border-bottom: none;
+      }
+
+      .site-name {
+        min-width: 0;
+        overflow: hidden;
+        font-size: 14px;
+        font-weight: 500;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .site-row button {
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+
       .empty-text {
         color: var(--muted);
         font-size: 13px;
@@ -848,6 +927,22 @@
         </div>
       </section>
 
+      <!-- Turned-off Sites Section -->
+      <section class="section-card" id="disabled-sites-section">
+        <div class="section-title-group">
+          <h2 class="section-title" data-i18n="disabledSitesSection">Turned-off Sites</h2>
+          <span class="help-tip" tabindex="0" aria-describedby="disabled-sites-help">?
+            <span
+              class="help-bubble"
+              id="disabled-sites-help"
+              role="tooltip"
+              data-i18n="disabledSitesHint"
+            >Sites where you turned Marks off from the popup. Their highlights are kept.</span>
+          </span>
+        </div>
+        <div id="disabled-sites-list"></div>
+      </section>
+
       <!-- Custom Colors Section -->
       <section class="section-card">
         <div class="section-heading">
@@ -903,12 +998,19 @@
 
       <!-- Cloud Sync Section -->
       <section class="section-card" id="cloud-sync-section">
-        <h2 class="section-title" data-i18n="cloudSyncSection">Cloud Sync (Beta)</h2>
-        <p class="hint-text" data-i18n="cloudSyncIntro">
-          Sync highlights across devices via an encrypted cloud backup, for platforms
+        <div class="section-title-group">
+          <h2 class="section-title" data-i18n="cloudSyncSection">Cloud Sync (Beta)</h2>
+          <span class="help-tip" tabindex="0" aria-describedby="cloud-sync-help">?
+            <span
+              class="help-bubble"
+              id="cloud-sync-help"
+              role="tooltip"
+              data-i18n="cloudSyncIntro"
+            >Sync highlights across devices via an encrypted cloud backup, for platforms
           (like Firefox for Android) where browser sync isn't available. Your data is
-          encrypted on this device before upload; the sync code is the only way to decrypt it.
-        </p>
+          encrypted on this device before upload; the sync code is the only way to decrypt it.</span>
+          </span>
+        </div>
 
         <div id="cloud-sync-setup">
           <button id="cloud-sync-generate-btn" class="btn btn-primary" data-i18n="cloudSyncGenerateCode">Generate New Code</button>

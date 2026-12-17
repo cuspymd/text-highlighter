@@ -8,6 +8,10 @@ export const STORAGE_KEYS = {
   META_SUFFIX: '_meta',
   SHORTCUT_COLOR_MAP: 'shortcutColorMap',
   HIDE_DEFAULT_COLORS: 'hideDefaultColors',
+  // Site -> when Marks was turned off there. Kept on this device only: it is
+  // not in the sync service's key lists or the cloud upload, and the content
+  // scripts read it under the same name from content-scripts/site-core.js.
+  DISABLED_SITES: 'disabledSites',
 };
 
 export const SYNC_KEYS = {

@@ -47,6 +47,7 @@
                 <li><a href="#settings">Settings Screen</a>
                     <ul class="toc-sublist">
                         <li><a href="#settings-general">General</a></li>
+                        <li><a href="#settings-disabled-sites">Turned-off Sites</a></li>
                         <li><a href="#settings-shortcuts">Keyboard Shortcuts</a></li>
                     </ul>
                 </li>
@@ -185,6 +186,7 @@
                 <p>The menu that appears when you click the Marks icon in the browser toolbar.</p>
                 <ul>
                     <li><strong>Settings (⚙) icon:</strong> The gear at the top right opens the <a href="#settings">settings screen</a>. Options such as the minimap, the selection icon and one-click highlighting all live there.</li>
+                    <li><strong>Use Marks on this site:</strong> Turn it off and the selection icon, the color palette and the page's highlights disappear on the site you are viewing, and nothing new can be highlighted there, from the right-click menu or the shortcuts either. It applies at once to every open tab of that site. Saved highlights are not deleted: turn the switch back on and they show again. While it is off, entries in the list do not jump to the page. <code>www.example.com</code> and <code>example.com</code> count as one site; other subdomains count as separate sites. The switch does not appear on the browser's own pages or on local files.</li>
                     <li><strong>Current Page Highlights:</strong> The highlights saved on the page you are viewing. Click an entry to jump to it, or use the <strong>X button</strong> at its top right to delete that one.</li>
                     <li><strong>Highlighted Pages List:</strong> Opens the dashboard screen to manage all saved pages.</li>
                     <li><strong>Delete All Highlights On Page:</strong> Removes every highlight on the current page. The button is disabled when there is nothing to delete.</li>
@@ -209,6 +211,9 @@
                     <span class="note-title">Note</span>
                     One-click highlighting needs the selection icon to exist, so while "Show Selection Icon on Text Selection" is off this row is dimmed and cannot be used.
                 </div>
+
+                <h3 id="settings-disabled-sites">Turned-off Sites</h3>
+                <p>Lists the sites where you turned Marks off with the popup's <a href="#popup-menu">"Use Marks on this site"</a> switch. Press <strong>"Turn on"</strong> next to a site to turn Marks back on there without going back to it; tabs open on that site show their highlights again straight away.</p>
 
                 <h3>Custom Colors</h3>
                 <p>Rename a color, change its color, and delete colors one at a time or all at once. See <a href="#custom-colors">Custom Colors</a> for details. The <strong>"Hide Default Colors"</strong> switch in the same section limits the color palette and the right-click menu to your custom colors; see <a href="#hide-default-colors">Hiding the Default Colors</a> for how it behaves.</p>
@@ -261,6 +266,7 @@
                 <ul>
                     <li><strong>Per-page storage limit:</strong> If all highlights and metadata for one page URL exceed 8 KB, browser-native sync skips that page. Its local data is kept.</li>
                     <li><strong>Eviction Policy:</strong> When storage is full, sync data for the oldest updated pages is automatically removed to make space. (Local data is preserved.)</li>
+                    <li><strong>Turned-off sites:</strong> The list of sites where Marks is turned off is kept on each device. Neither browser-native sync nor Cloud Sync carries it to other devices.</li>
                 </ul>
 
                 <h3 id="cloud-sync">Cloud Sync (Beta)</h3>

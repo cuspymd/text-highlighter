@@ -30,6 +30,34 @@ async function closeOnboardingTab(context, timeoutMs = 20_000) {
   );
 }
 
+// Now and then Chromium started the unpacked extension without its message
+// catalog: every chrome.i18n.getMessage answered "" for the life of that
+// browser, in the service worker and in every extension page alike (still empty
+// 5 s later), and the pages fell back to the English text written into the
+// code. A test that compares the UI with getMessage then failed for a reason
+// that has nothing to do with the extension (CI run 49983959109): locally 17 of
+// 470 runs of the popup "find again" tests.
+//
+// With this check - one getMessage asked of the worker right after launch - it
+// did not happen once in 720 runs, and no relaunch was needed. Why asking early
+// prevents it is not known. If it does happen, the browser is relaunched, as
+// one whose service worker never came up is.
+async function hasMessageCatalog(background, timeoutMs = 5_000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    try {
+      const name = await background.evaluate(
+        () => (typeof chrome !== 'undefined' && chrome.i18n ? chrome.i18n.getMessage('extensionName') : null)
+      );
+      if (name) return true;
+    } catch {
+      // The worker can be suspended between evaluations; ask again.
+    }
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  return false;
+}
+
 export const test = base.extend({
   context: [async ({ }, use) => {
     const pathToExtension = path.join(__dirname, '../');
@@ -56,7 +84,7 @@ export const test = base.extend({
         }
       }
 
-      if (background) {
+      if (background && await hasMessageCatalog(background)) {
         context = candidate;
         break;
       }
@@ -65,7 +93,9 @@ export const test = base.extend({
     }
 
     if (!context) {
-      throw new Error(`Failed to start extension service worker after ${maxAttempts} attempts`);
+      throw new Error(
+        `Failed to start the extension with its service worker and message catalog after ${maxAttempts} attempts`
+      );
     }
 
     await closeOnboardingTab(context);

@@ -47,6 +47,7 @@
                 <li><a href="#settings">Pantalla de ajustes</a>
                     <ul class="toc-sublist">
                         <li><a href="#settings-general">General</a></li>
+                        <li><a href="#settings-disabled-sites">Sitios desactivados</a></li>
                         <li><a href="#settings-shortcuts">Atajos de teclado</a></li>
                     </ul>
                 </li>
@@ -185,6 +186,7 @@
                 <p>Es el menú que aparece al hacer clic en el icono de Marks en la barra de herramientas del navegador.</p>
                 <ul>
                     <li><strong>Icono de ajustes (⚙):</strong> el engranaje de arriba a la derecha abre la <a href="#settings">pantalla de ajustes</a>. Opciones como el minimapa, el icono de selección y el resaltado con un clic están todas ahí.</li>
+                    <li><strong>Usar Marks en este sitio:</strong> al desactivarlo, el icono de selección, la paleta de colores y los resaltados de la página desaparecen en el sitio que estás viendo, y no se puede resaltar nada nuevo allí, tampoco desde el menú contextual ni con los atajos. Se aplica al instante en todas las pestañas abiertas de ese sitio. Los resaltados guardados no se eliminan: al volver a activarlo se muestran de nuevo. Mientras está desactivado, las entradas de la lista no saltan a la página. <code>www.example.com</code> y <code>example.com</code> cuentan como un mismo sitio; los demás subdominios cuentan como sitios distintos. El interruptor no aparece en las páginas propias del navegador ni en archivos locales.</li>
                     <li><strong>Resaltados de la página actual:</strong> los resaltados guardados en la página que estás viendo. Haz clic en una entrada para saltar hasta ella, o usa el <strong>botón X</strong> de su esquina superior derecha para eliminarla.</li>
                     <li><strong>Lista de páginas resaltadas:</strong> abre el panel donde se gestionan todas las páginas guardadas.</li>
                     <li><strong>Eliminar todos los resaltados de esta página:</strong> quita todos los resaltados de la página actual. El botón se desactiva cuando no hay nada que eliminar.</li>
@@ -209,6 +211,9 @@
                     <span class="note-title">Nota</span>
                     El resaltado con un clic necesita que exista el icono de selección, así que mientras "Mostrar icono de selección al seleccionar texto" esté desactivado, esta fila aparece atenuada y no se puede usar.
                 </div>
+
+                <h3 id="settings-disabled-sites">Sitios desactivados</h3>
+                <p>Muestra los sitios en los que desactivaste Marks con el interruptor <a href="#popup-menu">"Usar Marks en este sitio"</a> del menú emergente. Pulsa <strong>"Activar"</strong> junto a un sitio para volver a activar Marks allí sin tener que visitarlo; las pestañas abiertas de ese sitio vuelven a mostrar sus resaltados al instante.</p>
 
                 <h3>Colores personalizados</h3>
                 <p>Permite renombrar un color, cambiar su tono y eliminar colores de uno en uno o todos a la vez. Consulta <a href="#custom-colors">Colores personalizados</a> para más detalles. El interruptor <strong>"Ocultar colores predeterminados"</strong> de la misma sección limita la paleta de colores y el menú contextual a tus colores personalizados; consulta <a href="#hide-default-colors">Ocultar los colores predeterminados</a> para ver cómo funciona.</p>
@@ -261,6 +266,7 @@
                 <ul>
                     <li><strong>Límite por página:</strong> si todos los resaltados y metadatos de una URL superan los 8 KB, la sincronización nativa omite esa página. Los datos locales se conservan.</li>
                     <li><strong>Purga de datos antiguos:</strong> cuando el almacenamiento se llena, se eliminan automáticamente los datos sincronizados de las páginas actualizadas hace más tiempo para hacer sitio. (Los datos locales se conservan.)</li>
+                    <li><strong>Sitios desactivados:</strong> la lista de sitios en los que Marks está desactivado se guarda en cada dispositivo. Ni la sincronización nativa ni la sincronización en la nube la llevan a otros dispositivos.</li>
                 </ul>
 
                 <h3 id="cloud-sync">Sincronización en la nube (Beta)</h3>

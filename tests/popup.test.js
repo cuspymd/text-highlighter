@@ -369,4 +369,80 @@ describe('popup', () => {
       );
     });
   });
+
+  describe('turning Marks off for this site', () => {
+    function siteSwitch() {
+      return document.getElementById('site-toggle');
+    }
+
+    it('shows the switch on, with the site, on an ordinary page', async () => {
+      await openPopup();
+      await advance();
+
+      expect(document.getElementById('site-toggle-row').hidden).toBe(false);
+      expect(document.getElementById('site-toggle-host').textContent).toBe('example.com');
+      expect(siteSwitch().checked).toBe(true);
+      expect(document.getElementById('site-off-note').hidden).toBe(true);
+    });
+
+    it('hides the switch on a page that has no site', async () => {
+      chrome.tabs.query.mockResolvedValue([{ id: 7, url: 'about:blank' }]);
+
+      await openPopup();
+      await advance();
+
+      expect(document.getElementById('site-toggle-row').hidden).toBe(true);
+    });
+
+    it('shows the site as off and does not ask the page what it restored', async () => {
+      chrome.storage.local.get.mockResolvedValue({
+        [PAGE_URL]: [
+          { groupId: 'g1', text: 'first highlight', color: '#ffd54f', spans: [{ position: 1 }] },
+        ],
+        disabledSites: { 'example.com': 1 },
+      });
+
+      await openPopup();
+      await advance();
+
+      expect(siteSwitch().checked).toBe(false);
+      expect(document.getElementById('site-off-note').hidden).toBe(false);
+      // The saved highlights are still listed; turning a site off deletes nothing.
+      expect(items()).toHaveLength(1);
+      expect(tabMessages('getRestoredGroupIds')).toHaveLength(0);
+    });
+
+    it('writes the site to local storage when the switch is turned off', async () => {
+      await openPopup();
+      await advance();
+
+      siteSwitch().checked = false;
+      siteSwitch().dispatchEvent(new Event('change'));
+      await advance();
+
+      const writes = chrome.storage.local.set.mock.calls.map(([items]) => items);
+      expect(writes).toHaveLength(1);
+      expect(Object.keys(writes[0].disabledSites)).toEqual(['example.com']);
+      expect(chrome.storage.sync.set).not.toHaveBeenCalled();
+      expect(document.getElementById('site-off-note').hidden).toBe(false);
+    });
+
+    it('removes the site when the switch is turned back on', async () => {
+      chrome.storage.local.get.mockResolvedValue({
+        [PAGE_URL]: [],
+        disabledSites: { 'example.com': 1, 'other.org': 2 },
+      });
+
+      await openPopup();
+      await advance();
+
+      siteSwitch().checked = true;
+      siteSwitch().dispatchEvent(new Event('change'));
+      await advance();
+
+      const writes = chrome.storage.local.set.mock.calls.map(([items]) => items);
+      expect(writes).toHaveLength(1);
+      expect(writes[0].disabledSites).toEqual({ 'other.org': 2 });
+    });
+  });
 });

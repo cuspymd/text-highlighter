@@ -12,6 +12,7 @@ import '../../content-scripts/color-core.js';
 import '../../content-scripts/color-picker.js';
 import '../../content-scripts/jump-core.js';
 import '../../content-scripts/minimap-core.js';
+import '../../content-scripts/site-core.js';
 
 /**
  * Harness for the content scripts.
@@ -67,6 +68,7 @@ const NEIGHBOUR_GLOBALS = {
   ],
   controls: [
     'createHighlightControls',
+    'dismissSelectionUi',
     'hideHighlightControls',
     'refreshHighlightControlsColors',
     'setSelectionControlsVisibility',

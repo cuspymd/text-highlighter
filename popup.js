@@ -5,6 +5,11 @@ import { createLocalizedModalHelpers } from './shared/modal.js';
 import { initializeThemeWatcher } from './shared/theme.js';
 import { sendToBackground } from './shared/runtime-message.js';
 import { sendMessageToTab } from './shared/tab-broadcast.js';
+import { STORAGE_KEYS } from './constants/storage-keys.js';
+import './content-scripts/site-core.js';
+import { setSiteDisabled } from './shared/disabled-sites.js';
+
+const siteCore = window.TextHighlighterSiteCore;
 
 const URL_PARAMS  = new URLSearchParams(window.location.search);
 
@@ -14,6 +19,11 @@ const URL_PARAMS  = new URLSearchParams(window.location.search);
 // still unknown, and an unknown entry is left alone. So it can afford to be well
 // past any real restore, cold service worker included.
 const PENDING_RESTORE_POLL_LIMIT_MS = 15000;
+
+// How long to wait before asking again when the page still says Marks is off
+// there. The switch writes storage and the page hears of it a moment later, so
+// a question asked right after turning it back on can reach the page first.
+const SITE_STATE_RECHECK_MS = 300;
 
 async function getActiveTab() {
   // Open popup.html?tab=5 to use tab ID 5, etc.
@@ -85,6 +95,61 @@ document.addEventListener('DOMContentLoaded', async function () {
   const clearAllBtn = document.getElementById('clear-all');
   const viewAllPagesBtn = document.getElementById('view-all-pages');
   const openSettingsBtn = document.getElementById('open-settings');
+  const siteToggleRow = document.getElementById('site-toggle-row');
+  const siteToggle = document.getElementById('site-toggle');
+  const siteToggleHost = document.getElementById('site-toggle-host');
+  const siteOffNote = document.getElementById('site-off-note');
+
+  // Whether Marks is turned off on the active tab's site.
+  let siteOff = false;
+
+  function renderSiteState() {
+    siteToggle.checked = !siteOff;
+    siteOffNote.hidden = !siteOff;
+    highlightsContainer.classList.toggle('is-site-off', siteOff);
+  }
+
+  // The switch shows only on a page that has a site to turn off: not on the
+  // browser's own pages or local files.
+  async function loadSiteToggle() {
+    const tab = await getActiveTab();
+    const site = siteCore.siteKeyForUrl(tab && tab.url);
+    if (!site) {
+      siteOff = false;
+      siteToggleRow.hidden = true;
+      renderSiteState();
+      return;
+    }
+
+    const result = await browserAPI.storage.local.get([STORAGE_KEYS.DISABLED_SITES]);
+    siteOff = siteCore.isSiteDisabled(result && result[STORAGE_KEYS.DISABLED_SITES], tab.url);
+    siteToggleHost.textContent = site;
+    siteToggleRow.hidden = false;
+    renderSiteState();
+  }
+
+  // Written straight to storage.local rather than through the background: the
+  // setting is not synced, and every open tab of the site follows the change
+  // from storage.onChanged.
+  siteToggle.addEventListener('change', async () => {
+    const tab = await getActiveTab();
+    const site = siteCore.siteKeyForUrl(tab && tab.url);
+    if (!site) return;
+
+    const turnOff = !siteToggle.checked;
+    siteToggle.disabled = true;
+    try {
+      await setSiteDisabled(site, turnOff);
+      siteOff = turnOff;
+    } catch (error) {
+      console.warn('Could not change Marks for this site:', error);
+    } finally {
+      siteToggle.disabled = false;
+    }
+
+    renderSiteState();
+    await loadHighlights();
+  });
 
   // Load highlight information from current active tab
   async function loadHighlights() {
@@ -123,19 +188,22 @@ document.addEventListener('DOMContentLoaded', async function () {
         highlightItem.dataset.groupId = group.groupId;
         highlightItem.style.setProperty('--highlight-color', group.color);
 
-        // Click (or Enter/Space) jumps to the highlight on the page
-        highlightItem.setAttribute('role', 'button');
-        highlightItem.tabIndex = 0;
-        const jumpLabel = browserAPI.i18n.getMessage('jumpToHighlight');
-        if (jumpLabel) {
-          highlightItem.title = jumpLabel;
+        // Click (or Enter/Space) jumps to the highlight on the page - unless
+        // Marks is off on this site, which leaves nothing on the page to jump to.
+        if (!siteOff) {
+          highlightItem.setAttribute('role', 'button');
+          highlightItem.tabIndex = 0;
+          const jumpLabel = browserAPI.i18n.getMessage('jumpToHighlight');
+          if (jumpLabel) {
+            highlightItem.title = jumpLabel;
+          }
         }
         highlightItem.addEventListener('click', function () {
-          if (highlightItem.classList.contains('is-missing')) return;
+          if (siteOff || highlightItem.classList.contains('is-missing')) return;
           jumpToHighlight(group.groupId, tab.id);
         });
         highlightItem.addEventListener('keydown', function (e) {
-          if (highlightItem.classList.contains('is-missing')) return;
+          if (siteOff || highlightItem.classList.contains('is-missing')) return;
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             jumpToHighlight(group.groupId, tab.id);
@@ -194,7 +262,11 @@ document.addEventListener('DOMContentLoaded', async function () {
         renderedItems.set(String(group.groupId), highlightItem);
       });
 
-      markMissingHighlights(tab.id, renderedItems);
+      // Nothing is restored while Marks is off here, so every entry would read
+      // as missing.
+      if (!siteOff) {
+        markMissingHighlights(tab.id, renderedItems);
+      }
     } else {
       noHighlights.style.display = 'block';
       highlightsContainer.innerHTML = '';
@@ -219,7 +291,10 @@ document.addEventListener('DOMContentLoaded', async function () {
     // retry. Marking now would dim entries that are about to appear, and
     // nothing takes the mark back. The page says how long to hold off, so ask
     // again until it stops saying so.
-    const pendingMs = Number(response.pendingRestoreMs) || 0;
+    // The page has not heard yet that Marks was turned back on here.
+    const pendingMs = response.siteDisabled === true
+      ? SITE_STATE_RECHECK_MS
+      : Number(response.pendingRestoreMs) || 0;
     if (pendingMs > 0) {
       if (waitedMs >= PENDING_RESTORE_POLL_LIMIT_MS) {
         // Out of patience, but the page still says a restore is coming, so what
@@ -441,5 +516,6 @@ document.addEventListener('DOMContentLoaded', async function () {
   });
 
   // Initialization
+  await loadSiteToggle();
   await loadHighlights();
 });

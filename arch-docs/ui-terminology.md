@@ -19,6 +19,8 @@ links; only the words shown to users follow this table.
 | Bar of color buttons (both kinds below) | 색상 팔레트 (repeated: 팔레트) | color palette (palette) | カラーパレット (パレット) | 调色板 | paleta de colores (paleta) | paleta de cores (paleta) | палитра | Farbpalette |
 | Browser menu on right-click | 우클릭 메뉴 | right-click menu | 右クリックメニュー | 右键菜单 | menú contextual | menu de contexto | контекстное меню | Kontextmenü |
 | Extension button in the browser toolbar | 툴바 아이콘 | toolbar icon | ツールバーアイコン | 工具栏图标 | icono de la barra de herramientas | ícone da barra de ferramentas | значок на панели инструментов | Symbol in der Symbolleiste |
+| Switch in the popup that turns Marks off for one site | 이 사이트에서 Marks 사용 | Use Marks on this site | このサイトでMarksを使う | 在此网站上使用 Marks | Usar Marks en este sitio | Usar o Marks neste site | Использовать Marks на этом сайте | Marks auf dieser Website verwenden |
+| Settings section listing those sites | 꺼진 사이트 | Turned-off Sites | オフにしたサイト | 已关闭的网站 | Sitios desactivados | Sites desativados | Отключённые сайты | Ausgeschaltete Websites |
 
 ru uses "значок маркера" rather than a literal "selection icon": in Russian
 "выделение" means both selection and highlight, so a literal term is ambiguous.
@@ -47,3 +49,11 @@ of inventing a second name:
 the selection icon off. Clicking a highlight still opens its palette, and mobile
 has no such switch - the icon is always shown there. Copy describing the setting
 must not imply it hides the palette.
+
+## Turning Marks off for a site
+
+The popup switch "Use Marks on this site" (`disabledSites` in local storage,
+never synced) hides the selection icon, the palette and the page's highlights on
+that site. It does not delete highlights: they stay saved and come back when the
+switch is turned on again, from the popup or from "Turned-off Sites" in
+settings. Copy must not say that turning a site off removes its highlights.

@@ -534,5 +534,11 @@
   "copyPageHighlightsSuccess": { "message": "Copied $1 highlights from this page." },
   "copySearchResultsLabel": { "message": "Copy matching highlights from these search results" },
   "copySearchResultsSuccess": { "message": "Copied $1 matching highlights." },
-  "copyHighlightsFailed": { "message": "Could not copy the highlights. Please try again." }
+  "copyHighlightsFailed": { "message": "Could not copy the highlights. Please try again." },
+  "siteToggleLabel": { "message": "Use Marks on this site" },
+  "siteOffNote": { "message": "Marks is off on this site. Your highlights are kept and show again when you turn it back on." },
+  "disabledSitesSection": { "message": "Turned-off Sites" },
+  "disabledSitesHint": { "message": "Sites where you turned Marks off from the toolbar icon. Their highlights are kept and show again when you turn Marks back on." },
+  "noDisabledSites": { "message": "No sites are turned off." },
+  "turnSiteBackOn": { "message": "Turn on" }
 }

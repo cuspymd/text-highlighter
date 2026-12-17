@@ -528,5 +528,11 @@
   "copyPageHighlightsSuccess": { "message": "Se copiaron $1 resaltados de esta página." },
   "copySearchResultsLabel": { "message": "Copiar solo los resaltados coincidentes de la búsqueda" },
   "copySearchResultsSuccess": { "message": "Se copiaron $1 resaltados coincidentes." },
-  "copyHighlightsFailed": { "message": "No se pudieron copiar los resaltados. Inténtalo de nuevo." }
+  "copyHighlightsFailed": { "message": "No se pudieron copiar los resaltados. Inténtalo de nuevo." },
+  "siteToggleLabel": { "message": "Usar Marks en este sitio" },
+  "siteOffNote": { "message": "Marks está desactivado en este sitio. Tus resaltados se conservan y vuelven a mostrarse cuando lo actives de nuevo." },
+  "disabledSitesSection": { "message": "Sitios desactivados" },
+  "disabledSitesHint": { "message": "Sitios en los que desactivaste Marks desde el icono de la barra de herramientas. Sus resaltados se conservan y vuelven a mostrarse cuando lo actives de nuevo." },
+  "noDisabledSites": { "message": "No hay sitios desactivados." },
+  "turnSiteBackOn": { "message": "Activar" }
 }

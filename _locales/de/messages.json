@@ -543,5 +543,11 @@
   },
   "copyHighlightsFailed": {
     "message": "Die Markierungen konnten nicht kopiert werden. Bitte versuche es erneut."
-  }
+  },
+  "siteToggleLabel": { "message": "Marks auf dieser Website verwenden" },
+  "siteOffNote": { "message": "Marks ist auf dieser Website aus. Deine Markierungen bleiben erhalten und erscheinen wieder, wenn du Marks einschaltest." },
+  "disabledSitesSection": { "message": "Ausgeschaltete Websites" },
+  "disabledSitesHint": { "message": "Websites, auf denen du Marks über das Symbol in der Symbolleiste ausgeschaltet hast. Ihre Markierungen bleiben erhalten und erscheinen wieder, wenn du Marks einschaltest." },
+  "noDisabledSites": { "message": "Keine Website ist ausgeschaltet." },
+  "turnSiteBackOn": { "message": "Einschalten" }
 }
