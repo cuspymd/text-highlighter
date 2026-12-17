@@ -102,7 +102,7 @@
     "message": "一部のページには既にハイライトがあります。該当ページの既存ハイライトは削除され、インポートしたデータで上書きされます。続行しますか？"
   },
   "importInvalidFormat": {
-    "message": "インポートファイルの形式が正しくありません。"
+    "message": "インポートファイルの形式が正しくありません。JSONのバックアップファイルを選択してください。"
   },
   "importUnsafeUrlSkipped": {
     "message": "無効または安全でないURLを含む$1件のページがスキップされました。"
@@ -541,7 +541,6 @@
   "shareMarkdownTooltip": { "message": "すべてのハイライトをMarkdownテキストとして共有" },
   "markdownExportTitle": { "message": "Marks ハイライト" },
   "markdownExportedOn": { "message": "エクスポート日: $1" },
-  "importMarkdownNotSupported": { "message": "Markdownファイルはインポートできません。JSONのバックアップファイルを選択してください。" },
   "sharePageHighlightsLabel": { "message": "このページのすべてのハイライトを共有" },
   "shareSearchResultsLabel": { "message": "検索結果に一致するハイライトのみを共有" },
   "shareFailedCopyPrompt": { "message": "ハイライトを共有できませんでした。代わりにコピーしますか？" },

@@ -827,19 +827,12 @@ document.addEventListener('DOMContentLoaded', function () {
     importFileInput.addEventListener('change', function (event) {
       const file = event.target.files[0];
       if (!file) return;
-      // The Markdown export is for reading, not a backup: it has no positions
-      // to put the highlights back on the page with.
-      if (/\.(md|markdown)$/i.test(file.name || '') || file.type === 'text/markdown') {
-        showAlertModal(getMessage('importMarkdownNotSupported',
-          'Markdown files can\'t be imported. Please choose a JSON backup file.'));
-        return;
-      }
       const reader = new FileReader();
       reader.onload = async function (e) {
         try {
           const json = JSON.parse(e.target.result);
           if (!json.pages || !Array.isArray(json.pages)) {
-            await showAlertModal(getMessage('importInvalidFormat', 'Invalid import file format.'));
+            await showAlertModal(getMessage('importInvalidFormat', 'Invalid import file format. Please choose a JSON backup file.'));
             return;
           }
           // Filter out pages with unsafe URLs
@@ -856,7 +849,7 @@ document.addEventListener('DOMContentLoaded', function () {
           // Validate and normalize schema before writing to storage.
           const validation = validateImportPayload({ pages: safePages });
           if (!validation.valid) {
-            await showAlertModal(getMessage('importInvalidFormat', 'Invalid import file format.'));
+            await showAlertModal(getMessage('importInvalidFormat', 'Invalid import file format. Please choose a JSON backup file.'));
             return;
           }
 
@@ -903,7 +896,7 @@ document.addEventListener('DOMContentLoaded', function () {
           await showAlertModal(getMessage('importSuccess', 'Import completed.'));
           await loadAllHighlightedPages();
         } catch (err) {
-          await showAlertModal(getMessage('importInvalidFormat', 'Invalid import file format.'));
+          await showAlertModal(getMessage('importInvalidFormat', 'Invalid import file format. Please choose a JSON backup file.'));
         }
       };
       reader.readAsText(file);

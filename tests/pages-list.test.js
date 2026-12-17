@@ -701,12 +701,12 @@ describe('pages-list', () => {
       expect(alertText()).toBe('importError');
     });
 
-    it('turns away a Markdown export, which cannot be put back', async () => {
+    it('turns away a Markdown export as any other file that is not a JSON backup', async () => {
       await openPagesList();
       await importFile('# Marks highlights\n\n## [Page](https://example.com/)\n\n> quote\n',
         'marks-highlights-2026-12-17.md', '');
 
-      expect(alertText()).toBe('importMarkdownNotSupported');
+      expect(alertText()).toBe('importInvalidFormat');
       expect(importRequests()).toHaveLength(0);
     });
 
@@ -1185,7 +1185,7 @@ describe('pages-list', () => {
     it('keeps its items out of the Tab order', async () => {
       await openPagesList();
 
-      expect(menuItems().map(item => item.id)).toEqual(['export-all-btn', 'export-markdown-btn', 'import-btn']);
+      expect(menuItems().map(item => item.id)).toEqual(['export-markdown-btn', 'export-all-btn', 'import-btn']);
       expect(menuItems().map(item => item.tabIndex)).toEqual([-1, -1, -1]);
     });
 

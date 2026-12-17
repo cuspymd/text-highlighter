@@ -102,7 +102,7 @@
     "message": "部分页面已存在高亮。相关页面的现有高亮将被删除并用导入的数据替换。是否继续？"
   },
   "importInvalidFormat": {
-    "message": "导入文件格式无效。"
+    "message": "导入文件格式无效。请选择JSON备份文件。"
   },
   "importUnsafeUrlSkipped": {
     "message": "已跳过$1个包含无效或不安全URL的页面。"
@@ -541,7 +541,6 @@
   "shareMarkdownTooltip": { "message": "以Markdown文本分享所有高亮" },
   "markdownExportTitle": { "message": "Marks 高亮" },
   "markdownExportedOn": { "message": "导出日期：$1" },
-  "importMarkdownNotSupported": { "message": "无法导入Markdown文件。请选择JSON备份文件。" },
   "sharePageHighlightsLabel": { "message": "分享此页面的所有高亮" },
   "shareSearchResultsLabel": { "message": "仅分享搜索结果中匹配的高亮" },
   "shareFailedCopyPrompt": { "message": "无法分享高亮。要改为复制吗？" },

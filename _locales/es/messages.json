@@ -102,7 +102,7 @@
     "message": "Algunas páginas ya tienen resaltados. Los resaltados existentes para esas páginas serán eliminados y reemplazados con los datos importados. ¿Continuar?"
   },
   "importInvalidFormat": {
-    "message": "Formato de archivo de importación inválido."
+    "message": "Formato de archivo de importación inválido. Elige un archivo de copia de seguridad JSON."
   },
   "importUnsafeUrlSkipped": {
     "message": "Se omitieron $1 página(s) con URLs inválidas o inseguras."
@@ -541,7 +541,6 @@
   "shareMarkdownTooltip": { "message": "Compartir todos los resaltados como texto Markdown" },
   "markdownExportTitle": { "message": "Resaltados de Marks" },
   "markdownExportedOn": { "message": "Exportado el $1" },
-  "importMarkdownNotSupported": { "message": "No se pueden importar archivos Markdown. Elige un archivo de copia de seguridad JSON." },
   "sharePageHighlightsLabel": { "message": "Compartir todos los resaltados de esta página" },
   "shareSearchResultsLabel": { "message": "Compartir solo los resaltados coincidentes de la búsqueda" },
   "shareFailedCopyPrompt": { "message": "No se pudieron compartir los resaltados. ¿Copiarlos en su lugar?" },

@@ -102,7 +102,7 @@
     "message": "Some pages already have highlights. Existing highlights for those pages will be deleted and replaced with imported data. Proceed?"
   },
   "importInvalidFormat": {
-    "message": "Invalid import file format."
+    "message": "Invalid import file format. Please choose a JSON backup file."
   },
   "importUnsafeUrlSkipped": {
     "message": "$1 page(s) with invalid or unsafe URLs were skipped."
@@ -547,7 +547,6 @@
   "shareMarkdownTooltip": { "message": "Share all highlights as Markdown text" },
   "markdownExportTitle": { "message": "Marks highlights" },
   "markdownExportedOn": { "message": "Exported on $1" },
-  "importMarkdownNotSupported": { "message": "Markdown files can't be imported. Please choose a JSON backup file." },
   "sharePageHighlightsLabel": { "message": "Share all highlights from this page" },
   "shareSearchResultsLabel": { "message": "Share matching highlights from these search results" },
   "shareFailedCopyPrompt": { "message": "Couldn't share the highlights. Copy them instead?" },

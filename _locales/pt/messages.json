@@ -102,7 +102,7 @@
     "message": "Algumas páginas já possuem marcações. As marcações existentes dessas páginas serão excluídas e substituídas pelos dados importados. Continuar?"
   },
   "importInvalidFormat": {
-    "message": "Formato de arquivo de importação inválido."
+    "message": "Formato de arquivo de importação inválido. Escolha um arquivo de backup JSON."
   },
   "importUnsafeUrlSkipped": {
     "message": "$1 página(s) com URLs inválidas ou inseguras foram ignoradas."
@@ -541,7 +541,6 @@
   "shareMarkdownTooltip": { "message": "Compartilhar todos os destaques como texto Markdown" },
   "markdownExportTitle": { "message": "Destaques do Marks" },
   "markdownExportedOn": { "message": "Exportado em $1" },
-  "importMarkdownNotSupported": { "message": "Não é possível importar arquivos Markdown. Escolha um arquivo de backup JSON." },
   "sharePageHighlightsLabel": { "message": "Compartilhar todos os destaques desta página" },
   "shareSearchResultsLabel": { "message": "Compartilhar apenas os destaques correspondentes da pesquisa" },
   "shareFailedCopyPrompt": { "message": "Não foi possível compartilhar os destaques. Copiar em vez disso?" },
