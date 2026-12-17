@@ -52,6 +52,7 @@ describe('pages-list', () => {
 
     chrome.i18n.getMessage.mockImplementation(key => key);
     chrome.runtime.getURL.mockImplementation(path => `chrome-extension://test/${path}`);
+    chrome.runtime.getPlatformInfo.mockImplementation(() => Promise.resolve({ os: 'mac' }));
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText: jest.fn().mockResolvedValue(undefined) },
       configurable: true,
@@ -626,9 +627,9 @@ describe('pages-list', () => {
   describe('import', () => {
     // The input's `files` is read-only, so the test puts the picked file there
     // the way the file dialog would before announcing the change.
-    async function importFile(contents) {
+    async function importFile(contents, name = 'highlights.json', type = 'application/json') {
       const input = document.getElementById('import-file');
-      const file = new File([contents], 'highlights.json', { type: 'application/json' });
+      const file = new File([contents], name, { type });
       Object.defineProperty(input, 'files', { value: [file], configurable: true });
 
       input.dispatchEvent(new Event('change'));
@@ -698,6 +699,15 @@ describe('pages-list', () => {
       await waitFor(() => alertText() !== null, 'the import to report');
 
       expect(alertText()).toBe('importError');
+    });
+
+    it('turns away a Markdown export, which cannot be put back', async () => {
+      await openPagesList();
+      await importFile('# Marks highlights\n\n## [Page](https://example.com/)\n\n> quote\n',
+        'marks-highlights-2026-12-17.md', '');
+
+      expect(alertText()).toBe('importMarkdownNotSupported');
+      expect(importRequests()).toHaveLength(0);
     });
 
     it('rejects a file that is not an export at all', async () => {
@@ -819,6 +829,225 @@ describe('pages-list', () => {
 
       expect(document.getElementById('more-menu').hidden).toBe(true);
     });
+
+    describe('as Markdown', () => {
+      function readBlob(blob) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(reader.error);
+          reader.readAsText(blob);
+        });
+      }
+
+      function captureDownloads() {
+        const names = [];
+        jest.spyOn(HTMLAnchorElement.prototype, 'click')
+          .mockImplementation(function () { names.push(this.download); });
+        return names;
+      }
+
+      const NEWER_SECTION = '## [Newer notes](https://example.com/newer)\n\n> a quotable line';
+      const OLDER_SECTION = '## [Older article](https://example.com/older)\n\n> first sentence\n\n> second sentence';
+
+      it('downloads every page as one dated file, in the order the list shows', async () => {
+        await openPagesList();
+        const names = captureDownloads();
+
+        document.getElementById('more-menu-btn').click();
+        document.getElementById('export-markdown-btn').click();
+        await flush();
+
+        expect(document.getElementById('more-menu').hidden).toBe(true);
+        expect(names).toHaveLength(1);
+        expect(names[0]).toMatch(/^marks-highlights-\d{4}-\d{2}-\d{2}\.md$/);
+        expect(objectUrls[0].type).toBe('text/markdown;charset=utf-8');
+        const markdown = await readBlob(objectUrls[0]);
+        expect(markdown).toMatch(/^# markdownExportTitle\n\nmarkdownExportedOn\n\n/);
+        expect(markdown).toContain(`${NEWER_SECTION}\n\n---\n\n${OLDER_SECTION}\n`);
+        expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:highlights');
+        expect(backgroundMessages('getAllHighlightedPages')).toHaveLength(1);
+      });
+
+      it('follows the sort order and ignores the search term', async () => {
+        await openPagesList();
+        const names = captureDownloads();
+        typeSearch('quotable');
+        document.getElementById('sort-btn').click();
+
+        document.getElementById('export-markdown-btn').click();
+        await flush();
+
+        expect(names).toHaveLength(1);
+        const markdown = await readBlob(objectUrls[0]);
+        expect(markdown.indexOf(OLDER_SECTION)).toBeGreaterThan(0);
+        expect(markdown.indexOf(OLDER_SECTION)).toBeLessThan(markdown.indexOf(NEWER_SECTION));
+      });
+
+      it('says there is nothing to export when no page has text', async () => {
+        respondToBackground(() => ({ success: true, pages: [] }));
+        await openPagesList();
+
+        document.getElementById('export-markdown-btn').click();
+        await flush();
+
+        expect(alertText()).toBe('noHighlightsToExport');
+        expect(URL.createObjectURL).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  // ===================================================================
+  // Firefox for Android: share instead of copy and download
+  // ===================================================================
+
+  describe('on a phone with a share sheet', () => {
+    let objectUrls;
+    let savedUrlMethods;
+
+    function onAndroid(share = jest.fn().mockResolvedValue(undefined)) {
+      chrome.runtime.getPlatformInfo.mockImplementation(() => Promise.resolve({ os: 'android' }));
+      Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+      return share;
+    }
+
+    beforeEach(() => {
+      objectUrls = [];
+      savedUrlMethods = { create: URL.createObjectURL, revoke: URL.revokeObjectURL };
+      URL.createObjectURL = jest.fn(blob => {
+        objectUrls.push(blob);
+        return 'blob:highlights';
+      });
+      URL.revokeObjectURL = jest.fn();
+    });
+
+    afterEach(() => {
+      delete navigator.share;
+      URL.createObjectURL = savedUrlMethods.create;
+      URL.revokeObjectURL = savedUrlMethods.revoke;
+      jest.restoreAllMocks();
+    });
+
+    it('labels the copy buttons and the Markdown export as sharing', async () => {
+      onAndroid();
+      await openPagesList();
+      typeSearch('first');
+
+      expect(itemFor(OLDER.url).querySelector('.copy-page-btn').title).toBe('sharePageHighlightsLabel');
+      expect(document.getElementById('copy-search-results-btn').title).toBe('shareSearchResultsLabel');
+      const exportMarkdown = document.getElementById('export-markdown-btn');
+      expect(exportMarkdown.textContent.trim()).toBe('shareMarkdown');
+      expect(exportMarkdown.title).toBe('shareMarkdownTooltip');
+      expect(document.getElementById('export-all-btn').textContent.trim()).toBe('exportAll');
+    });
+
+    it('keeps copying on a desktop browser that also has a share sheet', async () => {
+      Object.defineProperty(navigator, 'share', { value: jest.fn(), configurable: true });
+      await openPagesList();
+
+      itemFor(NEWER.url).querySelector('.copy-page-btn').click();
+      await flush();
+
+      expect(itemFor(NEWER.url).querySelector('.copy-page-btn').title).toBe('copyPageHighlightsLabel');
+      expect(navigator.share).not.toHaveBeenCalled();
+      expect(navigator.clipboard.writeText).toHaveBeenCalled();
+    });
+
+    it('shares a page instead of copying it, with no copied message', async () => {
+      const share = onAndroid();
+      await openPagesList();
+
+      itemFor(OLDER.url).querySelector('.copy-page-btn').click();
+      await flush();
+
+      expect(share).toHaveBeenCalledWith({
+        title: 'Older article',
+        text: '## [Older article](https://example.com/older)\n\n> first sentence\n\n> second sentence',
+      });
+      expect(navigator.clipboard.writeText).not.toHaveBeenCalled();
+      expect(document.getElementById('copy-status').textContent).toBe('');
+      expect(itemFor(OLDER.url).querySelector('.copy-page-btn').classList.contains('is-copied')).toBe(false);
+    });
+
+    it('shares only the matching sentences from search results', async () => {
+      const share = onAndroid();
+      await openPagesList();
+      typeSearch('first');
+
+      document.getElementById('copy-search-results-btn').click();
+      await flush();
+
+      expect(share).toHaveBeenCalledWith({
+        text: '## [Older article](https://example.com/older)\n\n> first sentence',
+      });
+    });
+
+    it('does nothing more when the share sheet is closed', async () => {
+      onAndroid(jest.fn().mockRejectedValue(new DOMException('dismissed', 'AbortError')));
+      await openPagesList();
+
+      itemFor(OLDER.url).querySelector('.copy-page-btn').click();
+      await flush();
+
+      expect(navigator.clipboard.writeText).not.toHaveBeenCalled();
+      expect(alertText()).toBeNull();
+    });
+
+    it('copies instead when the share cannot happen', async () => {
+      onAndroid(jest.fn().mockRejectedValue(new DOMException('no activation', 'NotAllowedError')));
+      await openPagesList();
+
+      itemFor(OLDER.url).querySelector('.copy-page-btn').click();
+      await flush();
+
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
+        '## [Older article](https://example.com/older)\n\n> first sentence\n\n> second sentence',
+      );
+      expect(document.getElementById('copy-status').textContent).toBe('copyPageHighlightsSuccess');
+    });
+
+    it('shares the Markdown export as text without asking the background again', async () => {
+      const share = onAndroid();
+      await openPagesList();
+      jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+      document.getElementById('export-markdown-btn').click();
+      await flush();
+
+      expect(share).toHaveBeenCalledTimes(1);
+      const { title, text } = share.mock.calls[0][0];
+      expect(title).toBe('markdownExportTitle');
+      expect(text).toMatch(/^# markdownExportTitle\n\nmarkdownExportedOn\n\n## \[Newer notes\]/);
+      expect(URL.createObjectURL).not.toHaveBeenCalled();
+      expect(backgroundMessages('getAllHighlightedPages')).toHaveLength(1);
+    });
+
+    it('downloads the Markdown file when the share fails', async () => {
+      onAndroid(jest.fn().mockRejectedValue(new TypeError('share failed')));
+      await openPagesList();
+      const names = [];
+      jest.spyOn(HTMLAnchorElement.prototype, 'click')
+        .mockImplementation(function () { names.push(this.download); });
+
+      document.getElementById('export-markdown-btn').click();
+      await flush();
+
+      expect(names).toEqual([expect.stringMatching(/^marks-highlights-.*\.md$/)]);
+    });
+
+    it('still downloads the JSON backup as a file', async () => {
+      const share = onAndroid();
+      await openPagesList();
+      const names = [];
+      jest.spyOn(HTMLAnchorElement.prototype, 'click')
+        .mockImplementation(function () { names.push(this.download); });
+
+      document.getElementById('export-all-btn').click();
+      await flush();
+
+      expect(share).not.toHaveBeenCalled();
+      expect(names).toEqual([expect.stringMatching(/^all-highlights-\d+\.json$/)]);
+    });
   });
 
   // ===================================================================
@@ -925,7 +1154,8 @@ describe('pages-list', () => {
     it('keeps its items out of the Tab order', async () => {
       await openPagesList();
 
-      expect(menuItems().map(item => item.tabIndex)).toEqual([-1, -1]);
+      expect(menuItems().map(item => item.id)).toEqual(['export-all-btn', 'export-markdown-btn', 'import-btn']);
+      expect(menuItems().map(item => item.tabIndex)).toEqual([-1, -1, -1]);
     });
 
     it('moves focus to the first item when opened from the keyboard', async () => {
@@ -958,14 +1188,16 @@ describe('pages-list', () => {
 
       press(document.activeElement, 'Escape');
       press(button, 'ArrowUp');
-      expect(document.activeElement).toBe(menuItems()[1]);
+      expect(document.activeElement).toBe(menuItems()[2]);
     });
 
     it('moves between items with the arrow, Home and End keys, wrapping at the ends', async () => {
       await openPagesList();
       press(document.getElementById('more-menu-btn'), 'ArrowDown');
-      const [first, last] = menuItems();
+      const [first, middle, last] = menuItems();
 
+      press(document.activeElement, 'ArrowDown');
+      expect(document.activeElement).toBe(middle);
       press(document.activeElement, 'ArrowDown');
       expect(document.activeElement).toBe(last);
       press(document.activeElement, 'ArrowDown');
@@ -996,7 +1228,7 @@ describe('pages-list', () => {
       press(document.getElementById('more-menu-btn'), 'ArrowUp');
 
       // Import: it only opens the file chooser, which jsdom ignores.
-      menuItems()[1].click();
+      menuItems()[2].click();
 
       expect(document.getElementById('more-menu').hidden).toBe(true);
       expect(document.activeElement).toBe(document.getElementById('more-menu-btn'));

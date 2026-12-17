@@ -236,7 +236,7 @@
                     <li><strong>Ordenar:</strong> ordena la lista por más reciente, más antiguo, etc.</li>
                     <li><strong>Expandir/contraer todo:</strong> pulsa el botón de la barra de herramientas para expandir o contraer a la vez el detalle de los resaltados de todas las páginas visibles. La descripción emergente del botón alterna entre "Expandir todos los resaltados" y "Contraer todos los resaltados" según el estado actual.</li>
                     <li><strong>Abrir un resaltado:</strong> haz clic en el texto de un resaltado para abrir su página original y desplazarte hasta él. Si la página ya está abierta en una pestaña, se usa esa pestaña.</li>
-                    <li><strong>Copiar:</strong> el botón de copiar de una tarjeta de página copia todos los resaltados de esa página. Durante una búsqueda, el botón de copiar junto al número de resultados copia solo los resaltados coincidentes. Los resaltados se copian como citas en Markdown.</li>
+                    <li><strong>Copiar:</strong> el botón de copiar de una tarjeta de página copia todos los resaltados de esa página. Durante una búsqueda, el botón de copiar junto al número de resultados copia solo los resaltados coincidentes. Los resaltados se copian como citas en Markdown. En Firefox para Android, ambos botones pasan a ser botones de compartir y abren el menú para compartir de Android.</li>
                     <li><strong>Eliminar:</strong> elimina páginas concretas o usa el botón de la barra superior para borrar todos los datos.</li>
                     <li><strong>Exportar/importar:</strong> haz copia de seguridad o restaura tus datos desde el menú <strong>Más acciones (…)</strong> de la barra de herramientas.</li>
                 </ul>
@@ -298,8 +298,9 @@
                 <h2>Importar y exportar</h2>
                 <p>Útil para hacer una copia de seguridad de tus datos o migrarlos a otro navegador.</p>
                 <ul>
-                    <li><strong>Exportar:</strong> descarga todos los datos de resaltado guardados como un archivo JSON.</li>
-                    <li><strong>Importar:</strong> restaura los datos seleccionando un archivo JSON exportado anteriormente.</li>
+                    <li><strong>Exportar (JSON):</strong> descarga todos los datos de resaltado guardados como un archivo JSON. Usa este archivo para copias de seguridad y restauraciones.</li>
+                    <li><strong>Exportar (Markdown):</strong> descarga los resaltados de todas las páginas como un único archivo Markdown (<code>marks-highlights-fecha.md</code>), en el orden en que aparecen en la lista. Cada página tiene el mismo formato que el botón de copiar, lista para leer o pegar en una app de notas. En Firefox para Android, la opción del menú pasa a ser <strong>Compartir (Markdown)</strong> y abre el menú para compartir de Android con el texto Markdown en lugar de un archivo. Si no se puede compartir o el texto es muy grande, se descarga el archivo.</li>
+                    <li><strong>Importar (JSON):</strong> restaura los datos seleccionando un archivo JSON exportado anteriormente. Los archivos Markdown no se pueden importar.</li>
                 </ul>
                 <div class="warning">
                     <span class="warning-title">Antes de importar</span>

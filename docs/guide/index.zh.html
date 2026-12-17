@@ -236,7 +236,7 @@
                     <li><strong>排序:</strong> 按最新、最旧等顺序对列表进行排序。</li>
                     <li><strong>全部展开/折叠:</strong> 点击工具栏按钮，可一键展开或折叠当前显示的所有页面的高亮详情。按钮的提示文字会根据当前状态在"展开所有高亮"和"折叠所有高亮"之间切换。</li>
                     <li><strong>打开高亮:</strong> 点击高亮文本会打开原网页并滚动到该高亮位置。如果该页面已在某个标签页中打开，则会切换到该标签页。</li>
-                    <li><strong>复制:</strong> 页面卡片上的复制按钮会复制该页面的所有高亮。搜索时，结果数量旁的复制按钮只复制匹配的高亮。高亮以 Markdown 引用格式复制。</li>
+                    <li><strong>复制:</strong> 页面卡片上的复制按钮会复制该页面的所有高亮。搜索时，结果数量旁的复制按钮只复制匹配的高亮。高亮以 Markdown 引用格式复制。在 Firefox Android 上，这两个按钮会变成分享按钮，并打开 Android 分享面板。</li>
                     <li><strong>删除:</strong> 删除单个页面，或使用顶部工具栏的删除按钮清空所有数据。</li>
                     <li><strong>导出/导入:</strong> 通过工具栏的<strong>更多操作(…)菜单</strong>备份或恢复数据。</li>
                 </ul>
@@ -298,8 +298,9 @@
                 <h2>导入与导出</h2>
                 <p>用于安全备份数据或迁移到其他浏览器。</p>
                 <ul>
-                    <li><strong>导出 (Export):</strong> 将当前保存的所有高亮数据作为 JSON 文件下载。</li>
-                    <li><strong>导入 (Import):</strong> 选择之前导出的 JSON 文件以恢复数据。</li>
+                    <li><strong>导出（JSON）:</strong> 将当前保存的所有高亮数据作为 JSON 文件下载。备份和恢复请使用此文件。</li>
+                    <li><strong>导出（Markdown）:</strong> 按列表显示的顺序，将所有页面的高亮下载为一个 Markdown 文件（<code>marks-highlights-日期.md</code>）。每个页面的格式与复制按钮相同，便于阅读或粘贴到笔记应用。在 Firefox Android 上，菜单项会变为<strong>分享（Markdown）</strong>，以 Markdown 文本而不是文件打开 Android 分享面板。如果无法分享或内容非常大，则改为下载文件。</li>
+                    <li><strong>导入（JSON）:</strong> 选择之前导出的 JSON 文件以恢复数据。无法导入 Markdown 文件。</li>
                 </ul>
                 <div class="warning">
                     <span class="warning-title">导入前请注意</span>

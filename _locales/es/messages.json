@@ -87,10 +87,10 @@
     "message": "Selecciona texto en una página web y elige un color en la paleta de colores para resaltarlo."
   },
   "exportAll": {
-    "message": "Exportar"
+    "message": "Exportar (JSON)"
   },
   "importHighlights": {
-    "message": "Importar"
+    "message": "Importar (JSON)"
   },
   "importHighlightsTooltip": {
     "message": "Importar resaltados desde archivo JSON"
@@ -534,5 +534,14 @@
   "disabledSitesSection": { "message": "Sitios desactivados" },
   "disabledSitesHint": { "message": "Sitios en los que desactivaste Marks desde el icono de la barra de herramientas. Sus resaltados se conservan y vuelven a mostrarse cuando lo actives de nuevo." },
   "noDisabledSites": { "message": "No hay sitios desactivados." },
-  "turnSiteBackOn": { "message": "Activar" }
+  "turnSiteBackOn": { "message": "Activar" },
+  "exportMarkdown": { "message": "Exportar (Markdown)" },
+  "exportMarkdownTooltip": { "message": "Exportar todos los resaltados a un archivo Markdown" },
+  "shareMarkdown": { "message": "Compartir (Markdown)" },
+  "shareMarkdownTooltip": { "message": "Compartir todos los resaltados como texto Markdown" },
+  "markdownExportTitle": { "message": "Resaltados de Marks" },
+  "markdownExportedOn": { "message": "Exportado el $1" },
+  "importMarkdownNotSupported": { "message": "No se pueden importar archivos Markdown. Elige un archivo de copia de seguridad JSON." },
+  "sharePageHighlightsLabel": { "message": "Compartir todos los resaltados de esta página" },
+  "shareSearchResultsLabel": { "message": "Compartir solo los resaltados coincidentes de la búsqueda" }
 }

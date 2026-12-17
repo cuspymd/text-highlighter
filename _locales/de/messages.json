@@ -87,10 +87,10 @@
     "message": "Wähle Text auf einer Webseite und anschließend eine Farbe aus der Farbpalette aus, um ihn zu markieren."
   },
   "exportAll": {
-    "message": "Exportieren"
+    "message": "Exportieren (JSON)"
   },
   "importHighlights": {
-    "message": "Importieren"
+    "message": "Importieren (JSON)"
   },
   "importHighlightsTooltip": {
     "message": "Markierungen aus einer JSON-Datei importieren"
@@ -549,5 +549,14 @@
   "disabledSitesSection": { "message": "Ausgeschaltete Websites" },
   "disabledSitesHint": { "message": "Websites, auf denen du Marks über das Symbol in der Symbolleiste ausgeschaltet hast. Ihre Markierungen bleiben erhalten und erscheinen wieder, wenn du Marks einschaltest." },
   "noDisabledSites": { "message": "Keine Website ist ausgeschaltet." },
-  "turnSiteBackOn": { "message": "Einschalten" }
+  "turnSiteBackOn": { "message": "Einschalten" },
+  "exportMarkdown": { "message": "Exportieren (Markdown)" },
+  "exportMarkdownTooltip": { "message": "Alle Markierungen in eine Markdown-Datei exportieren" },
+  "shareMarkdown": { "message": "Teilen (Markdown)" },
+  "shareMarkdownTooltip": { "message": "Alle Markierungen als Markdown-Text teilen" },
+  "markdownExportTitle": { "message": "Marks-Markierungen" },
+  "markdownExportedOn": { "message": "Exportiert am $1" },
+  "importMarkdownNotSupported": { "message": "Markdown-Dateien können nicht importiert werden. Bitte wähle eine JSON-Sicherungsdatei." },
+  "sharePageHighlightsLabel": { "message": "Alle Markierungen dieser Seite teilen" },
+  "shareSearchResultsLabel": { "message": "Passende Markierungen aus diesen Suchergebnissen teilen" }
 }

@@ -1,7 +1,10 @@
 import {
   copyableHighlights,
+  formatMarkdownExport,
   formatPageMarkdown,
   formatPagesMarkdown,
+  localDateStamp,
+  markdownExportFilename,
   pageTitleForCopy,
 } from '../shared/highlight-copy.js';
 
@@ -81,5 +84,39 @@ describe('highlight Markdown formatting', () => {
   it('falls back to the host and path when the saved title is empty', () => {
     expect(pageTitleForCopy({ title: '', url: 'https://example.com/folder/page' }))
       .toBe('example.com/folder/page');
+  });
+});
+
+describe('Markdown export', () => {
+  const PAGES = [
+    { title: 'One', url: 'https://one.example/', highlights: [{ text: 'alpha' }] },
+    { title: 'Empty', url: 'https://empty.example/', highlights: [{ text: '  ' }] },
+    { title: 'Two', url: 'https://two.example/', highlights: [{ text: 'beta' }] },
+  ];
+
+  it('heads the page sections with a title and the export date, keeping their order', () => {
+    expect(formatMarkdownExport(PAGES, { title: 'Marks highlights', exportedOn: 'Exported on 2026-12-17' })).toBe(
+      '# Marks highlights\n\n' +
+      'Exported on 2026-12-17\n\n' +
+      '## [One](https://one.example/)\n\n> alpha\n\n---\n\n' +
+      '## [Two](https://two.example/)\n\n> beta\n',
+    );
+  });
+
+  it('formats each page exactly as the page copy button does', () => {
+    const output = formatMarkdownExport(PAGES, { title: 'T' });
+    expect(output).toContain(formatPagesMarkdown(PAGES));
+    expect(output.startsWith('# T\n\n## [One]')).toBe(true);
+  });
+
+  it('exports nothing when no page has text', () => {
+    expect(formatMarkdownExport([PAGES[1]], { title: 'T', exportedOn: 'today' })).toBe('');
+    expect(formatMarkdownExport([], { title: 'T' })).toBe('');
+  });
+
+  it('names the file for the local calendar day', () => {
+    const lateEvening = new Date(2026, 0, 5, 23, 30);
+    expect(localDateStamp(lateEvening)).toBe('2026-01-05');
+    expect(markdownExportFilename(lateEvening)).toBe('marks-highlights-2026-01-05.md');
   });
 });

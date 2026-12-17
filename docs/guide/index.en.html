@@ -236,7 +236,7 @@
                     <li><strong>Sort:</strong> Sort the list by newest, oldest, etc.</li>
                     <li><strong>Expand/Collapse All:</strong> Click the toolbar button to expand or collapse the highlight details of all visible pages at once. Its tooltip switches between "Expand all highlights" and "Collapse all highlights" depending on the current state.</li>
                     <li><strong>Open a highlight:</strong> Click a highlight's text to open its original page and scroll to that highlight. If the page is already open in a tab, that tab is used.</li>
-                    <li><strong>Copy:</strong> The copy button on a page card copies every highlight from that page. While searching, the copy button next to the result count copies only the matching highlights. Highlights are copied as Markdown quotes.</li>
+                    <li><strong>Copy:</strong> The copy button on a page card copies every highlight from that page. While searching, the copy button next to the result count copies only the matching highlights. Highlights are copied as Markdown quotes. On Firefox for Android both buttons become share buttons and open the Android share sheet.</li>
                     <li><strong>Delete:</strong> Delete individual pages or use the top toolbar button to clear all data.</li>
                     <li><strong>Export/Import:</strong> Backup or restore your data via the <strong>More actions (…)</strong> menu in the toolbar.</li>
                 </ul>
@@ -298,8 +298,9 @@
                 <h2>Import & Export</h2>
                 <p>Useful for safely backing up data or moving to another browser.</p>
                 <ul>
-                    <li><strong>Export:</strong> Download all currently saved highlight data as a JSON file.</li>
-                    <li><strong>Import:</strong> Restore data by selecting a previously exported JSON file.</li>
+                    <li><strong>Export (JSON):</strong> Download all currently saved highlight data as a JSON file. Use this file for backups and restores.</li>
+                    <li><strong>Export (Markdown):</strong> Download the highlights from every page as one Markdown file (<code>marks-highlights-date.md</code>), in the order the list shows them. Each page is formatted the way the copy button formats it, ready to read or paste into a notes app. On Firefox for Android the menu item becomes <strong>Share (Markdown)</strong> and opens the Android share sheet with the Markdown text instead of a file. If sharing is not possible or the text is very large, the file is downloaded instead.</li>
+                    <li><strong>Import (JSON):</strong> Restore data by selecting a previously exported JSON file. Markdown files cannot be imported.</li>
                 </ul>
                 <div class="warning">
                     <span class="warning-title">Before importing</span>

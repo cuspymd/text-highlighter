@@ -236,7 +236,7 @@
                     <li><strong>Ordenar:</strong> ordene a lista por mais recente, mais antigo etc.</li>
                     <li><strong>Expandir/recolher tudo:</strong> clique no botão da barra de ferramentas para expandir ou recolher de uma vez os detalhes dos destaques de todas as páginas visíveis. A dica do botão alterna entre "Expandir todas as marcações" e "Recolher todas as marcações" conforme o estado atual.</li>
                     <li><strong>Abrir um destaque:</strong> clique no texto de um destaque para abrir a página original e rolar até ele. Se a página já estiver aberta em uma aba, essa aba é usada.</li>
-                    <li><strong>Copiar:</strong> o botão de copiar de um cartão de página copia todos os destaques daquela página. Durante uma pesquisa, o botão de copiar ao lado do número de resultados copia apenas os destaques correspondentes. Os destaques são copiados como citações em Markdown.</li>
+                    <li><strong>Copiar:</strong> o botão de copiar de um cartão de página copia todos os destaques daquela página. Durante uma pesquisa, o botão de copiar ao lado do número de resultados copia apenas os destaques correspondentes. Os destaques são copiados como citações em Markdown. No Firefox para Android, os dois botões viram botões de compartilhar e abrem a tela de compartilhamento do Android.</li>
                     <li><strong>Excluir:</strong> exclua páginas individuais ou use o botão da barra superior para apagar todos os dados.</li>
                     <li><strong>Exportar/importar:</strong> faça backup ou restaure seus dados pelo menu <strong>Mais ações (…)</strong> da barra de ferramentas.</li>
                 </ul>
@@ -298,8 +298,9 @@
                 <h2>Importar e exportar</h2>
                 <p>Útil para fazer um backup seguro dos dados ou migrá-los para outro navegador.</p>
                 <ul>
-                    <li><strong>Exportar:</strong> baixa todos os dados de destaque salvos como um arquivo JSON.</li>
-                    <li><strong>Importar:</strong> restaura os dados selecionando um arquivo JSON exportado anteriormente.</li>
+                    <li><strong>Exportar (JSON):</strong> baixa todos os dados de destaque salvos como um arquivo JSON. Use este arquivo para backups e restaurações.</li>
+                    <li><strong>Exportar (Markdown):</strong> baixa os destaques de todas as páginas como um único arquivo Markdown (<code>marks-highlights-data.md</code>), na ordem em que aparecem na lista. Cada página tem o mesmo formato do botão de copiar, pronta para ler ou colar em um app de notas. No Firefox para Android, o item do menu vira <strong>Compartilhar (Markdown)</strong> e abre a tela de compartilhamento do Android com o texto Markdown em vez de um arquivo. Se não for possível compartilhar ou o texto for muito grande, o arquivo é baixado.</li>
+                    <li><strong>Importar (JSON):</strong> restaura os dados selecionando um arquivo JSON exportado anteriormente. Arquivos Markdown não podem ser importados.</li>
                 </ul>
                 <div class="warning">
                     <span class="warning-title">Antes de importar</span>

@@ -188,6 +188,42 @@ test.describe('Pages List UI and Delete All Pages', () => {
     expect(colors).toContain('green');
   });
 
+  test('exports every page as one Markdown file named for the day', async ({ context, background, extensionId }) => {
+    const page1 = await context.newPage();
+    await page1.goto(`file:///${path.join(__dirname, 'test-page.html')}`);
+    const h1 = page1.locator('h1');
+    const h1Text = (await h1.textContent()).trim();
+    await h1.click({ clickCount: 3 });
+    await sendHighlightMessage(background, 'yellow');
+    await expect(h1.locator('span.text-highlighter-extension')).toBeVisible();
+
+    const page3 = await context.newPage();
+    await page3.goto(`file:///${path.join(__dirname, 'test-page3.html')}`);
+    const h2 = page3.locator('h2').first();
+    const h2Text = (await h2.textContent()).trim();
+    await h2.click({ clickCount: 3 });
+    await sendHighlightMessage(background, 'green');
+    await expect(h2.locator('span.text-highlighter-extension')).toBeVisible();
+
+    const listPage = await context.newPage();
+    await openPagesList(listPage, extensionId);
+    await expect(listPage.locator('.page-item')).toHaveCount(2);
+    const [download] = await Promise.all([
+      listPage.waitForEvent('download'),
+      clickMoreMenuItem(listPage, '#export-markdown-btn'),
+    ]);
+
+    expect(download.suggestedFilename()).toMatch(/^marks-highlights-\d{4}-\d{2}-\d{2}\.md$/);
+    const markdown = fs.readFileSync(await download.path(), 'utf-8');
+    expect(markdown).toMatch(/^# .+\n\n.+\n\n## \[/);
+    expect(markdown).toMatch(/^> .*Welcome to the Test Page/m);
+    expect(markdown).toContain(h1Text);
+    expect(markdown).toContain(h2Text);
+    // Newest first, as the list shows them: test-page3 was highlighted last.
+    expect(markdown.indexOf('test-page3.html')).toBeLessThan(markdown.indexOf('test-page.html'));
+    await listPage.close();
+  });
+
   test('Verify that highlights from test-page.html and test-page3.html are both included in the export', async ({ context, background, extensionId }) => {
     // 1. test-page.html: h1 highlight (yellow)
     const page1 = await context.newPage();
@@ -386,6 +422,7 @@ test.describe('Pages List UI and Delete All Pages', () => {
     await listPage.locator('#more-menu-btn').click();
     await expect(moreMenu).toBeVisible();
     await expect(listPage.locator('#export-all-btn')).toBeVisible();
+    await expect(listPage.locator('#export-markdown-btn')).toBeVisible();
     await expect(listPage.locator('#import-btn')).toBeVisible();
 
     await listPage.keyboard.press('Escape');

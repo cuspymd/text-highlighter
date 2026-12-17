@@ -87,10 +87,10 @@
     "message": "Select text on a web page and pick a color from the color palette to highlight it."
   },
   "exportAll": {
-    "message": "Export"
+    "message": "Export (JSON)"
   },
   "importHighlights": {
-    "message": "Import"
+    "message": "Import (JSON)"
   },
   "importHighlightsTooltip": {
     "message": "Import highlights from JSON file"
@@ -540,5 +540,14 @@
   "disabledSitesSection": { "message": "Turned-off Sites" },
   "disabledSitesHint": { "message": "Sites where you turned Marks off from the toolbar icon. Their highlights are kept and show again when you turn Marks back on." },
   "noDisabledSites": { "message": "No sites are turned off." },
-  "turnSiteBackOn": { "message": "Turn on" }
+  "turnSiteBackOn": { "message": "Turn on" },
+  "exportMarkdown": { "message": "Export (Markdown)" },
+  "exportMarkdownTooltip": { "message": "Export all highlights to a Markdown file" },
+  "shareMarkdown": { "message": "Share (Markdown)" },
+  "shareMarkdownTooltip": { "message": "Share all highlights as Markdown text" },
+  "markdownExportTitle": { "message": "Marks highlights" },
+  "markdownExportedOn": { "message": "Exported on $1" },
+  "importMarkdownNotSupported": { "message": "Markdown files can't be imported. Please choose a JSON backup file." },
+  "sharePageHighlightsLabel": { "message": "Share all highlights from this page" },
+  "shareSearchResultsLabel": { "message": "Share matching highlights from these search results" }
 }

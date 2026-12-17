@@ -87,10 +87,10 @@
     "message": "Выделяйте текст на веб-страницах, выбирая цвет в палитре."
   },
   "exportAll": {
-    "message": "Экспорт"
+    "message": "Экспорт (JSON)"
   },
   "importHighlights": {
-    "message": "Импорт"
+    "message": "Импорт (JSON)"
   },
   "importHighlightsTooltip": {
     "message": "Импортировать выделения из файла JSON"
@@ -534,5 +534,14 @@
   "disabledSitesSection": { "message": "Отключённые сайты" },
   "disabledSitesHint": { "message": "Сайты, на которых вы отключили Marks через значок на панели инструментов. Выделения сохранены и снова появятся, когда вы его включите." },
   "noDisabledSites": { "message": "Отключённых сайтов нет." },
-  "turnSiteBackOn": { "message": "Включить" }
+  "turnSiteBackOn": { "message": "Включить" },
+  "exportMarkdown": { "message": "Экспорт (Markdown)" },
+  "exportMarkdownTooltip": { "message": "Экспортировать все выделения в файл Markdown" },
+  "shareMarkdown": { "message": "Поделиться (Markdown)" },
+  "shareMarkdownTooltip": { "message": "Поделиться всеми выделениями в виде текста Markdown" },
+  "markdownExportTitle": { "message": "Выделения Marks" },
+  "markdownExportedOn": { "message": "Экспортировано: $1" },
+  "importMarkdownNotSupported": { "message": "Файлы Markdown нельзя импортировать. Выберите резервную копию в формате JSON." },
+  "sharePageHighlightsLabel": { "message": "Поделиться всеми выделениями этой страницы" },
+  "shareSearchResultsLabel": { "message": "Поделиться подходящими выделениями из результатов поиска" }
 }
