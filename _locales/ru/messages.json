@@ -102,7 +102,7 @@
     "message": "На некоторых страницах уже есть выделения. Существующие выделения этих страниц будут удалены и заменены импортированными данными. Продолжить?"
   },
   "importInvalidFormat": {
-    "message": "Неверный формат файла импорта."
+    "message": "Неверный формат файла импорта. Выберите резервную копию в формате JSON."
   },
   "importUnsafeUrlSkipped": {
     "message": "Пропущено страниц с неверными или небезопасными URL: $1."
@@ -541,7 +541,6 @@
   "shareMarkdownTooltip": { "message": "Поделиться всеми выделениями в виде текста Markdown" },
   "markdownExportTitle": { "message": "Выделения Marks" },
   "markdownExportedOn": { "message": "Экспортировано: $1" },
-  "importMarkdownNotSupported": { "message": "Файлы Markdown нельзя импортировать. Выберите резервную копию в формате JSON." },
   "sharePageHighlightsLabel": { "message": "Поделиться всеми выделениями этой страницы" },
   "shareSearchResultsLabel": { "message": "Поделиться подходящими выделениями из результатов поиска" },
   "shareFailedCopyPrompt": { "message": "Не удалось поделиться выделениями. Скопировать их вместо этого?" },
