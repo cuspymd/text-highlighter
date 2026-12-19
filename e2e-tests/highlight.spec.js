@@ -106,6 +106,37 @@ test.describe('Chrome Extension Tests', () => {
     await expect(highlightedSpan).toHaveCSS('color', 'rgb(0, 0, 0)');
   });
 
+  test('Hover ring is drawn inside the highlight, past a page rule on span box-shadow', async ({ page, background }) => {
+    await page.goto(`file:///${path.join(__dirname, 'test-page.html')}`);
+
+    // An ID-weight page rule outranks the extension's class selectors; only
+    // the important declaration keeps the ring.
+    await page.addStyleTag({ content: 'body:not(#th-none) span { box-shadow: none; }' });
+
+    const lightText = 'This is a sample paragraph';
+    await selectTextInElement(page.locator(`p:has-text("${lightText}")`), lightText);
+    await sendHighlightMessage(background, '#FFFF00');
+    const lightSpan = page.locator(`span.text-highlighter-extension:has-text("${lightText}")`);
+    await expectHighlightSpan(lightSpan, { color: 'rgb(255, 255, 0)', text: lightText });
+
+    // A dark highlight has light text, and gets a light ring to match.
+    const darkText = 'Another paragraph';
+    await selectTextInElement(page.locator(`p:has-text("${darkText}")`), darkText);
+    await sendHighlightMessage(background, '#1E3A8A');
+    const darkSpan = page.locator(`span.text-highlighter-extension:has-text("${darkText}")`);
+    await expectHighlightSpan(darkSpan, { color: 'rgb(30, 58, 138)', text: darkText });
+
+    await page.mouse.click(1, 1);
+    await expect(lightSpan).toHaveCSS('box-shadow', 'none');
+
+    await lightSpan.hover();
+    await expect(lightSpan).toHaveCSS('box-shadow', 'rgba(0, 0, 0, 0.25) 0px 0px 0px 1px inset');
+
+    await darkSpan.hover();
+    await expect(darkSpan).toHaveCSS('box-shadow', 'rgba(255, 255, 255, 0.5) 0px 0px 0px 1px inset');
+    await expect(lightSpan).toHaveCSS('box-shadow', 'none');
+  });
+
   test('Triple-click the entire first paragraph to highlight in green', async ({ page, background }) => {
     await page.goto(`file:///${path.join(__dirname, 'test-page.html')}`);
 
