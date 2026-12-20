@@ -30,9 +30,27 @@
   color: #fff !important;
 }
 
+/* The hover ring is drawn inside the highlight, over its own colour, rather
+   than outside it on the page: there its contrast depended on the page, and on
+   a dark page (a dark theme, Dark Reader) a dark ring was lost. Inside, the
+   ring sits on a colour Marks chose, so it reads the same on every page and no
+   ancestor's overflow clips it. Important, as the shape above, so a page rule
+   on span box-shadow cannot hide it.
+
+   The colour is declared on the span itself, never read from an ancestor, so a
+   page defining a variable of the same name does not reach it. A dark
+   highlight, which has light text, gets a light ring. */
+.text-highlighter-extension {
+  --th-hover-ring: rgba(0, 0, 0, 0.25) !important;
+}
+
+.text-highlighter-extension[data-th-text-tone="light"] {
+  --th-hover-ring: rgba(255, 255, 255, 0.5) !important;
+}
+
 .text-highlighter-extension:hover,
 .text-highlighter-extension.group-hover {
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
+  box-shadow: inset 0 0 0 1px var(--th-hover-ring) !important;
 }
 
 /* A highlight that runs into a link is several spans, one per text node.
@@ -57,18 +75,21 @@
 @media not (pointer: coarse) {
   .text-highlighter-extension.group-hover[data-th-join="next"],
   .text-highlighter-extension.group-hover[data-th-join="prev"]:dir(rtl) {
-    box-shadow: 0 -1px 0 0 rgba(0, 0, 0, 0.2), 0 1px 0 0 rgba(0, 0, 0, 0.2),
-      -1px 0 0 0 rgba(0, 0, 0, 0.2);
+    box-shadow: inset 0 1px 0 0 var(--th-hover-ring),
+      inset 0 -1px 0 0 var(--th-hover-ring),
+      inset 1px 0 0 0 var(--th-hover-ring) !important;
   }
 
   .text-highlighter-extension.group-hover[data-th-join="prev"],
   .text-highlighter-extension.group-hover[data-th-join="next"]:dir(rtl) {
-    box-shadow: 0 -1px 0 0 rgba(0, 0, 0, 0.2), 0 1px 0 0 rgba(0, 0, 0, 0.2),
-      1px 0 0 0 rgba(0, 0, 0, 0.2);
+    box-shadow: inset 0 1px 0 0 var(--th-hover-ring),
+      inset 0 -1px 0 0 var(--th-hover-ring),
+      inset -1px 0 0 0 var(--th-hover-ring) !important;
   }
 
   .text-highlighter-extension.group-hover[data-th-join="prev next"] {
-    box-shadow: 0 -1px 0 0 rgba(0, 0, 0, 0.2), 0 1px 0 0 rgba(0, 0, 0, 0.2);
+    box-shadow: inset 0 1px 0 0 var(--th-hover-ring),
+      inset 0 -1px 0 0 var(--th-hover-ring) !important;
   }
 }
 
@@ -1103,13 +1124,14 @@
     z-index: 1;
   }
 
+  /* Important, to outrank the hover ring above at the same specificity. */
   .text-highlighter-extension:hover,
   .text-highlighter-extension.group-hover {
-    box-shadow: none;
+    box-shadow: none !important;
   }
 
   .text-highlighter-extension:active {
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
+    box-shadow: inset 0 0 0 1px var(--th-hover-ring) !important;
   }
 
   .text-highlighter-selection-icon:hover {
