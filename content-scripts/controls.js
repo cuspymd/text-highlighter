@@ -934,10 +934,15 @@ function setHideDefaultColors(hidden) {
 // same colour in every open tab, including the ones the paint did not happen in.
 function watchLastUsedColor() {
   if (lastUsedColorWatcherAdded) return;
-  if (!browserAPI.storage || !browserAPI.storage.onChanged) return;
+  // Only storage.local's changes, as in watchSiteDisabled (content.js): the
+  // all-areas event would hand this tab every storage.sync write as well. It
+  // stays as the fallback, which is what the area check is for.
+  const storage = browserAPI.storage;
+  const onChanged = storage && ((storage.local && storage.local.onChanged) || storage.onChanged);
+  if (!onChanged) return;
   lastUsedColorWatcherAdded = true;
 
-  browserAPI.storage.onChanged.addListener((changes, areaName) => {
+  onChanged.addListener((changes, areaName) => {
     if (areaName && areaName !== 'local') return;
     if (changes && changes.lastUsedColor) {
       lastUsedColorValue = changes.lastUsedColor.newValue || null;
