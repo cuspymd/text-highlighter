@@ -20,6 +20,9 @@ describe('content scripts watch storage.local only', () => {
       return { success: true };
     });
     respondToStorage({ minimapVisible: false, selectionControlsVisible: true });
+    // The scripts share these in the extension; in the harness each one has its
+    // own scope, so they meet on the window (as in one-click-highlight.test.js).
+    window.currentColors = [];
     window.activeHighlightElement = null;
     window.highlightControlsContainer = null;
     loadContentScripts(['common', 'controls', 'content']);
