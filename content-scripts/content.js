@@ -62,7 +62,7 @@ const siteCore = window.TextHighlighterSiteCore;
 // nothing is drawn and nothing new is highlighted; the stored highlights stay
 // where they are, so turning it back on brings them back. The setting lives in
 // storage.local, and every open tab of the site follows a change to it from
-// storage.onChanged - the way the last used colour reaches every tab.
+// storage.local.onChanged - the way the last used colour reaches every tab.
 //
 // Nothing that draws or saves runs before the stored value is in: the first
 // restore waits for it, and so do the messages that paint or add a highlight
@@ -263,8 +263,15 @@ async function readSiteDisabled() {
 }
 
 function watchSiteDisabled() {
-  if (!browserAPI.storage || !browserAPI.storage.onChanged) return;
-  browserAPI.storage.onChanged.addListener((changes, areaName) => {
+  // storage.local.onChanged carries only storage.local's changes. The
+  // all-areas storage.onChanged carries storage.sync's too, and the browser
+  // hands each of those to every tab that listens before the area check can
+  // drop it - Marks writes a storage.sync copy on every save. The all-areas
+  // event stays as the fallback, which is what the area check is for.
+  const storage = browserAPI.storage;
+  const onChanged = storage && ((storage.local && storage.local.onChanged) || storage.onChanged);
+  if (!onChanged) return;
+  onChanged.addListener((changes, areaName) => {
     if (areaName && areaName !== 'local') return;
     const change = changes && changes[disabledSitesKey()];
     if (!change) return;

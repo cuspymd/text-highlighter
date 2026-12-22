@@ -62,9 +62,10 @@ describe('one-click highlighting', () => {
 
     // content.js registers more than one storage watcher (the last-used colour
     // and the per-site switch), so hand each change to all of them.
-    const watchers = chrome.storage.onChanged.addListener.mock.calls.map(([listener]) => listener);
+    // They listen on storage.local.onChanged, which passes the changes alone.
+    const watchers = chrome.storage.local.onChanged.addListener.mock.calls.map(([listener]) => listener);
     storageWatcher = watchers.length
-      ? (changes, areaName) => watchers.forEach(listener => listener(changes, areaName))
+      ? changes => watchers.forEach(listener => listener(changes))
       : null;
   });
 
@@ -157,7 +158,7 @@ describe('one-click highlighting', () => {
     // Another tab recorded something else in between. A write skipped because
     // this tab painted the same colour twice would leave that other value
     // standing as "the last one used".
-    storageWatcher({ lastUsedColor: { newValue: '#FFFF00' } }, 'local');
+    storageWatcher({ lastUsedColor: { newValue: '#FFFF00' } });
     chrome.storage.local.set.mockClear();
 
     const span = document.querySelector('.text-highlighter-extension');
@@ -168,7 +169,7 @@ describe('one-click highlighting', () => {
 
   it('offers the colour another tab painted with', async () => {
     expect(storageWatcher).not.toBeNull();
-    storageWatcher({ lastUsedColor: { newValue: '#123456' } }, 'local');
+    storageWatcher({ lastUsedColor: { newValue: '#123456' } });
 
     const { swatch } = await selectAndPressIcon('another tab paragraph');
 
@@ -179,7 +180,7 @@ describe('one-click highlighting', () => {
   it('falls back to the first palette colour when the remembered one is gone', async () => {
     // What removing a custom colour in settings leaves behind: a value that no
     // palette entry has any more.
-    storageWatcher({ lastUsedColor: { newValue: '#DEAD00' } }, 'local');
+    storageWatcher({ lastUsedColor: { newValue: '#DEAD00' } });
 
     const { swatch } = await selectAndPressIcon('removed colour paragraph');
 
@@ -245,7 +246,7 @@ describe('one-click highlighting', () => {
 
   it('redraws an icon that is already up when another tab paints', async () => {
     await raiseIconOver('recoloured while up');
-    storageWatcher({ lastUsedColor: { newValue: '#AAFFAA' } }, 'local');
+    storageWatcher({ lastUsedColor: { newValue: '#AAFFAA' } });
 
     expect(iconSwatchColor()).toBe('rgb(170, 255, 170)');
   });

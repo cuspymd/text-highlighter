@@ -51,11 +51,12 @@ describe('Marks turned off on a site', () => {
     await jest.advanceTimersByTimeAsync(600);
   }
 
-  // The storage.onChanged listener the content script registered.
+  // The storage.local.onChanged listener the content script registered. That
+  // event passes the changes alone, with no area name.
   function changeDisabledSites(newValue) {
-    const listeners = chrome.storage.onChanged.addListener.mock.calls.map(([listener]) => listener);
+    const listeners = chrome.storage.local.onChanged.addListener.mock.calls.map(([listener]) => listener);
     expect(listeners.length).toBeGreaterThan(0);
-    listeners.forEach(listener => listener({ disabledSites: { newValue } }, 'local'));
+    listeners.forEach(listener => listener({ disabledSites: { newValue } }));
   }
 
   function highlightedGroupIds() {

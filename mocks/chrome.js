@@ -73,6 +73,11 @@ export default {
         if (callback) callback();
         return Promise.resolve();
       }),
+      // storage.local's own change event: called with the changes alone, no
+      // area name, unlike storage.onChanged below.
+      onChanged: {
+        addListener: jest.fn(),
+      },
     },
     sync: {
       get: jest.fn(() => Promise.resolve({})),
