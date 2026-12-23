@@ -723,6 +723,51 @@ describe('cloud-sync-service', () => {
       expect(pageWrites).toHaveLength(0);
     });
 
+    it('does not rewrite the URL tombstones when the merge leaves them as stored', async () => {
+      const deletedAt = Date.now();
+      useLocalStore({
+        [url]: [{ groupId: 'g1', updatedAt: 1 }],
+        [metaKey]: { title: 'A', lastUpdated: longAgo, deletedGroupIds: {} },
+        cloudSyncDeletedUrls: { 'https://gone.test': deletedAt },
+      });
+      const remote = await holdRemoteGet(emptyBlob({
+        pages: { [url]: { title: 'A', lastUpdated: longAgo, highlights: [{ groupId: 'g1', updatedAt: 1 }], deletedGroupIds: {} } },
+        deletedUrls: { 'https://gone.test': deletedAt },
+      }));
+
+      const sync = runCloudSync();
+      await waitUntil(() => remote.getCount() === 1);
+      remote.release();
+
+      expect((await sync).success).toBe(true);
+      // Firefox would hand an unchanged key to every listening tab all the same.
+      const tombstoneWrites = chrome.storage.local.set.mock.calls
+        .filter(([items]) => 'cloudSyncDeletedUrls' in items);
+      expect(tombstoneWrites).toHaveLength(0);
+      const emptyWrites = chrome.storage.local.set.mock.calls
+        .filter(([items]) => Object.keys(items).length === 0);
+      expect(emptyWrites).toHaveLength(0);
+    });
+
+    it('writes the URL tombstones when the remote brings a new one', async () => {
+      const deletedAt = Date.now();
+      const store = useLocalStore({
+        [url]: [{ groupId: 'g1', updatedAt: 1 }],
+        [metaKey]: { title: 'A', lastUpdated: longAgo, deletedGroupIds: {} },
+      });
+      const remote = await holdRemoteGet(emptyBlob({
+        pages: { [url]: { title: 'A', lastUpdated: longAgo, highlights: [{ groupId: 'g1', updatedAt: 1 }], deletedGroupIds: {} } },
+        deletedUrls: { 'https://gone.test': deletedAt },
+      }));
+
+      const sync = runCloudSync();
+      await waitUntil(() => remote.getCount() === 1);
+      remote.release();
+
+      expect((await sync).success).toBe(true);
+      expect(store.cloudSyncDeletedUrls).toEqual({ 'https://gone.test': deletedAt });
+    });
+
     it('runs one cycle at a time, and calls made during it share one follow-up cycle', async () => {
       useLocalStore({});
       const remote = await holdRemoteGet(emptyBlob());
