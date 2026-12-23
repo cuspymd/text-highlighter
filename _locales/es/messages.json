@@ -547,5 +547,5 @@
   "copyHighlightsAction": { "message": "Copiar" },
   "feedbackSection": { "message": "Enviar comentarios" },
   "openFeedbackForm": { "message": "Abrir formulario" },
-  "feedbackHint": { "message": "Informa de un problema o sugiere una idea, sin necesidad de cuenta. La versión de Marks y el navegador se rellenan por ti; no se envía nada de tus páginas ni resaltados." }
+  "feedbackHint": { "message": "Informa de un problema o sugiere una idea. No se envía nada de tus páginas ni resaltados." }
 }

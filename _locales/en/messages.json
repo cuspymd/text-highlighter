@@ -553,5 +553,5 @@
   "copyHighlightsAction": { "message": "Copy" },
   "feedbackSection": { "message": "Send Feedback" },
   "openFeedbackForm": { "message": "Open Form" },
-  "feedbackHint": { "message": "Report a problem or suggest an idea, no account needed. Your Marks version and browser are filled in for you; nothing from your pages or highlights is sent." }
+  "feedbackHint": { "message": "Report a problem or suggest an idea. Nothing from your pages or highlights is sent." }
 }

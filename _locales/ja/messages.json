@@ -547,5 +547,5 @@
   "copyHighlightsAction": { "message": "コピー" },
   "feedbackSection": { "message": "フィードバックを送る" },
   "openFeedbackForm": { "message": "フォームを開く" },
-  "feedbackHint": { "message": "問題の報告やアイデアの提案ができます。アカウントは不要です。Marks のバージョンとブラウザは自動で入力され、ページやハイライトの内容は送信されません。" }
+  "feedbackHint": { "message": "問題の報告やアイデアの提案ができます。ページやハイライトの内容は送信されません。" }
 }

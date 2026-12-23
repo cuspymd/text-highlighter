@@ -562,5 +562,5 @@
   "copyHighlightsAction": { "message": "Kopieren" },
   "feedbackSection": { "message": "Feedback senden" },
   "openFeedbackForm": { "message": "Formular öffnen" },
-  "feedbackHint": { "message": "Melde ein Problem oder schlage eine Idee vor, ganz ohne Konto. Marks-Version und Browser werden vorausgefüllt; nichts von deinen Seiten oder Markierungen wird gesendet." }
+  "feedbackHint": { "message": "Melde ein Problem oder schlage eine Idee vor. Nichts von deinen Seiten oder Markierungen wird gesendet." }
 }

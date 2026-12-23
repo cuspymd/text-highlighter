@@ -547,5 +547,5 @@
   "copyHighlightsAction": { "message": "复制" },
   "feedbackSection": { "message": "发送反馈" },
   "openFeedbackForm": { "message": "打开表单" },
-  "feedbackHint": { "message": "报告问题或提出建议，无需账号。Marks 版本和浏览器会自动填写，不会发送你的页面或高亮内容。" }
+  "feedbackHint": { "message": "报告问题或提出建议。不会发送你的页面或高亮内容。" }
 }
