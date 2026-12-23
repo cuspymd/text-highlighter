@@ -220,6 +220,10 @@ export function isBlobContentEqual(a, b) {
   return canonicalize(a) === canonicalize(b);
 }
 
+function isSameTombstoneMap(a, b) {
+  return JSON.stringify(sortedEntries(a)) === JSON.stringify(sortedEntries(b));
+}
+
 function isSamePage(a, b) {
   return JSON.stringify(canonicalPage(a)) === JSON.stringify(canonicalPage(b));
 }
@@ -283,8 +287,16 @@ async function applyMergedPagesToLocal(mergedPages, mergedDeletedUrls, snapshotP
     writtenPages[url] = page;
     pagesBefore[url] = currentPage;
   }
-  saveData[CLOUD_SYNC_KEYS.DELETED_URLS] = deletedUrls;
-  await browserAPI.storage.local.set(saveData);
+  // Firefox fires storage.onChanged for every key passed to set, changed or
+  // not, and hands each change to every context listening. Most cycles leave
+  // the URL tombstones exactly as stored, so they are written only when they
+  // differ - and with no page to write either, nothing is written at all.
+  if (!isSameTombstoneMap(deletedUrls, current[CLOUD_SYNC_KEYS.DELETED_URLS])) {
+    saveData[CLOUD_SYNC_KEYS.DELETED_URLS] = deletedUrls;
+  }
+  if (Object.keys(saveData).length > 0) {
+    await browserAPI.storage.local.set(saveData);
+  }
 
   const removeKeys = [];
   const removedUrls = [];
