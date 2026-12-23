@@ -544,5 +544,8 @@
   "sharePageHighlightsLabel": { "message": "Поделиться всеми выделениями этой страницы" },
   "shareSearchResultsLabel": { "message": "Поделиться подходящими выделениями из результатов поиска" },
   "shareFailedCopyPrompt": { "message": "Не удалось поделиться выделениями. Скопировать их вместо этого?" },
-  "copyHighlightsAction": { "message": "Копировать" }
+  "copyHighlightsAction": { "message": "Копировать" },
+  "feedbackSection": { "message": "Отправить отзыв" },
+  "openFeedbackForm": { "message": "Открыть форму" },
+  "feedbackHint": { "message": "Сообщите о проблеме или предложите идею, аккаунт не нужен. Версия Marks и браузер заполняются автоматически; ничего с ваших страниц и из выделений не отправляется." }
 }

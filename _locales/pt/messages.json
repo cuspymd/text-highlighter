@@ -544,5 +544,8 @@
   "sharePageHighlightsLabel": { "message": "Compartilhar todos os destaques desta página" },
   "shareSearchResultsLabel": { "message": "Compartilhar apenas os destaques correspondentes da pesquisa" },
   "shareFailedCopyPrompt": { "message": "Não foi possível compartilhar os destaques. Copiar em vez disso?" },
-  "copyHighlightsAction": { "message": "Copiar" }
+  "copyHighlightsAction": { "message": "Copiar" },
+  "feedbackSection": { "message": "Enviar feedback" },
+  "openFeedbackForm": { "message": "Abrir formulário" },
+  "feedbackHint": { "message": "Relate um problema ou sugira uma ideia, sem precisar de conta. A versão do Marks e o navegador já vêm preenchidos; nada das suas páginas ou destaques é enviado." }
 }
