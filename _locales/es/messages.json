@@ -544,5 +544,8 @@
   "sharePageHighlightsLabel": { "message": "Compartir todos los resaltados de esta página" },
   "shareSearchResultsLabel": { "message": "Compartir solo los resaltados coincidentes de la búsqueda" },
   "shareFailedCopyPrompt": { "message": "No se pudieron compartir los resaltados. ¿Copiarlos en su lugar?" },
-  "copyHighlightsAction": { "message": "Copiar" }
+  "copyHighlightsAction": { "message": "Copiar" },
+  "feedbackSection": { "message": "Enviar comentarios" },
+  "openFeedbackForm": { "message": "Abrir formulario" },
+  "feedbackHint": { "message": "Informa de un problema o sugiere una idea. No se envía nada de tus páginas ni resaltados." }
 }

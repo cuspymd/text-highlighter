@@ -52,6 +52,7 @@ export default {
       addListener: jest.fn(),
     },
     getPlatformInfo: jest.fn(() => Promise.resolve({ os: 'mac' })),
+    getManifest: jest.fn(() => ({ version: '2.17.0' })),
     getURL: jest.fn(path => `chrome-extension://test/${path}`),
     lastError: null,
   },

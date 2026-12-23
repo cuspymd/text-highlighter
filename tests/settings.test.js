@@ -1552,4 +1552,62 @@ describe('settings', () => {
       expect(turnOnButtons()).toHaveLength(0);
     });
   });
+
+  describe('Send Feedback', () => {
+    const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSciaqrCf7bZyUnByFfefTQNi0dtI2-DLeKjipDtF73KDp60BA/viewform';
+    const FIREFOX_ANDROID = 'Mozilla/5.0 (Android 14; Mobile; rv:162.0) Gecko/162.0 Firefox/162.0';
+    const realUserAgent = navigator.userAgent;
+
+    function useUserAgent(value) {
+      Object.defineProperty(window.navigator, 'userAgent', { value, configurable: true });
+    }
+
+    afterEach(() => {
+      useUserAgent(realUserAgent);
+    });
+
+    it('is the last section, and opens the form in a new tab', async () => {
+      await openSettings();
+
+      const sections = [...document.querySelectorAll('.settings-shell > section')];
+      expect(sections.at(-1).id).toBe('feedback-section');
+
+      const link = document.getElementById('feedback-link');
+      expect(link.target).toBe('_blank');
+      expect(link.rel).toBe('noopener');
+      expect(link.textContent).toBe('openFeedbackForm');
+    });
+
+    it('keeps its explanation in the help tip beside the title, as the other sections do', async () => {
+      await openSettings();
+
+      const tip = document.querySelector('#feedback-section .section-title-group .help-tip');
+      const bubble = tip.querySelector('.help-bubble');
+      expect(tip.getAttribute('aria-describedby')).toBe(bubble.id);
+      expect(bubble.getAttribute('role')).toBe('tooltip');
+      expect(bubble.textContent).toBe('feedbackHint');
+    });
+
+    it('fills in the Marks version and the browser, and nothing else', async () => {
+      useUserAgent(FIREFOX_ANDROID);
+      chrome.runtime.getManifest.mockReturnValueOnce({ version: '2.17.0' });
+      chrome.runtime.getPlatformInfo.mockResolvedValueOnce({ os: 'android' });
+      await openSettings();
+
+      expect(document.getElementById('feedback-link').href).toBe(
+        `${FORM}?usp=pp_url&entry.1980918190=2.17.0&entry.498184352=Firefox%20162%20%2F%20Android`,
+      );
+    });
+
+    it('still links to the form when the browser tells it nothing', async () => {
+      useUserAgent('unknown');
+      chrome.runtime.getManifest.mockImplementationOnce(() => { throw new Error('gone'); });
+      chrome.runtime.getPlatformInfo.mockRejectedValueOnce(new Error('gone'));
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      await openSettings();
+      warn.mockRestore();
+
+      expect(document.getElementById('feedback-link').href).toBe(FORM);
+    });
+  });
 });

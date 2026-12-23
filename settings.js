@@ -9,6 +9,7 @@ import { CLOUD_SYNC_USAGE_WARNING_RATIO } from './constants/cloud-sync-config.js
 import { STORAGE_KEYS } from './constants/storage-keys.js';
 import './content-scripts/site-core.js';
 import { setSiteDisabled } from './shared/disabled-sites.js';
+import { buildFeedbackUrl, describeBrowser } from './shared/feedback-link.js';
 
 const siteCore = window.TextHighlighterSiteCore;
 
@@ -1219,6 +1220,32 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
+  // --- Send Feedback ---
+  // The form gets the Marks version and the browser and nothing else. The
+  // link works without them too: the HTML already points at the bare form.
+  const feedbackLink = document.getElementById('feedback-link');
+
+  async function loadFeedbackLink() {
+    let version = '';
+    try {
+      version = browserAPI.runtime.getManifest().version || '';
+    } catch (error) {
+      console.warn('Could not read the extension version:', error);
+    }
+
+    let os;
+    try {
+      os = (await browserAPI.runtime.getPlatformInfo())?.os;
+    } catch (error) {
+      // describeBrowser falls back to the user agent for the system.
+    }
+
+    feedbackLink.href = buildFeedbackUrl({
+      version,
+      browser: describeBrowser(navigator.userAgent, os),
+    });
+  }
+
   // --- Init ---
   if (!browserAPI.commands) {
     document.getElementById('shortcuts-section').style.display = 'none';
@@ -1229,7 +1256,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadDisabledSites(),
     loadCustomColors(),
     loadShortcuts(),
-    loadCloudSyncStatus()
+    loadCloudSyncStatus(),
+    loadFeedbackLink()
   ]);
 
   window.addEventListener('focus', async () => {

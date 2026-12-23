@@ -550,5 +550,8 @@
   "sharePageHighlightsLabel": { "message": "Share all highlights from this page" },
   "shareSearchResultsLabel": { "message": "Share matching highlights from these search results" },
   "shareFailedCopyPrompt": { "message": "Couldn't share the highlights. Copy them instead?" },
-  "copyHighlightsAction": { "message": "Copy" }
+  "copyHighlightsAction": { "message": "Copy" },
+  "feedbackSection": { "message": "Send Feedback" },
+  "openFeedbackForm": { "message": "Open Form" },
+  "feedbackHint": { "message": "Report a problem or suggest an idea. Nothing from your pages or highlights is sent." }
 }

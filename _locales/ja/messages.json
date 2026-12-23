@@ -544,5 +544,8 @@
   "sharePageHighlightsLabel": { "message": "このページのすべてのハイライトを共有" },
   "shareSearchResultsLabel": { "message": "検索結果に一致するハイライトのみを共有" },
   "shareFailedCopyPrompt": { "message": "ハイライトを共有できませんでした。代わりにコピーしますか？" },
-  "copyHighlightsAction": { "message": "コピー" }
+  "copyHighlightsAction": { "message": "コピー" },
+  "feedbackSection": { "message": "フィードバックを送る" },
+  "openFeedbackForm": { "message": "フォームを開く" },
+  "feedbackHint": { "message": "問題の報告やアイデアの提案ができます。ページやハイライトの内容は送信されません。" }
 }

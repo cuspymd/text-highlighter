@@ -544,5 +544,8 @@
   "sharePageHighlightsLabel": { "message": "分享此页面的所有高亮" },
   "shareSearchResultsLabel": { "message": "仅分享搜索结果中匹配的高亮" },
   "shareFailedCopyPrompt": { "message": "无法分享高亮。要改为复制吗？" },
-  "copyHighlightsAction": { "message": "复制" }
+  "copyHighlightsAction": { "message": "复制" },
+  "feedbackSection": { "message": "发送反馈" },
+  "openFeedbackForm": { "message": "打开表单" },
+  "feedbackHint": { "message": "报告问题或提出建议。不会发送你的页面或高亮内容。" }
 }

@@ -559,5 +559,8 @@
   "sharePageHighlightsLabel": { "message": "Alle Markierungen dieser Seite teilen" },
   "shareSearchResultsLabel": { "message": "Passende Markierungen aus diesen Suchergebnissen teilen" },
   "shareFailedCopyPrompt": { "message": "Die Markierungen konnten nicht geteilt werden. Stattdessen kopieren?" },
-  "copyHighlightsAction": { "message": "Kopieren" }
+  "copyHighlightsAction": { "message": "Kopieren" },
+  "feedbackSection": { "message": "Feedback senden" },
+  "openFeedbackForm": { "message": "Formular öffnen" },
+  "feedbackHint": { "message": "Melde ein Problem oder schlage eine Idee vor. Nichts von deinen Seiten oder Markierungen wird gesendet." }
 }
