@@ -1578,6 +1578,16 @@ describe('settings', () => {
       expect(link.textContent).toBe('openFeedbackForm');
     });
 
+    it('keeps its explanation in the help tip beside the title, as the other sections do', async () => {
+      await openSettings();
+
+      const tip = document.querySelector('#feedback-section .section-title-group .help-tip');
+      const bubble = tip.querySelector('.help-bubble');
+      expect(tip.getAttribute('aria-describedby')).toBe(bubble.id);
+      expect(bubble.getAttribute('role')).toBe('tooltip');
+      expect(bubble.textContent).toBe('feedbackHint');
+    });
+
     it('fills in the Marks version and the browser, and nothing else', async () => {
       useUserAgent(FIREFOX_ANDROID);
       chrome.runtime.getManifest.mockReturnValueOnce({ version: '2.17.0' });
