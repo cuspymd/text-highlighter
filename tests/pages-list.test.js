@@ -1278,4 +1278,354 @@ describe('pages-list', () => {
       expect(menu.hidden).toBe(true);
     });
   });
+
+  // ===================================================================
+  // By site
+  // ===================================================================
+
+  describe('by site', () => {
+    const WWW = {
+      url: 'https://www.example.com/www',
+      title: 'Www page',
+      lastUpdated: '2026-02-01T00:00:00.000Z',
+      highlightCount: 1,
+      highlights: [{ groupId: 'd1', text: 'www line', color: '#ffd54f', spans: [{ position: 1 }] }],
+    };
+    const MOBILE = {
+      url: 'https://m.blog.test/post',
+      title: 'Blog post',
+      lastUpdated: '2026-03-01T00:00:00.000Z',
+      highlightCount: 1,
+      highlights: [{ groupId: 'c1', text: 'blog line', color: '#ffd54f', spans: [{ position: 1 }] }],
+    };
+    const LOCAL = {
+      url: 'file:///home/me/notes.html',
+      title: 'Notes',
+      lastUpdated: '2025-12-01T00:00:00.000Z',
+      highlightCount: 1,
+      highlights: [{ groupId: 'e1', text: 'local line', color: '#ffd54f', spans: [{ position: 1 }] }],
+    };
+
+    const defaultLocalGet = (keys, callback) => {
+      const result = {};
+      if (callback) callback(result);
+      return Promise.resolve(result);
+    };
+
+    function savedView(value) {
+      chrome.storage.local.get.mockImplementation((keys, callback) => {
+        const result = { pagesListView: value };
+        if (callback) callback(result);
+        return Promise.resolve(result);
+      });
+    }
+
+    beforeEach(() => {
+      // Show substitutions, so a count or a site name in a message is visible.
+      chrome.i18n.getMessage.mockImplementation((key, subs) =>
+        (subs ? `${key}:${[].concat(subs).join(',')}` : key));
+      respondToBackground(message => (message.action === 'getAllHighlightedPages'
+        ? { success: true, pages: [OLDER, NEWER, WWW, MOBILE] }
+        : { success: true }));
+    });
+
+    afterEach(() => {
+      chrome.storage.local.get.mockImplementation(defaultLocalGet);
+    });
+
+    function siteItems() {
+      return [...document.querySelectorAll('.site-item')];
+    }
+
+    function renderedSites() {
+      return siteItems().map(item => item.dataset.site);
+    }
+
+    function siteFor(site) {
+      return siteItems().find(item => item.dataset.site === site);
+    }
+
+    function isSiteOpen(site) {
+      return siteFor(site).querySelector('.site-toggle').getAttribute('aria-expanded') === 'true';
+    }
+
+    function urlsIn(site) {
+      return [...siteFor(site).querySelectorAll('.page-item')].map(item => item.dataset.url);
+    }
+
+    async function openBySite() {
+      await openPagesList();
+      document.getElementById('view-mode-btn').click();
+      await flush();
+    }
+
+    function viewModeButton() {
+      return document.getElementById('view-mode-btn');
+    }
+
+    it('starts by page, with the group-by-site button in the toolbar and not pressed', async () => {
+      await openPagesList();
+
+      const button = viewModeButton();
+      expect(button.closest('.action-buttons')).not.toBeNull();
+      expect(button.previousElementSibling.id).toBe('sort-btn');
+      expect(button.getAttribute('aria-pressed')).toBe('false');
+      expect(button.title).toBe('groupBySiteLabel');
+      expect(button.getAttribute('aria-label')).toBe('groupBySiteLabel');
+      expect(siteItems()).toHaveLength(0);
+      expect(renderedUrls()).toEqual([NEWER.url, MOBILE.url, WWW.url, OLDER.url]);
+    });
+
+    it('draws one row per site, newest site first, folding www. and m. into the site', async () => {
+      await openBySite();
+
+      expect(viewModeButton().getAttribute('aria-pressed')).toBe('true');
+      expect(renderedSites()).toEqual(['example.com', 'blog.test']);
+      expect(siteFor('example.com').querySelector('.site-title').textContent).toBe('example.com');
+      expect(siteFor('example.com').querySelector('.site-count').textContent).toBe('siteGroupCounts:3,4');
+      expect(siteFor('blog.test').querySelector('.site-count').textContent).toBe('siteGroupCounts:1,1');
+    });
+
+    it('keeps sites closed until opened, then lists their pages newest first', async () => {
+      await openBySite();
+
+      expect(pageItems()).toHaveLength(0);
+      expect(isSiteOpen('example.com')).toBe(false);
+
+      siteFor('example.com').querySelector('.site-toggle').click();
+
+      expect(isSiteOpen('example.com')).toBe(true);
+      expect(urlsIn('example.com')).toEqual([NEWER.url, WWW.url, OLDER.url]);
+      expect(siteFor('example.com').querySelector('.site-toggle').getAttribute('aria-label')).toBe('hideSitePages');
+
+      siteFor('example.com').querySelector('.site-title').click();
+
+      expect(isSiteOpen('example.com')).toBe(false);
+      expect(pageItems()).toHaveLength(0);
+    });
+
+    it('remembers the view on this device and opens in it next time', async () => {
+      await openBySite();
+
+      expect(chrome.storage.local.set).toHaveBeenCalledWith({ pagesListView: 'sites' });
+
+      savedView('sites');
+      document.body.innerHTML = PAGES_LIST_BODY;
+      await openPagesList();
+
+      expect(viewModeButton().getAttribute('aria-pressed')).toBe('true');
+      expect(renderedSites()).toEqual(['example.com', 'blog.test']);
+    });
+
+    it('treats a stored value it does not know as by page', async () => {
+      savedView('bogus');
+      await openPagesList();
+
+      expect(siteItems()).toHaveLength(0);
+      expect(pageItems()).toHaveLength(4);
+    });
+
+    it('shows the view on screen in the button\'s icon', async () => {
+      await openPagesList();
+      const pageIcon = viewModeButton().querySelector('path').getAttribute('d');
+
+      viewModeButton().click();
+      await flush();
+
+      const siteIcon = viewModeButton().querySelector('path').getAttribute('d');
+      expect(siteIcon).not.toBe(pageIcon);
+      expect(viewModeButton().querySelector('svg').getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('goes back to the page list on a second press', async () => {
+      await openBySite();
+      viewModeButton().click();
+      await flush();
+
+      expect(siteItems()).toHaveLength(0);
+      expect(renderedUrls()).toEqual([NEWER.url, MOBILE.url, WWW.url, OLDER.url]);
+      expect(chrome.storage.local.set).toHaveBeenLastCalledWith({ pagesListView: 'pages' });
+      expect(viewModeButton().getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('follows the sort button for sites and their pages', async () => {
+      await openBySite();
+      document.getElementById('sort-btn').click();
+      siteFor('example.com').querySelector('.site-toggle').click();
+
+      expect(renderedSites()).toEqual(['example.com', 'blog.test']);
+      expect(urlsIn('example.com')).toEqual([OLDER.url, WWW.url, NEWER.url]);
+
+      respondToBackground(() => ({ success: true, pages: [NEWER, MOBILE] }));
+      document.getElementById('refresh-btn').click();
+      await flush();
+
+      // Oldest first, blog.test's only page is older than example.com's.
+      expect(renderedSites()).toEqual(['blog.test', 'example.com']);
+    });
+
+    it('shows only sites with matching pages during a search, opened', async () => {
+      await openBySite();
+      typeSearch('www line');
+
+      expect(renderedSites()).toEqual(['example.com']);
+      expect(isSiteOpen('example.com')).toBe(true);
+      expect(urlsIn('example.com')).toEqual([WWW.url]);
+      expect(siteFor('example.com').querySelector('.site-count').textContent).toBe('siteGroupCounts:1,1');
+      expect(isExpanded(itemFor(WWW.url))).toBe(true);
+
+      typeSearch('');
+
+      expect(renderedSites()).toEqual(['example.com', 'blog.test']);
+      expect(isSiteOpen('example.com')).toBe(false);
+    });
+
+    it('keeps a site the user closed closed while the search stays the same', async () => {
+      await openBySite();
+      typeSearch('line');
+      siteFor('blog.test').querySelector('.site-toggle').click();
+
+      const listener = chrome.runtime.onMessage.addListener.mock.calls.at(-1)[0];
+      listener({ action: 'refreshPagesList' });
+      await flush();
+
+      expect(isSiteOpen('blog.test')).toBe(false);
+      expect(isSiteOpen('example.com')).toBe(true);
+    });
+
+    it('keeps an opened site open when the list reloads', async () => {
+      await openBySite();
+      siteFor('blog.test').querySelector('.site-toggle').click();
+
+      const listener = chrome.runtime.onMessage.addListener.mock.calls.at(-1)[0];
+      listener({ action: 'refreshPagesList' });
+      await flush();
+
+      expect(isSiteOpen('blog.test')).toBe(true);
+      expect(isSiteOpen('example.com')).toBe(false);
+    });
+
+    it('expands every site and page at once, then closes every site', async () => {
+      await openBySite();
+      const expandAll = document.getElementById('expand-all-btn');
+      expect(expandAll.disabled).toBe(false);
+
+      expandAll.click();
+      expect(siteItems().every(item => isSiteOpen(item.dataset.site))).toBe(true);
+      expect(pageItems()).toHaveLength(4);
+      expect(pageItems().every(isExpanded)).toBe(true);
+      expect(expandAll.getAttribute('aria-pressed')).toBe('true');
+
+      expandAll.click();
+      expect(siteItems().some(item => isSiteOpen(item.dataset.site))).toBe(false);
+      expect(pageItems()).toHaveLength(0);
+      expect(expandAll.getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('does not count a closed site as expanded', async () => {
+      await openBySite();
+      siteFor('blog.test').querySelector('.site-toggle').click();
+      itemFor(MOBILE.url).querySelector('.btn-details').click();
+
+      expect(document.getElementById('expand-all-btn').getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('copies every page of a site as Markdown, in list order', async () => {
+      await openBySite();
+      const copySite = siteFor('example.com').querySelector('.copy-site-btn');
+      expect(copySite.title).toBe('copySiteHighlightsLabel');
+
+      copySite.click();
+      await flush();
+
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith([
+        '## [Newer notes](https://example.com/newer)\n\n> a quotable line',
+        '## [Www page](https://www.example.com/www)\n\n> www line',
+        '## [Older article](https://example.com/older)\n\n> first sentence\n\n> second sentence',
+      ].join('\n\n---\n\n'));
+      expect(document.getElementById('copy-status').textContent).toBe('copySiteHighlightsSuccess:4');
+    });
+
+    it('deletes every page of a site after a confirmation that names it', async () => {
+      await openBySite();
+      siteFor('example.com').querySelector('.btn-delete-site').click();
+      await flush();
+
+      expect(alertText()).toBe('confirmDeleteSite:3,example.com');
+      await confirmModal(true);
+      await flush();
+
+      expect(backgroundMessages('clearAllHighlights').map(([message]) => message.url))
+        .toEqual([NEWER.url, WWW.url, OLDER.url]);
+      expect(backgroundMessages('clearAllHighlights').every(([message]) => message.notifyRefresh === false))
+        .toBe(true);
+      // Reloaded once, after the last page.
+      expect(backgroundMessages('getAllHighlightedPages')).toHaveLength(2);
+    });
+
+    it('deletes nothing when the site confirmation is cancelled', async () => {
+      await openBySite();
+      siteFor('example.com').querySelector('.btn-delete-site').click();
+      await confirmModal(false);
+
+      expect(backgroundMessages('clearAllHighlights')).toHaveLength(0);
+    });
+
+    it('deletes only the pages a search shows under the site', async () => {
+      await openBySite();
+      typeSearch('sentence');
+      siteFor('example.com').querySelector('.btn-delete-site').click();
+      await flush();
+
+      expect(alertText()).toBe('confirmDeleteSite:1,example.com');
+      await confirmModal(true);
+      await flush();
+
+      expect(backgroundMessages('clearAllHighlights').map(([message]) => message.url)).toEqual([OLDER.url]);
+    });
+
+    it('keeps going through the other pages when one delete fails', async () => {
+      respondToBackground(message => {
+        if (message.action === 'getAllHighlightedPages') return { success: true, pages: [OLDER, NEWER, WWW, MOBILE] };
+        return message.url === NEWER.url ? { success: false } : { success: true };
+      });
+      await openBySite();
+      siteFor('example.com').querySelector('.btn-delete-site').click();
+      await confirmModal(true);
+      await flush();
+
+      expect(backgroundMessages('clearAllHighlights')).toHaveLength(3);
+      expect(backgroundMessages('getAllHighlightedPages')).toHaveLength(2);
+    });
+
+    it('puts local files in one group under its own name', async () => {
+      respondToBackground(() => ({ success: true, pages: [NEWER, LOCAL] }));
+      await openBySite();
+
+      const local = siteItems().find(item => item.dataset.site === 'file:');
+      expect(local.querySelector('.site-title').textContent).toBe('siteGroupLocalFiles');
+    });
+
+    it('shares a site on a phone, titled with the site name', async () => {
+      chrome.runtime.getPlatformInfo.mockImplementation(() => Promise.resolve({ os: 'android' }));
+      const share = jest.fn().mockResolvedValue(undefined);
+      Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+      try {
+        await openBySite();
+        const copySite = siteFor('blog.test').querySelector('.copy-site-btn');
+        expect(copySite.title).toBe('shareSiteHighlightsLabel');
+
+        copySite.click();
+        await flush();
+
+        expect(share).toHaveBeenCalledWith({
+          title: 'blog.test',
+          text: '## [Blog post](https://m.blog.test/post)\n\n> blog line',
+        });
+        expect(navigator.clipboard.writeText).not.toHaveBeenCalled();
+      } finally {
+        delete navigator.share;
+      }
+    });
+  });
 });

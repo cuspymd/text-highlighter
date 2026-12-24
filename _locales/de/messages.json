@@ -562,5 +562,16 @@
   "copyHighlightsAction": { "message": "Kopieren" },
   "feedbackSection": { "message": "Feedback senden" },
   "openFeedbackForm": { "message": "Formular öffnen" },
-  "feedbackHint": { "message": "Melde ein Problem oder schlage eine Idee vor. Nichts von deinen Seiten oder Markierungen wird gesendet." }
+  "feedbackHint": { "message": "Melde ein Problem oder schlage eine Idee vor. Nichts von deinen Seiten oder Markierungen wird gesendet." },
+  "groupBySiteLabel": { "message": "Nach Website gruppieren" },
+  "showSitePages": { "message": "Seiten anzeigen" },
+  "hideSitePages": { "message": "Seiten ausblenden" },
+  "siteGroupCounts": { "message": "$1 Seiten · $2 Markierungen" },
+  "siteGroupLocalFiles": { "message": "Lokale Dateien" },
+  "siteGroupOther": { "message": "Andere Seiten" },
+  "copySiteHighlightsLabel": { "message": "Alle Markierungen dieser Website kopieren" },
+  "shareSiteHighlightsLabel": { "message": "Alle Markierungen dieser Website teilen" },
+  "copySiteHighlightsSuccess": { "message": "Kopierte Markierungen von dieser Website: $1" },
+  "deleteSite": { "message": "Diese Website löschen" },
+  "confirmDeleteSite": { "message": "Alle Markierungen auf $1 Seiten von $2 löschen?" }
 }

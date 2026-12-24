@@ -12,6 +12,9 @@ export const STORAGE_KEYS = {
   // not in the sync service's key lists or the cloud upload, and the content
   // scripts read it under the same name from content-scripts/site-core.js.
   DISABLED_SITES: 'disabledSites',
+  // How the pages list is drawn: 'pages' or 'sites'. Kept on this device only,
+  // like DISABLED_SITES.
+  PAGES_LIST_VIEW: 'pagesListView',
 };
 
 export const SYNC_KEYS = {

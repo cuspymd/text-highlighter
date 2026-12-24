@@ -547,5 +547,16 @@
   "copyHighlightsAction": { "message": "コピー" },
   "feedbackSection": { "message": "フィードバックを送る" },
   "openFeedbackForm": { "message": "フォームを開く" },
-  "feedbackHint": { "message": "問題の報告やアイデアの提案ができます。ページやハイライトの内容は送信されません。" }
+  "feedbackHint": { "message": "問題の報告やアイデアの提案ができます。ページやハイライトの内容は送信されません。" },
+  "groupBySiteLabel": { "message": "サイト別にまとめて表示" },
+  "showSitePages": { "message": "ページを表示" },
+  "hideSitePages": { "message": "ページを隠す" },
+  "siteGroupCounts": { "message": "$1ページ · ハイライト$2件" },
+  "siteGroupLocalFiles": { "message": "ローカルファイル" },
+  "siteGroupOther": { "message": "その他のページ" },
+  "copySiteHighlightsLabel": { "message": "このサイトのすべてのハイライトをコピー" },
+  "shareSiteHighlightsLabel": { "message": "このサイトのすべてのハイライトを共有" },
+  "copySiteHighlightsSuccess": { "message": "このサイトのハイライト$1件をコピーしました。" },
+  "deleteSite": { "message": "このサイトを削除" },
+  "confirmDeleteSite": { "message": "$2の$1ページにあるハイライトをすべて削除してよろしいですか？" }
 }

@@ -547,5 +547,16 @@
   "copyHighlightsAction": { "message": "Copiar" },
   "feedbackSection": { "message": "Enviar feedback" },
   "openFeedbackForm": { "message": "Abrir formulário" },
-  "feedbackHint": { "message": "Relate um problema ou sugira uma ideia. Nada das suas páginas ou destaques é enviado." }
+  "feedbackHint": { "message": "Relate um problema ou sugira uma ideia. Nada das suas páginas ou destaques é enviado." },
+  "groupBySiteLabel": { "message": "Agrupar por site" },
+  "showSitePages": { "message": "Mostrar páginas" },
+  "hideSitePages": { "message": "Ocultar páginas" },
+  "siteGroupCounts": { "message": "$1 páginas · $2 destaques" },
+  "siteGroupLocalFiles": { "message": "Arquivos locais" },
+  "siteGroupOther": { "message": "Outras páginas" },
+  "copySiteHighlightsLabel": { "message": "Copiar todos os destaques deste site" },
+  "shareSiteHighlightsLabel": { "message": "Compartilhar todos os destaques deste site" },
+  "copySiteHighlightsSuccess": { "message": "$1 destaques deste site foram copiados." },
+  "deleteSite": { "message": "Excluir este site" },
+  "confirmDeleteSite": { "message": "Excluir todos os destaques de $1 páginas de $2?" }
 }

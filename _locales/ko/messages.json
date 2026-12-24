@@ -547,5 +547,16 @@
   "copyHighlightsAction": { "message": "복사" },
   "feedbackSection": { "message": "의견 보내기" },
   "openFeedbackForm": { "message": "폼 열기" },
-  "feedbackHint": { "message": "문제를 알리거나 아이디어를 제안해 주세요. 페이지나 하이라이트 내용은 보내지 않아요." }
+  "feedbackHint": { "message": "문제를 알리거나 아이디어를 제안해 주세요. 페이지나 하이라이트 내용은 보내지 않아요." },
+  "groupBySiteLabel": { "message": "사이트별로 묶어 보기" },
+  "showSitePages": { "message": "페이지 보기" },
+  "hideSitePages": { "message": "페이지 접기" },
+  "siteGroupCounts": { "message": "페이지 $1개 · 하이라이트 $2개" },
+  "siteGroupLocalFiles": { "message": "로컬 파일" },
+  "siteGroupOther": { "message": "기타 페이지" },
+  "copySiteHighlightsLabel": { "message": "이 사이트의 모든 하이라이트 복사" },
+  "shareSiteHighlightsLabel": { "message": "이 사이트의 모든 하이라이트 공유" },
+  "copySiteHighlightsSuccess": { "message": "이 사이트의 하이라이트 $1개를 복사했습니다." },
+  "deleteSite": { "message": "이 사이트 삭제" },
+  "confirmDeleteSite": { "message": "$2의 페이지 $1개에 있는 하이라이트를 모두 삭제하시겠습니까?" }
 }

@@ -547,5 +547,16 @@
   "copyHighlightsAction": { "message": "Копировать" },
   "feedbackSection": { "message": "Отправить отзыв" },
   "openFeedbackForm": { "message": "Открыть форму" },
-  "feedbackHint": { "message": "Сообщите о проблеме или предложите идею. Ничего с ваших страниц и из выделений не отправляется." }
+  "feedbackHint": { "message": "Сообщите о проблеме или предложите идею. Ничего с ваших страниц и из выделений не отправляется." },
+  "groupBySiteLabel": { "message": "Группировать по сайтам" },
+  "showSitePages": { "message": "Показать страницы" },
+  "hideSitePages": { "message": "Скрыть страницы" },
+  "siteGroupCounts": { "message": "Страниц: $1 · Выделений: $2" },
+  "siteGroupLocalFiles": { "message": "Локальные файлы" },
+  "siteGroupOther": { "message": "Другие страницы" },
+  "copySiteHighlightsLabel": { "message": "Копировать все выделения этого сайта" },
+  "shareSiteHighlightsLabel": { "message": "Поделиться всеми выделениями этого сайта" },
+  "copySiteHighlightsSuccess": { "message": "Скопировано выделений с этого сайта: $1." },
+  "deleteSite": { "message": "Удалить этот сайт" },
+  "confirmDeleteSite": { "message": "Удалить все выделения на страницах сайта $2 (страниц: $1)?" }
 }
