@@ -1,5 +1,6 @@
 import { jest } from '@jest/globals';
 import chrome from '../mocks/chrome.js';
+import { generateSyncCode } from '../shared/crypto-utils.js';
 import {
   loadPageScript,
   readPageBody,
@@ -1476,6 +1477,153 @@ describe('settings', () => {
 
         expect(byId('cloud-sync-usage').dataset.level).toBe('normal');
         expect(byId('cloud-sync-usage-warning').hidden).toBe(true);
+      });
+    });
+
+    describe('connecting a phone with a QR code', () => {
+      // A real code: the QR code is only drawn for one.
+      const REAL_CODE = generateSyncCode();
+      const CHECK = REAL_CODE.slice(0, 4);
+
+      afterEach(() => {
+        jest.useRealTimers();
+        window.history.replaceState(null, '', '/');
+      });
+
+      it('shows the QR code with the check characters on request', async () => {
+        respondToBackground({ getCloudSyncStatus: connected({ code: REAL_CODE }) });
+        await openSettings();
+        expect(byId('cloud-sync-qr-panel').hidden).toBe(true);
+
+        byId('cloud-sync-qr-btn').click();
+
+        expect(byId('cloud-sync-qr-panel').hidden).toBe(false);
+        expect(byId('cloud-sync-qr-btn').hidden).toBe(true);
+        expect(byId('cloud-sync-qr-image').querySelector('svg path')).not.toBeNull();
+        expect(byId('cloud-sync-qr-check').textContent).toBe(CHECK);
+        byId('cloud-sync-qr-hide-btn').click();
+      });
+
+      it('takes the QR code down after a minute', async () => {
+        respondToBackground({ getCloudSyncStatus: connected({ code: REAL_CODE }) });
+        await openSettings();
+        jest.useFakeTimers();
+
+        byId('cloud-sync-qr-btn').click();
+        jest.advanceTimersByTime(59_000);
+        expect(byId('cloud-sync-qr-panel').hidden).toBe(false);
+        expect(chrome.i18n.getMessage).toHaveBeenCalledWith('cloudSyncQrCountdown', ['1']);
+
+        jest.advanceTimersByTime(1_000);
+        expect(byId('cloud-sync-qr-panel').hidden).toBe(true);
+        expect(byId('cloud-sync-qr-image').childElementCount).toBe(0);
+        expect(byId('cloud-sync-qr-check').textContent).toBe('');
+      });
+
+      it('takes the QR code down on Hide', async () => {
+        respondToBackground({ getCloudSyncStatus: connected({ code: REAL_CODE }) });
+        await openSettings();
+
+        byId('cloud-sync-qr-btn').click();
+        byId('cloud-sync-qr-hide-btn').click();
+
+        expect(byId('cloud-sync-qr-panel').hidden).toBe(true);
+        expect(byId('cloud-sync-qr-image').childElementCount).toBe(0);
+      });
+
+      it('takes the QR code down when the code is forgotten', async () => {
+        respondToBackground({ getCloudSyncStatus: connected({ code: REAL_CODE }) });
+        await openSettings();
+        byId('cloud-sync-qr-btn').click();
+
+        respondToBackground({ getCloudSyncStatus: { success: true, code: null } });
+        byId('cloud-sync-reset-btn').click();
+        await confirmModal(true);
+
+        expect(byId('cloud-sync-qr-panel').hidden).toBe(true);
+        expect(byId('cloud-sync-qr-image').childElementCount).toBe(0);
+      });
+
+      describe('on the phone, after the scan', () => {
+        async function openFromScan(statusOverrides = {}, takeResponse = { success: true, code: REAL_CODE }) {
+          window.history.replaceState(null, '', '/settings.html?pair=1');
+          respondToBackground({
+            getCloudSyncStatus: { success: true, code: null, ...statusOverrides },
+            takeSyncPairRequest: takeResponse,
+            pairCloudSync: { success: true },
+          });
+          const opened = openSettings();
+          await flush();
+          return opened;
+        }
+
+        it('asks with the check characters, then pairs', async () => {
+          const opened = openFromScan();
+          await flush();
+
+          expect(chrome.i18n.getMessage).toHaveBeenCalledWith('cloudSyncPairLinkConfirm', [CHECK]);
+          expect(backgroundMessages('pairCloudSync')).toHaveLength(0);
+          expect(window.location.search).toBe('');
+
+          await confirmModal(true);
+          expect(lastMessage('pairCloudSync')).toEqual({ action: 'pairCloudSync', code: REAL_CODE });
+          expect(alertText()).toBe('cloudSyncPairLinkDone');
+          document.querySelector('.modal-confirm').click();
+          await opened;
+        });
+
+        it('pairs nothing when the person cancels', async () => {
+          const opened = openFromScan();
+          await flush();
+
+          await confirmModal(false);
+          await opened;
+
+          expect(backgroundMessages('pairCloudSync')).toHaveLength(0);
+        });
+
+        it('asks again, as a danger, before replacing another code', async () => {
+          const otherCode = generateSyncCode();
+          const opened = openFromScan({ code: otherCode, enabled: true });
+          await flush();
+
+          await confirmModal(true);
+          expect(chrome.i18n.getMessage).toHaveBeenCalledWith(
+            'cloudSyncPairLinkReplace', [otherCode.slice(0, 4), CHECK]);
+          expect(document.querySelector('.modal-confirm').classList.contains('modal-danger')).toBe(true);
+          expect(backgroundMessages('pairCloudSync')).toHaveLength(0);
+
+          await confirmModal(false);
+          await opened;
+          expect(backgroundMessages('pairCloudSync')).toHaveLength(0);
+        });
+
+        it('says so when this device already syncs with that code', async () => {
+          const opened = openFromScan({ code: REAL_CODE, enabled: true });
+          await flush();
+
+          expect(alertText()).toBe('cloudSyncPairLinkAlready');
+          document.querySelector('.modal-confirm').click();
+          await opened;
+          expect(backgroundMessages('pairCloudSync')).toHaveLength(0);
+        });
+
+        it('says so when the request has expired', async () => {
+          const opened = openFromScan({}, { success: true, code: null });
+          await flush();
+
+          expect(alertText()).toBe('cloudSyncPairLinkExpired');
+          document.querySelector('.modal-confirm').click();
+          await opened;
+          expect(backgroundMessages('pairCloudSync')).toHaveLength(0);
+        });
+
+        it('asks nothing when the page was not opened by a scan', async () => {
+          respondToBackground({ getCloudSyncStatus: connected() });
+          await openSettings();
+
+          expect(backgroundMessages('takeSyncPairRequest')).toHaveLength(0);
+        });
       });
     });
   });

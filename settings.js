@@ -10,6 +10,10 @@ import { STORAGE_KEYS } from './constants/storage-keys.js';
 import './content-scripts/site-core.js';
 import { setSiteDisabled } from './shared/disabled-sites.js';
 import { buildFeedbackUrl, describeBrowser } from './shared/feedback-link.js';
+import { normalizeSyncCode } from './shared/crypto-utils.js';
+import { buildSyncPairLink, splitSyncPairLink, syncCodeCheckString } from './shared/sync-pair-link.js';
+import { createQrSvg, encodeQr } from './shared/qr-svg.js';
+import { SYNC_PAIR_QR_DISPLAY_SECONDS } from './constants/cloud-sync-config.js';
 
 const siteCore = window.TextHighlighterSiteCore;
 
@@ -1094,6 +1098,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   function renderCloudSyncView(status) {
     if (currentSyncCode !== status.code) {
       isSyncCodeVisible = false;
+      // The QR code is the old code's: it must not outlive it on screen.
+      hideSyncPairQr();
     }
     currentSyncCode = status.code;
 
@@ -1204,6 +1210,135 @@ document.addEventListener('DOMContentLoaded', async () => {
     await loadCloudSyncStatus();
   });
 
+  // --- Connect a phone with a QR code ---
+  // The QR code is the sync code itself, readable by any camera pointed at the
+  // screen, so it shows only on request and comes down again after
+  // SYNC_PAIR_QR_DISPLAY_SECONDS, when the page is hidden, or when the code
+  // changes. The phone side is content-scripts/sync-pair-link.js and
+  // background/sync-pair.js, then handleScannedPairLink below on the phone.
+  const cloudSyncQrBtn = document.getElementById('cloud-sync-qr-btn');
+  const cloudSyncQrPanel = document.getElementById('cloud-sync-qr-panel');
+  const cloudSyncQrImage = document.getElementById('cloud-sync-qr-image');
+  const cloudSyncQrCheck = document.getElementById('cloud-sync-qr-check');
+  const cloudSyncQrCountdown = document.getElementById('cloud-sync-qr-countdown');
+  const cloudSyncQrHideBtn = document.getElementById('cloud-sync-qr-hide-btn');
+  let syncPairQrTimer = null;
+
+  function renderSyncPairQrCountdown(secondsLeft) {
+    cloudSyncQrCountdown.textContent =
+      browserAPI.i18n.getMessage('cloudSyncQrCountdown', [String(secondsLeft)]) ||
+      `This QR code disappears in ${secondsLeft} s.`;
+  }
+
+  function hideSyncPairQr() {
+    if (syncPairQrTimer) {
+      clearInterval(syncPairQrTimer);
+      syncPairQrTimer = null;
+    }
+    cloudSyncQrImage.replaceChildren();
+    cloudSyncQrCheck.textContent = '';
+    cloudSyncQrPanel.hidden = true;
+    cloudSyncQrBtn.hidden = false;
+  }
+
+  function showSyncPairQr() {
+    const link = buildSyncPairLink(currentSyncCode || '');
+    if (!link) {
+      showAlertModal(browserAPI.i18n.getMessage('cloudSyncInvalidCode') || "That sync code doesn't look right.");
+      return;
+    }
+
+    const { address, code } = splitSyncPairLink(link);
+    const qr = encodeQr({ bytes: address, alphanumeric: code });
+    cloudSyncQrImage.replaceChildren(createQrSvg(qr, {
+      label: browserAPI.i18n.getMessage('cloudSyncQrImageLabel') || 'QR code with this sync code',
+    }));
+    cloudSyncQrCheck.textContent = syncCodeCheckString(currentSyncCode);
+    cloudSyncQrPanel.hidden = false;
+    cloudSyncQrBtn.hidden = true;
+
+    let secondsLeft = SYNC_PAIR_QR_DISPLAY_SECONDS;
+    renderSyncPairQrCountdown(secondsLeft);
+    syncPairQrTimer = setInterval(() => {
+      secondsLeft -= 1;
+      if (secondsLeft <= 0) {
+        hideSyncPairQr();
+      } else {
+        renderSyncPairQrCountdown(secondsLeft);
+      }
+    }, 1000);
+  }
+
+  cloudSyncQrBtn.addEventListener('click', showSyncPairQr);
+  cloudSyncQrHideBtn.addEventListener('click', hideSyncPairQr);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') hideSyncPairQr();
+  });
+
+  // The phone side: a scanned pair link opened this page with ?pair=1, and the
+  // background holds the code until this page asks for it. Pairing waits for the
+  // person, who compares the check characters with the computer's screen - a QR
+  // code from someone else would connect this device to their cloud copy.
+  async function handleScannedPairLink() {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has('pair')) return;
+    // Out of the address bar, so a reload does not ask again.
+    window.history.replaceState(null, '', window.location.pathname);
+
+    const request = await sendToBackground({ action: 'takeSyncPairRequest' });
+    if (!request || !request.success) return;
+
+    document.getElementById('cloud-sync-section').scrollIntoView?.({ block: 'start' });
+
+    if (!request.code) {
+      await showAlertModal(
+        browserAPI.i18n.getMessage('cloudSyncPairLinkExpired') ||
+        'This connection request has expired. Show the QR code again on the other device and scan it.'
+      );
+      return;
+    }
+
+    const newCode = normalizeSyncCode(request.code);
+    const newCheck = syncCodeCheckString(newCode);
+    const storedCode = normalizeSyncCode(currentSyncCode || '');
+
+    if (storedCode && storedCode === newCode && cloudSyncToggle.checked) {
+      await showAlertModal(
+        browserAPI.i18n.getMessage('cloudSyncPairLinkAlready') ||
+        'This device is already connected to this sync code.'
+      );
+      return;
+    }
+
+    const confirmed = await showConfirmModal(
+      browserAPI.i18n.getMessage('cloudSyncPairLinkConfirm', [newCheck]) ||
+      `Connect this device to the sync code from the QR code? Check characters: ${newCheck}. Connect only if they match the ones shown next to the QR code on your other device. If someone else gave you this QR code or link, cancel.`,
+      { confirmText: browserAPI.i18n.getMessage('cloudSyncPairCodeButton') || 'Connect' }
+    );
+    if (!confirmed) return;
+
+    if (currentSyncCode && storedCode !== newCode) {
+      const currentCheck = syncCodeCheckString(currentSyncCode) || currentSyncCode.slice(0, 4);
+      const replace = await showConfirmModal(
+        browserAPI.i18n.getMessage('cloudSyncPairLinkReplace', [currentCheck, newCheck]) ||
+        `This device is already connected to another sync code (check characters ${currentCheck}). If you switch to ${newCheck}, this device stops syncing with the old code. Switch?`,
+        { danger: true, confirmText: browserAPI.i18n.getMessage('cloudSyncPairLinkSwitch') || 'Switch' }
+      );
+      if (!replace) return;
+    }
+
+    const response = await sendToBackground({ action: 'pairCloudSync', code: newCode });
+    await loadCloudSyncStatus();
+    if (response && response.success) {
+      await showAlertModal(
+        browserAPI.i18n.getMessage('cloudSyncPairLinkDone') ||
+        'Connected. Highlights from your other devices are on this device now.'
+      );
+    } else {
+      await showAlertModal(browserAPI.i18n.getMessage('cloudSyncInvalidCode') || "That sync code doesn't look right.");
+    }
+  }
+
   // Keys are set on the browser's own shortcut page, not here. Firefox opens
   // it for an extension through the commands API; Chrome has no such call
   // but lets an extension open chrome://extensions/shortcuts in a tab. The
@@ -1259,6 +1394,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadCloudSyncStatus(),
     loadFeedbackLink()
   ]);
+
+  await handleScannedPairLink();
 
   window.addEventListener('focus', async () => {
     await Promise.all([

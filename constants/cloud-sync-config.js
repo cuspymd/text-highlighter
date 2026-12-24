@@ -12,3 +12,16 @@ export const CLOUD_SYNC_MAX_BODY_BYTES = 1_000_000;
 // out of the cloud copy (trimBlobToFit), so the warning has to come early
 // enough for the user to act before that happens.
 export const CLOUD_SYNC_USAGE_WARNING_RATIO = 0.8;
+
+// The page a "connect a phone" QR code opens: the Marks docs site on GitHub
+// Pages (docs/pair/). The sync code rides in the URL fragment, which browsers
+// never send to the server. content-scripts/sync-pair-link.js runs on this page
+// only (its manifest match must stay in step with these two values) and hands
+// the fragment to the background, which asks for confirmation on the settings
+// page before pairing.
+export const SYNC_PAIR_PAGE_ORIGIN = 'https://cuspymd.github.io';
+export const SYNC_PAIR_PAGE_PATH = '/text-highlighter/pair/';
+// How long the settings page shows the QR code before taking it down.
+export const SYNC_PAIR_QR_DISPLAY_SECONDS = 60;
+// How long a scanned link waits for its confirmation on the settings page.
+export const SYNC_PAIR_REQUEST_TTL_MS = 5 * 60 * 1000;

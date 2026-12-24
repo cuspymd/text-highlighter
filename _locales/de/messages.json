@@ -441,6 +441,42 @@
   "cloudSyncUsageFullWarning": {
     "message": "Der Cloud-Speicher ist voll. Die ältesten Seiten werden deshalb nicht in die Cloud-Kopie übernommen und erreichen deine anderen Geräte nicht. Auf diesem Gerät bleiben sie erhalten. Lösche Markierungen, die du nicht mehr brauchst, um Platz freizugeben."
   },
+  "cloudSyncQrButton": {
+    "message": "Smartphone per QR-Code verbinden"
+  },
+  "cloudSyncQrCheckLabel": {
+    "message": "Prüfzeichen"
+  },
+  "cloudSyncQrHint": {
+    "message": "Scanne ihn mit der Kamera des Smartphones oder mit dem QR-Scanner in der Adressleiste von Firefox. Marks muss in diesem Browser installiert sein. Verbinde nur, wenn das Smartphone dieselben Prüfzeichen anzeigt."
+  },
+  "cloudSyncQrCountdown": {
+    "message": "Dieser QR-Code verschwindet in $1 s."
+  },
+  "cloudSyncQrHide": {
+    "message": "Ausblenden"
+  },
+  "cloudSyncQrImageLabel": {
+    "message": "QR-Code mit dem Sync-Code dieses Geräts"
+  },
+  "cloudSyncPairLinkConfirm": {
+    "message": "Dieses Gerät mit dem Sync-Code aus dem QR-Code verbinden? Prüfzeichen: $1. Verbinde nur, wenn sie mit denen neben dem QR-Code auf deinem anderen Gerät übereinstimmen. Wenn dir jemand anderes diesen QR-Code oder Link gegeben hat, brich ab."
+  },
+  "cloudSyncPairLinkReplace": {
+    "message": "Dieses Gerät ist bereits mit einem anderen Sync-Code verbunden (Prüfzeichen $1). Wenn du zu $2 wechselst, synchronisiert dieses Gerät nicht mehr mit dem alten Code. Wechseln?"
+  },
+  "cloudSyncPairLinkSwitch": {
+    "message": "Wechseln"
+  },
+  "cloudSyncPairLinkAlready": {
+    "message": "Dieses Gerät ist bereits mit diesem Sync-Code verbunden."
+  },
+  "cloudSyncPairLinkDone": {
+    "message": "Verbunden. Dieses Gerät synchronisiert jetzt mit dem Sync-Code aus dem QR-Code."
+  },
+  "cloudSyncPairLinkExpired": {
+    "message": "Diese Verbindungsanfrage ist abgelaufen. Zeige den QR-Code auf dem anderen Gerät erneut an und scanne ihn."
+  },
   "jumpToHighlight": {
     "message": "Zu dieser Markierung auf der Seite springen"
   },

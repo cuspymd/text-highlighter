@@ -442,6 +442,54 @@
     "message": "Cloud storage is full, so the oldest pages are left out of the cloud copy and do not reach your other devices. They are still on this device. Deleting highlights you no longer need frees up space.",
     "description": "Settings, cloud sync: shown once the cloud copy is at its size limit and the oldest pages were left out of it."
   },
+  "cloudSyncQrButton": {
+    "message": "Connect a Phone with a QR Code",
+    "description": "Settings, cloud sync: button that shows this device's sync code as a QR code for a phone to scan."
+  },
+  "cloudSyncQrCheckLabel": {
+    "message": "Check characters",
+    "description": "Settings, cloud sync: label beside the four check characters shown with the QR code. The phone shows the same characters before it connects."
+  },
+  "cloudSyncQrHint": {
+    "message": "Scan this with the phone's camera, or with the QR scanner in the Firefox address bar. Marks must be installed in that browser. Connect only if the phone shows the same check characters.",
+    "description": "Settings, cloud sync: how to scan the QR code, shown beside it."
+  },
+  "cloudSyncQrCountdown": {
+    "message": "This QR code disappears in $1 s.",
+    "description": "Settings, cloud sync: under the QR code. $1 is the number of seconds until it is taken down."
+  },
+  "cloudSyncQrHide": {
+    "message": "Hide",
+    "description": "Settings, cloud sync: button that takes the QR code down at once."
+  },
+  "cloudSyncQrImageLabel": {
+    "message": "QR code containing this device's sync code",
+    "description": "Settings, cloud sync: accessible name of the QR code image."
+  },
+  "cloudSyncPairLinkConfirm": {
+    "message": "Connect this device to the sync code from the QR code? Check characters: $1. Connect only if they match the ones shown next to the QR code on your other device. If someone else gave you this QR code or link, cancel.",
+    "description": "Settings, cloud sync: asked on the phone after it scanned a QR code. $1 is the four check characters."
+  },
+  "cloudSyncPairLinkReplace": {
+    "message": "This device is already connected to another sync code (check characters $1). If you switch to $2, this device stops syncing with the old code. Switch?",
+    "description": "Settings, cloud sync: asked on the phone when it already has another sync code. $1 is the current code's check characters, $2 the new code's."
+  },
+  "cloudSyncPairLinkSwitch": {
+    "message": "Switch",
+    "description": "Settings, cloud sync: confirm button of cloudSyncPairLinkReplace."
+  },
+  "cloudSyncPairLinkAlready": {
+    "message": "This device is already connected to this sync code.",
+    "description": "Settings, cloud sync: shown on the phone when the scanned code is the one it already syncs with."
+  },
+  "cloudSyncPairLinkDone": {
+    "message": "Connected. This device now syncs with the sync code from the QR code.",
+    "description": "Settings, cloud sync: shown on the phone once pairing from a QR code succeeded."
+  },
+  "cloudSyncPairLinkExpired": {
+    "message": "This connection request has expired. Show the QR code on the other device again and scan it.",
+    "description": "Settings, cloud sync: shown on the phone when the scanned link waited too long or was already used."
+  },
   "jumpToHighlight": {
     "message": "Go to this highlight on the page"
   },

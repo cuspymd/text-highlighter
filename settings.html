@@ -788,6 +788,69 @@
         background: var(--danger);
       }
 
+      /* "Connect a phone": a QR code of the pair link, shown on request and
+         taken down again after a minute. The code image stays dark on white
+         in both themes, the only way round phone cameras read reliably. */
+      .cloud-sync-qr {
+        padding: 10px 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .cloud-sync-qr-panel {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 14px;
+        margin-top: 10px;
+      }
+
+      .cloud-sync-qr-panel[hidden] {
+        display: none;
+      }
+
+      .cloud-sync-qr-image {
+        flex: 0 0 auto;
+        width: 200px;
+        max-width: 100%;
+        line-height: 0;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        background: #ffffff;
+      }
+
+      .cloud-sync-qr-image svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .cloud-sync-qr-details {
+        flex: 1 1 180px;
+        min-width: 0;
+      }
+
+      .cloud-sync-qr-details p {
+        margin: 0 0 8px;
+      }
+
+      .cloud-sync-qr-check {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .cloud-sync-qr-check code {
+        font-family: monospace;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: 3px;
+        color: var(--text);
+      }
+
       .cloud-sync-usage-warning {
         margin: 8px 0 0;
         padding: 8px 10px;
@@ -1066,6 +1129,22 @@
           <p class="hint-text" data-i18n="cloudSyncSaveCodeWarning">
             Save this code somewhere safe. If you lose it, this data cannot be recovered.
           </p>
+
+          <div class="cloud-sync-qr">
+            <button id="cloud-sync-qr-btn" class="btn" data-i18n="cloudSyncQrButton">Connect a Phone with a QR Code</button>
+            <div id="cloud-sync-qr-panel" class="cloud-sync-qr-panel" hidden>
+              <div id="cloud-sync-qr-image" class="cloud-sync-qr-image"></div>
+              <div class="cloud-sync-qr-details">
+                <p class="cloud-sync-qr-check">
+                  <span data-i18n="cloudSyncQrCheckLabel">Check characters</span>
+                  <code id="cloud-sync-qr-check"></code>
+                </p>
+                <p class="hint-text" data-i18n="cloudSyncQrHint">Scan this with the phone's camera, or with the QR scanner in Firefox's address bar. Marks must be installed in that browser. Connect only if the phone shows the same check characters.</p>
+                <p id="cloud-sync-qr-countdown" class="hint-text"></p>
+                <button id="cloud-sync-qr-hide-btn" class="btn-icon" data-i18n="cloudSyncQrHide">Hide</button>
+              </div>
+            </div>
+          </div>
 
           <div class="cloud-sync-status-row">
             <span id="cloud-sync-status-text" class="hint-text"></span>
