@@ -1355,16 +1355,23 @@ describe('pages-list', () => {
 
     async function openBySite() {
       await openPagesList();
-      document.getElementById('view-sites-btn').click();
+      document.getElementById('view-mode-btn').click();
       await flush();
     }
 
-    it('starts by page, with the page button pressed', async () => {
+    function viewModeButton() {
+      return document.getElementById('view-mode-btn');
+    }
+
+    it('starts by page, with the group-by-site button in the toolbar and not pressed', async () => {
       await openPagesList();
 
-      expect(document.getElementById('view-pages-btn').getAttribute('aria-pressed')).toBe('true');
-      expect(document.getElementById('view-sites-btn').getAttribute('aria-pressed')).toBe('false');
-      expect(document.getElementById('view-toggle').getAttribute('aria-label')).toBe('listViewLabel');
+      const button = viewModeButton();
+      expect(button.closest('.action-buttons')).not.toBeNull();
+      expect(button.previousElementSibling.id).toBe('sort-btn');
+      expect(button.getAttribute('aria-pressed')).toBe('false');
+      expect(button.title).toBe('groupBySiteLabel');
+      expect(button.getAttribute('aria-label')).toBe('groupBySiteLabel');
       expect(siteItems()).toHaveLength(0);
       expect(renderedUrls()).toEqual([NEWER.url, MOBILE.url, WWW.url, OLDER.url]);
     });
@@ -1372,7 +1379,7 @@ describe('pages-list', () => {
     it('draws one row per site, newest site first, folding www. and m. into the site', async () => {
       await openBySite();
 
-      expect(document.getElementById('view-sites-btn').getAttribute('aria-pressed')).toBe('true');
+      expect(viewModeButton().getAttribute('aria-pressed')).toBe('true');
       expect(renderedSites()).toEqual(['example.com', 'blog.test']);
       expect(siteFor('example.com').querySelector('.site-title').textContent).toBe('example.com');
       expect(siteFor('example.com').querySelector('.site-count').textContent).toBe('siteGroupCounts:3,4');
@@ -1406,7 +1413,7 @@ describe('pages-list', () => {
       document.body.innerHTML = PAGES_LIST_BODY;
       await openPagesList();
 
-      expect(document.getElementById('view-sites-btn').getAttribute('aria-pressed')).toBe('true');
+      expect(viewModeButton().getAttribute('aria-pressed')).toBe('true');
       expect(renderedSites()).toEqual(['example.com', 'blog.test']);
     });
 
@@ -1418,14 +1425,27 @@ describe('pages-list', () => {
       expect(pageItems()).toHaveLength(4);
     });
 
-    it('goes back to the page list on the page button', async () => {
+    it('shows the view on screen in the button\'s icon', async () => {
+      await openPagesList();
+      const pageIcon = viewModeButton().querySelector('path').getAttribute('d');
+
+      viewModeButton().click();
+      await flush();
+
+      const siteIcon = viewModeButton().querySelector('path').getAttribute('d');
+      expect(siteIcon).not.toBe(pageIcon);
+      expect(viewModeButton().querySelector('svg').getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('goes back to the page list on a second press', async () => {
       await openBySite();
-      document.getElementById('view-pages-btn').click();
+      viewModeButton().click();
       await flush();
 
       expect(siteItems()).toHaveLength(0);
       expect(renderedUrls()).toEqual([NEWER.url, MOBILE.url, WWW.url, OLDER.url]);
       expect(chrome.storage.local.set).toHaveBeenLastCalledWith({ pagesListView: 'pages' });
+      expect(viewModeButton().getAttribute('aria-pressed')).toBe('false');
     });
 
     it('follows the sort button for sites and their pages', async () => {

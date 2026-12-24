@@ -21,7 +21,7 @@ links; only the words shown to users follow this table.
 | Extension button in the browser toolbar | 툴바 아이콘 | toolbar icon | ツールバーアイコン | 工具栏图标 | icono de la barra de herramientas | ícone da barra de ferramentas | значок на панели инструментов | Symbol in der Symbolleiste |
 | Switch in the popup that turns Marks off for one site | 이 사이트에서 Marks 사용 | Use Marks on this site | このサイトでMarksを使う | 在此网站上使用 Marks | Usar Marks en este sitio | Usar o Marks neste site | Использовать Marks на этом сайте | Marks auf dieser Website verwenden |
 | Settings section listing those sites | 꺼진 사이트 | Turned-off Sites | オフにしたサイト | 已关闭的网站 | Sitios desactivados | Sites desativados | Отключённые сайты | Ausgeschaltete Websites |
-| Pages list switch between one row per page and one row per site | 페이지별 / 사이트별 | By page / By site | ページ別 / サイト別 | 按页面 / 按网站 | Por página / Por sitio | Por página / Por site | По страницам / По сайтам | Nach Seite / Nach Website |
+| Pages list toolbar button that groups the list by site | 사이트별로 묶어 보기 | Group by site | サイト別にまとめて表示 | 按网站分组显示 | Agrupar por sitio | Agrupar por site | Группировать по сайтам | Nach Website gruppieren |
 
 ru uses "значок маркера" rather than a literal "selection icon": in Russian
 "выделение" means both selection and highlight, so a literal term is ambiguous.

@@ -230,46 +230,6 @@
         min-width: 0;
       }
 
-      /* "By page | By site": a two-way switch for how the list is drawn. */
-      .list-view-row {
-        display: flex;
-        margin-bottom: 10px;
-      }
-
-      .view-toggle {
-        display: inline-flex;
-        padding: 2px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: var(--surface);
-      }
-
-      .view-toggle-btn {
-        padding: 4px 12px;
-        border: 0;
-        border-radius: 6px;
-        background: none;
-        color: var(--muted);
-        font: inherit;
-        font-size: 13px;
-        cursor: pointer;
-      }
-
-      .view-toggle-btn:hover {
-        color: var(--text);
-      }
-
-      .view-toggle-btn[aria-pressed="true"] {
-        background: var(--accent-tint-strong);
-        color: var(--accent);
-        font-weight: 600;
-      }
-
-      .view-toggle-btn:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 1px;
-      }
-
       /* A site is a row like a page, and its pages sit under it, indented
          behind a rule so it is clear which site they belong to. */
       .site-item {
@@ -317,9 +277,18 @@
         outline-offset: 1px;
       }
 
+      /* The name and its counts. On a phone the counts drop under the name,
+         so a long host is not cut short to make room for them. */
+      .site-name {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
       .site-count {
         flex: none;
-        margin-right: auto;
         color: var(--muted);
         font-size: 12px;
         font-variant-numeric: tabular-nums;
@@ -677,6 +646,16 @@
           padding-left: 8px;
         }
 
+        .site-name {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0;
+        }
+
+        .site-title {
+          max-width: 100%;
+        }
+
         .page-highlights {
           padding-left: 26px;
         }
@@ -696,10 +675,6 @@
           width: 36px;
           height: 36px;
           flex-basis: 36px;
-        }
-
-        .view-toggle-btn {
-          padding: 8px 14px;
         }
 
         .page-icon-btn,
@@ -759,6 +734,9 @@
           <button id="sort-btn" class="icon-btn" data-i18n-title="sortNewestFirst" title="Sort by time (newest first)">
             <svg viewBox="0 0 24 24"><path d="M3 6h18v2H3V6zm0 5h12v2H3v-2zm0 5h6v2H3v-2z"/></svg>
           </button>
+          <button id="view-mode-btn" class="icon-btn btn-view-mode" type="button" data-i18n-title="groupBySiteLabel" title="Group by site" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v6H4V4Zm0 10h16v6H4v-6Z"/></svg>
+          </button>
           <button id="expand-all-btn" class="icon-btn btn-expand-all" data-i18n-title="expandAllHighlights" title="Expand all highlights" aria-pressed="false">
             <svg viewBox="0 0 24 24"><path d="M7 5h10v2H7V5Zm-4 4h18v2H3V9Zm4 4h10v2H7v-2Zm-4 4h18v2H3v-2Z"/></svg>
           </button>
@@ -790,13 +768,6 @@
         </div>
 
         <input type="file" id="import-file" accept=".json,application/json" style="display:none;" />
-      </div>
-
-      <div class="list-view-row">
-        <div id="view-toggle" class="view-toggle" role="group" aria-label="List view">
-          <button id="view-pages-btn" class="view-toggle-btn" type="button" aria-pressed="true" data-i18n="viewByPage">By page</button>
-          <button id="view-sites-btn" class="view-toggle-btn" type="button" aria-pressed="false" data-i18n="viewBySite">By site</button>
-        </div>
       </div>
 
       <div id="search-summary-row" class="search-summary-row" hidden>

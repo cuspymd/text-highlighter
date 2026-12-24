@@ -601,7 +601,11 @@ document.addEventListener('DOMContentLoaded', function () {
     countSpan.textContent = getMessage('siteGroupCounts', '$1 pages · $2 highlights',
       [String(group.pageCount), String(group.highlightCount)]);
 
-    titleRow.append(toggle, favicon, titleBtn, countSpan);
+    const nameBlock = document.createElement('div');
+    nameBlock.className = 'site-name';
+    nameBlock.append(titleBtn, countSpan);
+
+    titleRow.append(toggle, favicon, nameBlock);
 
     const copyCount = group.pages.reduce((total, page) =>
       total + copyableHighlights(page.highlights).length, 0);
@@ -1159,19 +1163,24 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // By page | By site
-  const viewToggle = document.getElementById('view-toggle');
-  const viewPagesBtn = document.getElementById('view-pages-btn');
-  const viewSitesBtn = document.getElementById('view-sites-btn');
-  if (viewToggle) viewToggle.setAttribute('aria-label', getMessage('listViewLabel', 'List view'));
+  // By page / by site: one toolbar button that flips between the two. It is
+  // pressed while the list is grouped by site, and its icon is the view on
+  // screen - a stack of page cards, or a folder of them.
+  const viewModeBtn = document.getElementById('view-mode-btn');
+  const pageViewIconPath = 'M4 4h16v6H4V4Zm0 10h16v6H4v-6Z';
+  const siteViewIconPath = 'M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2Z';
 
   function normalizeViewMode(value) {
     return value === 'sites' ? 'sites' : 'pages';
   }
 
-  function applyViewModeButtons() {
-    viewPagesBtn?.setAttribute('aria-pressed', String(currentViewMode === 'pages'));
-    viewSitesBtn?.setAttribute('aria-pressed', String(currentViewMode === 'sites'));
+  function applyViewModeButton() {
+    if (!viewModeBtn) return;
+    const bySite = currentViewMode === 'sites';
+    viewModeBtn.setAttribute('aria-pressed', String(bySite));
+    viewModeBtn.title = getMessage('groupBySiteLabel', 'Group by site');
+    viewModeBtn.setAttribute('aria-label', viewModeBtn.title);
+    viewModeBtn.replaceChildren(createIconSvg(bySite ? siteViewIconPath : pageViewIconPath, { hidden: true }));
   }
 
   async function loadViewMode() {
@@ -1181,7 +1190,7 @@ document.addEventListener('DOMContentLoaded', function () {
     } catch (error) {
       currentViewMode = 'pages';
     }
-    applyViewModeButtons();
+    applyViewModeButton();
   }
 
   async function setViewMode(mode) {
@@ -1190,7 +1199,7 @@ document.addEventListener('DOMContentLoaded', function () {
     currentViewMode = next;
     expandAllActive = false;
     siteExpansion.clear();
-    applyViewModeButtons();
+    applyViewModeButton();
     displayFilteredPages(filteredPages);
     try {
       await browserAPI.storage.local.set({ [STORAGE_KEYS.PAGES_LIST_VIEW]: next });
@@ -1199,8 +1208,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  viewPagesBtn?.addEventListener('click', () => setViewMode('pages'));
-  viewSitesBtn?.addEventListener('click', () => setViewMode('sites'));
+  viewModeBtn?.addEventListener('click', () => setViewMode(currentViewMode === 'sites' ? 'pages' : 'sites'));
 
   // Export all highlights event
   if (exportAllBtn) {
