@@ -230,6 +230,131 @@
         min-width: 0;
       }
 
+      /* "By page | By site": a two-way switch for how the list is drawn. */
+      .list-view-row {
+        display: flex;
+        margin-bottom: 10px;
+      }
+
+      .view-toggle {
+        display: inline-flex;
+        padding: 2px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+      }
+
+      .view-toggle-btn {
+        padding: 4px 12px;
+        border: 0;
+        border-radius: 6px;
+        background: none;
+        color: var(--muted);
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      .view-toggle-btn:hover {
+        color: var(--text);
+      }
+
+      .view-toggle-btn[aria-pressed="true"] {
+        background: var(--accent-tint-strong);
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .view-toggle-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+
+      /* A site is a row like a page, and its pages sit under it, indented
+         behind a rule so it is clear which site they belong to. */
+      .site-item {
+        border-bottom: 1px solid var(--line);
+        min-width: 0;
+      }
+
+      .site-title-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        padding: 10px 0;
+      }
+
+      .site-toggle svg {
+        transition: transform 0.15s ease;
+      }
+
+      .site-toggle[aria-expanded="true"] svg {
+        transform: rotate(90deg);
+      }
+
+      .site-title {
+        flex: 0 1 auto;
+        min-width: 0;
+        padding: 2px 4px;
+        margin: 0 -4px;
+        border: 0;
+        border-radius: 4px;
+        background: none;
+        color: var(--text);
+        font: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        text-align: start;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+      }
+
+      .site-title:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+
+      .site-count {
+        flex: none;
+        margin-right: auto;
+        color: var(--muted);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .site-title-row .copy-site-btn,
+      .site-title-row .btn-delete-site {
+        opacity: 0;
+      }
+
+      .site-title-row:hover .copy-site-btn,
+      .site-title-row:hover .btn-delete-site,
+      .site-title-row:has(:focus-visible) .copy-site-btn,
+      .site-title-row:has(:focus-visible) .btn-delete-site,
+      .copy-site-btn.is-copied {
+        opacity: 1;
+      }
+
+      .site-title-row .copy-icon-btn {
+        flex: none;
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+      }
+
+      .site-pages {
+        margin: 0 0 8px 15px;
+        padding-left: 12px;
+        border-left: 2px solid var(--line);
+      }
+
+      .site-pages .page-item:last-child {
+        border-bottom: 0;
+      }
+
       .page-title-row {
         display: flex;
         align-items: center;
@@ -547,6 +672,11 @@
           padding-left: 34px;
         }
 
+        .site-pages {
+          margin-left: 8px;
+          padding-left: 8px;
+        }
+
         .page-highlights {
           padding-left: 26px;
         }
@@ -556,8 +686,20 @@
          get a finger-sized target. */
       @media (pointer: coarse) {
         .page-title-row .copy-page-btn,
-        .btn-delete {
+        .btn-delete,
+        .site-title-row .copy-site-btn,
+        .site-title-row .btn-delete-site {
           opacity: 1;
+        }
+
+        .site-title-row .copy-icon-btn {
+          width: 36px;
+          height: 36px;
+          flex-basis: 36px;
+        }
+
+        .view-toggle-btn {
+          padding: 8px 14px;
         }
 
         .page-icon-btn,
@@ -592,6 +734,7 @@
         .icon-btn,
         .page-icon-btn,
         .btn-details svg,
+        .site-toggle svg,
         .search-input {
           transition: none;
         }
@@ -647,6 +790,13 @@
         </div>
 
         <input type="file" id="import-file" accept=".json,application/json" style="display:none;" />
+      </div>
+
+      <div class="list-view-row">
+        <div id="view-toggle" class="view-toggle" role="group" aria-label="List view">
+          <button id="view-pages-btn" class="view-toggle-btn" type="button" aria-pressed="true" data-i18n="viewByPage">By page</button>
+          <button id="view-sites-btn" class="view-toggle-btn" type="button" aria-pressed="false" data-i18n="viewBySite">By site</button>
+        </div>
       </div>
 
       <div id="search-summary-row" class="search-summary-row" hidden>

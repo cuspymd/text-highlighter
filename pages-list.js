@@ -18,6 +18,8 @@ import {
   sortHighlightsByPosition,
 } from './shared/highlight-copy.js';
 import { canShareText, downloadTextFile, shareText } from './shared/text-share.js';
+import { groupPagesBySite, LOCAL_FILES_SITE, OTHER_SITE } from './shared/page-groups.js';
+import { STORAGE_KEYS } from './constants/storage-keys.js';
 
 document.addEventListener('DOMContentLoaded', function () {
   // Initialize theme watcher
@@ -387,6 +389,9 @@ document.addEventListener('DOMContentLoaded', function () {
   // Search functionality
   function filterPages(searchTerm) {
     expandAllActive = false;
+    // A new search opens the sites it matches afresh; a reload with the same
+    // term (after a delete, say) keeps the sites the user opened or closed.
+    if ((searchTerm || '') !== currentSearchTerm) siteExpansion.clear();
     currentSearchTerm = searchTerm || '';
 
     const normalizedTerm = normalizeSearchTerm(searchTerm);
@@ -437,7 +442,21 @@ document.addEventListener('DOMContentLoaded', function () {
     return Array.from(pagesContainer.querySelectorAll('.page-item'));
   }
 
+  function getVisibleSiteItems() {
+    return Array.from(pagesContainer.querySelectorAll('.site-item'));
+  }
+
+  function isSiteItemExpanded(siteItem) {
+    return siteItem.querySelector('.site-toggle')?.getAttribute('aria-expanded') === 'true';
+  }
+
   function areAllVisiblePagesExpanded() {
+    // By site, "all expanded" also needs every site open: a closed site's
+    // pages are not drawn, so the page check alone would pass over them.
+    if (currentViewMode === 'sites') {
+      const siteItems = getVisibleSiteItems();
+      if (siteItems.length === 0 || !siteItems.every(isSiteItemExpanded)) return false;
+    }
     const pageItems = getVisiblePageItems();
     return pageItems.length > 0 && pageItems.every(pageItem => {
       const highlightsContainer = pageItem.querySelector('.page-highlights');
@@ -448,7 +467,9 @@ document.addEventListener('DOMContentLoaded', function () {
   function updateExpandCollapseAllButtonState() {
     if (!expandAllBtn) return;
 
-    const hasVisiblePages = getVisiblePageItems().length > 0;
+    const hasVisiblePages = currentViewMode === 'sites'
+      ? getVisibleSiteItems().length > 0
+      : getVisiblePageItems().length > 0;
     const allExpanded = areAllVisiblePagesExpanded();
     const titleKey = allExpanded ? 'collapseAllHighlights' : 'expandAllHighlights';
     const fallbackTitle = allExpanded ? 'Collapse all highlights' : 'Expand all highlights';
@@ -464,11 +485,20 @@ document.addEventListener('DOMContentLoaded', function () {
     if (filteredPages.length === 0) return;
 
     expandAllActive = true;
+    siteExpansion.clear();
     sortAndDisplayPages();
   }
 
   function collapseAllVisiblePages() {
     expandAllActive = false;
+
+    if (currentViewMode === 'sites') {
+      // Closing every site hides every page in it, so there is nothing left
+      // to fold page by page.
+      getVisibleSiteItems().forEach(siteItem => siteExpansion.set(siteItem.dataset.site, false));
+      displayFilteredPages(filteredPages);
+      return;
+    }
 
     getVisiblePageItems().forEach(pageItem => {
       const page = filteredPages.find(item => item.url === pageItem.dataset.url);
@@ -489,6 +519,304 @@ document.addEventListener('DOMContentLoaded', function () {
     expandAllVisiblePages();
   }
 
+  // A fold pressed by hand ends "expand all". By site, the sites it opened
+  // are pinned open, so the next redraw - a delete, a refresh - leaves them as
+  // they are on screen.
+  function endExpandAll() {
+    if (expandAllActive && currentViewMode === 'sites') {
+      getVisibleSiteItems().forEach(siteItem => {
+        if (isSiteItemExpanded(siteItem)) siteExpansion.set(siteItem.dataset.site, true);
+      });
+    }
+    expandAllActive = false;
+  }
+
+  function siteLabel(site) {
+    if (site === LOCAL_FILES_SITE) return getMessage('siteGroupLocalFiles', 'Local files');
+    if (site === OTHER_SITE) return getMessage('siteGroupOther', 'Other pages');
+    return site;
+  }
+
+  // A site is open when the user said so; otherwise when "expand all" is on or
+  // a search is showing what it matched.
+  function isSiteOpenByDefault(site, term) {
+    if (siteExpansion.has(site)) return siteExpansion.get(site);
+    return expandAllActive || Boolean(term);
+  }
+
+  // A closed site draws none of its pages: with a thousand pages the list
+  // would otherwise build every page row only to hide it.
+  function setSiteExpanded(siteItem, group, expand, term) {
+    const toggle = siteItem.querySelector('.site-toggle');
+    const pagesDiv = siteItem.querySelector('.site-pages');
+    toggle.setAttribute('aria-expanded', String(expand));
+    setIconButtonLabel(toggle, expand ? getMessage('hideSitePages', 'Hide pages')
+      : getMessage('showSitePages', 'Show pages'));
+    pagesDiv.replaceChildren();
+    pagesDiv.hidden = !expand;
+    if (expand) group.pages.forEach(page => appendPageItem(pagesDiv, page, term));
+  }
+
+  // One site row - fold, favicon, the site's name, its counts, then copy and
+  // delete for every page shown under it - with its pages below.
+  function appendSiteItem(group, term) {
+    const label = siteLabel(group.site);
+    const siteItem = document.createElement('div');
+    siteItem.className = 'site-item';
+    siteItem.dataset.site = group.site;
+
+    const titleRow = document.createElement('div');
+    titleRow.className = 'site-title-row';
+
+    const pagesDiv = document.createElement('div');
+    pagesDiv.className = 'site-pages';
+    pagesDiv.id = `site-pages-${++pageHighlightsIdCounter}`;
+    pagesDiv.hidden = true;
+
+    const toggle = createIconButton('page-icon-btn site-toggle', chevronIconPath,
+      getMessage('showSitePages', 'Show pages'));
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-controls', pagesDiv.id);
+
+    const favicon = document.createElement('img');
+    favicon.className = 'page-favicon';
+    favicon.alt = '';
+    const faviconConfig = getPageFaviconConfig(group.pages[0]?.url);
+    favicon.src = faviconConfig.src;
+    favicon.addEventListener('error', () => {
+      if (favicon.src !== faviconConfig.fallbackSrc) {
+        favicon.src = faviconConfig.fallbackSrc;
+      }
+    }, { once: true });
+
+    // The name folds the site too: on a phone it is the target a finger finds.
+    const titleBtn = document.createElement('button');
+    titleBtn.type = 'button';
+    titleBtn.className = 'site-title';
+    titleBtn.textContent = label;
+    titleBtn.setAttribute('aria-controls', pagesDiv.id);
+
+    const countSpan = document.createElement('span');
+    countSpan.className = 'site-count';
+    countSpan.textContent = getMessage('siteGroupCounts', '$1 pages · $2 highlights',
+      [String(group.pageCount), String(group.highlightCount)]);
+
+    titleRow.append(toggle, favicon, titleBtn, countSpan);
+
+    const copyCount = group.pages.reduce((total, page) =>
+      total + copyableHighlights(page.highlights).length, 0);
+    if (copyCount > 0) {
+      const copySiteBtn = document.createElement('button');
+      copySiteBtn.type = 'button';
+      copySiteBtn.className = 'copy-icon-btn copy-site-btn';
+      copySiteBtn.replaceChildren(createCopyIcon());
+      copySiteBtn.title = shareMode
+        ? getMessage('shareSiteHighlightsLabel', 'Share all highlights from this site')
+        : getMessage('copySiteHighlightsLabel', 'Copy all highlights from this site');
+      copySiteBtn.setAttribute('aria-label', copySiteBtn.title);
+      titleRow.appendChild(copySiteBtn);
+      copySiteBtn.addEventListener('click', async () => {
+        await copyMarkdown(
+          formatPagesMarkdown(group.pages, copyFormatOptions()),
+          copySiteBtn,
+          getMessage('copySiteHighlightsSuccess', 'Copied $1 highlights from this site.', [String(copyCount)]),
+          label,
+        );
+      });
+    }
+
+    const deleteBtn = createIconButton('page-icon-btn btn-delete-site', deleteIconPath,
+      getMessage('deleteSite', 'Delete this site'));
+    titleRow.appendChild(deleteBtn);
+
+    siteItem.append(titleRow, pagesDiv);
+    pagesContainer.appendChild(siteItem);
+
+    setSiteExpanded(siteItem, group, isSiteOpenByDefault(group.site, term), term);
+
+    const toggleSite = () => {
+      endExpandAll();
+      const expand = !isSiteItemExpanded(siteItem);
+      siteExpansion.set(group.site, expand);
+      setSiteExpanded(siteItem, group, expand, term);
+      updateExpandCollapseAllButtonState();
+    };
+    toggle.addEventListener('click', toggleSite);
+    titleBtn.addEventListener('click', toggleSite);
+
+    // Deletes the pages this row stands for - during a search, the matching
+    // ones only - which is the number the question names.
+    deleteBtn.addEventListener('click', async () => {
+      const confirmMessage = getMessage('confirmDeleteSite',
+        'Delete all highlights on $1 pages from $2?', [String(group.pageCount), label]);
+      const confirmed = await showConfirmModal(confirmMessage, { danger: true });
+      if (confirmed) {
+        await deletePagesHighlights(group.pages.map(page => page.url));
+      }
+    });
+  }
+
+  // One page row, with its fold, copy and delete, appended to `container`:
+  // the list itself, or the open site the page belongs to.
+  function appendPageItem(container, page, term) {
+    const pageItem = document.createElement('div');
+    pageItem.className = 'page-item';
+    pageItem.dataset.url = page.url;
+
+    // Use saved title or try to extract title from URL
+    let pageTitle = page.title || getMessage('noTitle', '(No title)');
+    if (!pageTitle || pageTitle === '' || pageTitle === getMessage('noTitle', '(No title)')) {
+      try {
+        const urlObj = new URL(page.url);
+        pageTitle = urlObj.hostname + urlObj.pathname;
+      } catch (e) {
+        pageTitle = page.url;
+      }
+    }
+
+    // Format last updated date
+    let lastUpdated = getMessage('unknown', 'Unknown');
+    if (page.lastUpdated) {
+      try {
+        const date = new Date(page.lastUpdated);
+        // Determine date format based on current language
+        const locale = browserAPI.i18n.getUILanguage ? browserAPI.i18n.getUILanguage() : 'en';
+        lastUpdated = date.toLocaleString(locale);
+      } catch (e) {
+        lastUpdated = page.lastUpdated;
+      }
+    }
+
+    // Build DOM safely to avoid XSS (no innerHTML)
+    // One header row: fold, favicon, the title (which opens the page), the
+    // highlight count, then copy and delete. The popup draws its rows the
+    // same way, with the quiet actions at the end.
+    const infoContainer = document.createElement('div');
+    infoContainer.className = 'page-info-container';
+
+    const titleRow = document.createElement('div');
+    titleRow.className = 'page-title-row';
+
+    const highlightsDiv = document.createElement('div');
+    highlightsDiv.className = 'page-highlights';
+    highlightsDiv.id = `page-highlights-${++pageHighlightsIdCounter}`;
+    highlightsDiv.style.display = 'none';
+
+    const detailsBtn = createIconButton('page-icon-btn btn-details', chevronIconPath,
+      getMessage('showDetails', 'Show Details'));
+    detailsBtn.setAttribute('aria-expanded', 'false');
+    detailsBtn.setAttribute('aria-controls', highlightsDiv.id);
+
+    const favicon = document.createElement('img');
+    favicon.className = 'page-favicon';
+    favicon.alt = '';
+    const faviconConfig = getPageFaviconConfig(page.url);
+    favicon.src = faviconConfig.src;
+    favicon.addEventListener('error', () => {
+      if (favicon.src !== faviconConfig.fallbackSrc) {
+        favicon.src = faviconConfig.fallbackSrc;
+      }
+    }, { once: true });
+
+    const titleBtn = document.createElement('button');
+    titleBtn.type = 'button';
+    titleBtn.className = 'page-title btn-view';
+    titleBtn.title = getMessage('openPage', 'Open Page');
+    appendHighlightedText(titleBtn, pageTitle, currentSearchTerm);
+
+    const countLabel = getMessage('highlightCount', 'Highlights');
+    const countSpan = document.createElement('span');
+    countSpan.className = 'page-count';
+    countSpan.title = countLabel;
+    const countHidden = document.createElement('span');
+    countHidden.className = 'visually-hidden';
+    countHidden.textContent = `${countLabel}: `;
+    countSpan.append(countHidden, String(page.highlightCount ?? 0));
+
+    titleRow.append(detailsBtn, favicon, titleBtn, countSpan);
+
+    const pageCopyCount = copyableHighlights(page.highlights).length;
+    if (pageCopyCount > 0) {
+      const copyPageBtn = document.createElement('button');
+      copyPageBtn.type = 'button';
+      copyPageBtn.className = 'copy-icon-btn copy-page-btn';
+      copyPageBtn.replaceChildren(createCopyIcon());
+      copyPageBtn.title = shareMode
+        ? getMessage('sharePageHighlightsLabel', 'Share all highlights from this page')
+        : getMessage('copyPageHighlightsLabel', 'Copy all highlights from this page');
+      copyPageBtn.setAttribute('aria-label', copyPageBtn.title);
+      titleRow.appendChild(copyPageBtn);
+      copyPageBtn.addEventListener('click', async () => {
+        await copyMarkdown(
+          formatPageMarkdown(page, page.highlights, copyFormatOptions()),
+          copyPageBtn,
+          getMessage('copyPageHighlightsSuccess', 'Copied $1 highlights from this page.', [String(pageCopyCount)]),
+          pageTitleForCopy(page, getMessage('noTitle', '(No title)')),
+        );
+      });
+    }
+    const deleteBtn = createIconButton('page-icon-btn btn-delete', deleteIconPath,
+      getMessage('deletePage', 'Delete'));
+    titleRow.appendChild(deleteBtn);
+
+    // The search matches titles and highlight text only, so marking the URL
+    // would claim a match the filter never made.
+    const urlDiv = document.createElement('div');
+    urlDiv.className = 'page-url';
+    urlDiv.textContent = page.url;
+    urlDiv.title = page.url;
+
+    const infoDiv = document.createElement('div');
+    infoDiv.className = 'page-info';
+    infoDiv.textContent = lastUpdated;
+    infoDiv.title = getMessage('lastUpdated', 'Last Updated');
+
+    const metaRow = document.createElement('div');
+    metaRow.className = 'page-meta';
+    metaRow.appendChild(urlDiv);
+    metaRow.appendChild(infoDiv);
+
+    infoContainer.appendChild(titleRow);
+    infoContainer.appendChild(metaRow);
+    const titleOnlyMatch = term && !(page.highlights || []).some(group =>
+      (group.text || '').toLowerCase().includes(term));
+    if (titleOnlyMatch) {
+      const label = document.createElement('div');
+      label.className = 'title-match-label';
+      label.textContent = getMessage('highlightTitleMatch', 'Title match');
+      infoContainer.appendChild(label);
+    }
+
+    pageItem.appendChild(infoContainer);
+    pageItem.appendChild(highlightsDiv);
+
+    container.appendChild(pageItem);
+
+    const shouldAutoExpand = expandAllActive || (Boolean(term) && !titleOnlyMatch);
+    if (shouldAutoExpand) {
+      setPageDetailsExpanded(pageItem, page, true, currentSearchTerm, expandAllActive);
+    }
+
+    detailsBtn.addEventListener('click', function () {
+      endExpandAll();
+      const isExpanded = highlightsDiv.style.display === 'block';
+      setPageDetailsExpanded(pageItem, page, !isExpanded, currentSearchTerm);
+      updateExpandCollapseAllButtonState();
+    });
+
+    titleBtn.addEventListener('click', function () {
+      browserAPI.tabs.create({ url: page.url });
+    });
+
+    deleteBtn.addEventListener('click', async function () {
+      const confirmMessage = getMessage('confirmDeletePage', 'Delete all highlights for this page?');
+      const confirmed = await showConfirmModal(confirmMessage, { danger: true });
+      if (confirmed) {
+        deletePageHighlights(page.url);
+      }
+    });
+  }
+
   // Display filtered pages
   function displayFilteredPages(pages) {
     const term = normalizeSearchTerm(currentSearchTerm);
@@ -507,164 +835,11 @@ document.addEventListener('DOMContentLoaded', function () {
       noPages.style.display = 'none';
       pagesContainer.innerHTML = '';
 
-      pages.forEach(page => {
-        const pageItem = document.createElement('div');
-        pageItem.className = 'page-item';
-        pageItem.dataset.url = page.url;
-
-        // Use saved title or try to extract title from URL
-        let pageTitle = page.title || getMessage('noTitle', '(No title)');
-        if (!pageTitle || pageTitle === '' || pageTitle === getMessage('noTitle', '(No title)')) {
-          try {
-            const urlObj = new URL(page.url);
-            pageTitle = urlObj.hostname + urlObj.pathname;
-          } catch (e) {
-            pageTitle = page.url;
-          }
-        }
-
-        // Format last updated date
-        let lastUpdated = getMessage('unknown', 'Unknown');
-        if (page.lastUpdated) {
-          try {
-            const date = new Date(page.lastUpdated);
-            // Determine date format based on current language
-            const locale = browserAPI.i18n.getUILanguage ? browserAPI.i18n.getUILanguage() : 'en';
-            lastUpdated = date.toLocaleString(locale);
-          } catch (e) {
-            lastUpdated = page.lastUpdated;
-          }
-        }
-
-        // Build DOM safely to avoid XSS (no innerHTML)
-        // One header row: fold, favicon, the title (which opens the page), the
-        // highlight count, then copy and delete. The popup draws its rows the
-        // same way, with the quiet actions at the end.
-        const infoContainer = document.createElement('div');
-        infoContainer.className = 'page-info-container';
-
-        const titleRow = document.createElement('div');
-        titleRow.className = 'page-title-row';
-
-        const highlightsDiv = document.createElement('div');
-        highlightsDiv.className = 'page-highlights';
-        highlightsDiv.id = `page-highlights-${++pageHighlightsIdCounter}`;
-        highlightsDiv.style.display = 'none';
-
-        const detailsBtn = createIconButton('page-icon-btn btn-details', chevronIconPath,
-          getMessage('showDetails', 'Show Details'));
-        detailsBtn.setAttribute('aria-expanded', 'false');
-        detailsBtn.setAttribute('aria-controls', highlightsDiv.id);
-
-        const favicon = document.createElement('img');
-        favicon.className = 'page-favicon';
-        favicon.alt = '';
-        const faviconConfig = getPageFaviconConfig(page.url);
-        favicon.src = faviconConfig.src;
-        favicon.addEventListener('error', () => {
-          if (favicon.src !== faviconConfig.fallbackSrc) {
-            favicon.src = faviconConfig.fallbackSrc;
-          }
-        }, { once: true });
-
-        const titleBtn = document.createElement('button');
-        titleBtn.type = 'button';
-        titleBtn.className = 'page-title btn-view';
-        titleBtn.title = getMessage('openPage', 'Open Page');
-        appendHighlightedText(titleBtn, pageTitle, currentSearchTerm);
-
-        const countLabel = getMessage('highlightCount', 'Highlights');
-        const countSpan = document.createElement('span');
-        countSpan.className = 'page-count';
-        countSpan.title = countLabel;
-        const countHidden = document.createElement('span');
-        countHidden.className = 'visually-hidden';
-        countHidden.textContent = `${countLabel}: `;
-        countSpan.append(countHidden, String(page.highlightCount ?? 0));
-
-        titleRow.append(detailsBtn, favicon, titleBtn, countSpan);
-
-        const pageCopyCount = copyableHighlights(page.highlights).length;
-        if (pageCopyCount > 0) {
-          const copyPageBtn = document.createElement('button');
-          copyPageBtn.type = 'button';
-          copyPageBtn.className = 'copy-icon-btn copy-page-btn';
-          copyPageBtn.replaceChildren(createCopyIcon());
-          copyPageBtn.title = shareMode
-            ? getMessage('sharePageHighlightsLabel', 'Share all highlights from this page')
-            : getMessage('copyPageHighlightsLabel', 'Copy all highlights from this page');
-          copyPageBtn.setAttribute('aria-label', copyPageBtn.title);
-          titleRow.appendChild(copyPageBtn);
-          copyPageBtn.addEventListener('click', async () => {
-            await copyMarkdown(
-              formatPageMarkdown(page, page.highlights, copyFormatOptions()),
-              copyPageBtn,
-              getMessage('copyPageHighlightsSuccess', 'Copied $1 highlights from this page.', [String(pageCopyCount)]),
-              pageTitleForCopy(page, getMessage('noTitle', '(No title)')),
-            );
-          });
-        }
-        const deleteBtn = createIconButton('page-icon-btn btn-delete', deleteIconPath,
-          getMessage('deletePage', 'Delete'));
-        titleRow.appendChild(deleteBtn);
-
-        // The search matches titles and highlight text only, so marking the URL
-        // would claim a match the filter never made.
-        const urlDiv = document.createElement('div');
-        urlDiv.className = 'page-url';
-        urlDiv.textContent = page.url;
-        urlDiv.title = page.url;
-
-        const infoDiv = document.createElement('div');
-        infoDiv.className = 'page-info';
-        infoDiv.textContent = lastUpdated;
-        infoDiv.title = getMessage('lastUpdated', 'Last Updated');
-
-        const metaRow = document.createElement('div');
-        metaRow.className = 'page-meta';
-        metaRow.appendChild(urlDiv);
-        metaRow.appendChild(infoDiv);
-
-        infoContainer.appendChild(titleRow);
-        infoContainer.appendChild(metaRow);
-        const titleOnlyMatch = term && !(page.highlights || []).some(group =>
-          (group.text || '').toLowerCase().includes(term));
-        if (titleOnlyMatch) {
-          const label = document.createElement('div');
-          label.className = 'title-match-label';
-          label.textContent = getMessage('highlightTitleMatch', 'Title match');
-          infoContainer.appendChild(label);
-        }
-
-        pageItem.appendChild(infoContainer);
-        pageItem.appendChild(highlightsDiv);
-
-        pagesContainer.appendChild(pageItem);
-
-        const shouldAutoExpand = expandAllActive || (Boolean(term) && !titleOnlyMatch);
-        if (shouldAutoExpand) {
-          setPageDetailsExpanded(pageItem, page, true, currentSearchTerm, expandAllActive);
-        }
-
-        detailsBtn.addEventListener('click', function () {
-          expandAllActive = false;
-          const isExpanded = highlightsDiv.style.display === 'block';
-          setPageDetailsExpanded(pageItem, page, !isExpanded, currentSearchTerm);
-          updateExpandCollapseAllButtonState();
-        });
-
-        titleBtn.addEventListener('click', function () {
-          browserAPI.tabs.create({ url: page.url });
-        });
-
-        deleteBtn.addEventListener('click', async function () {
-          const confirmMessage = getMessage('confirmDeletePage', 'Delete all highlights for this page?');
-          const confirmed = await showConfirmModal(confirmMessage, { danger: true });
-          if (confirmed) {
-            deletePageHighlights(page.url);
-          }
-        });
-      });
+      if (currentViewMode === 'sites') {
+        groupPagesBySite(pages).forEach(group => appendSiteItem(group, term));
+      } else {
+        pages.forEach(page => appendPageItem(pagesContainer, page, term));
+      }
     } else {
       noPages.style.display = 'block';
       pagesContainer.innerHTML = '';
@@ -688,6 +863,18 @@ document.addEventListener('DOMContentLoaded', function () {
     } else {
       debugLog('Error clearing highlights:', response);
     }
+  }
+
+  // Delete all highlights for several pages, one page at a time through the
+  // same message a page's own delete sends, then redraw once.
+  async function deletePagesHighlights(urls) {
+    for (const url of urls) {
+      const response = await sendToBackground({ action: 'clearAllHighlights', url, notifyRefresh: false });
+      if (!response || !response.success) {
+        debugLog('Error clearing highlights:', url, response);
+      }
+    }
+    await loadAllHighlightedPages();
   }
 
   // Function to delete all highlighted pages
@@ -728,6 +915,12 @@ document.addEventListener('DOMContentLoaded', function () {
   let currentSearchTerm = '';
   let expandAllActive = false;
   let pageHighlightsIdCounter = 0;
+  // 'pages' lists every page; 'sites' lists one row per site, with its pages
+  // under it. Remembered on this device in storage.local.
+  let currentViewMode = 'pages';
+  // Sites the user opened (true) or closed (false) by hand. A site not in it
+  // follows expand-all and the search.
+  const siteExpansion = new Map();
 
   function getMoreMenuItems() {
     return moreMenu ? Array.from(moreMenu.querySelectorAll('[role="menuitem"]')) : [];
@@ -966,6 +1159,49 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  // By page | By site
+  const viewToggle = document.getElementById('view-toggle');
+  const viewPagesBtn = document.getElementById('view-pages-btn');
+  const viewSitesBtn = document.getElementById('view-sites-btn');
+  if (viewToggle) viewToggle.setAttribute('aria-label', getMessage('listViewLabel', 'List view'));
+
+  function normalizeViewMode(value) {
+    return value === 'sites' ? 'sites' : 'pages';
+  }
+
+  function applyViewModeButtons() {
+    viewPagesBtn?.setAttribute('aria-pressed', String(currentViewMode === 'pages'));
+    viewSitesBtn?.setAttribute('aria-pressed', String(currentViewMode === 'sites'));
+  }
+
+  async function loadViewMode() {
+    try {
+      const result = await browserAPI.storage.local.get([STORAGE_KEYS.PAGES_LIST_VIEW]);
+      currentViewMode = normalizeViewMode(result && result[STORAGE_KEYS.PAGES_LIST_VIEW]);
+    } catch (error) {
+      currentViewMode = 'pages';
+    }
+    applyViewModeButtons();
+  }
+
+  async function setViewMode(mode) {
+    const next = normalizeViewMode(mode);
+    if (next === currentViewMode) return;
+    currentViewMode = next;
+    expandAllActive = false;
+    siteExpansion.clear();
+    applyViewModeButtons();
+    displayFilteredPages(filteredPages);
+    try {
+      await browserAPI.storage.local.set({ [STORAGE_KEYS.PAGES_LIST_VIEW]: next });
+    } catch (error) {
+      debugLog('Could not save the list view:', error);
+    }
+  }
+
+  viewPagesBtn?.addEventListener('click', () => setViewMode('pages'));
+  viewSitesBtn?.addEventListener('click', () => setViewMode('sites'));
+
   // Export all highlights event
   if (exportAllBtn) {
     exportAllBtn.addEventListener('click', async function () {
@@ -1067,7 +1303,9 @@ document.addEventListener('DOMContentLoaded', function () {
   // The list waits for the platform answer so its copy buttons are drawn once,
   // as copy or as share. getPlatformInfo answers from the page itself, without
   // waking the background.
-  detectShareMode().then(mode => {
+  // The saved view is read alongside, so the first draw is already the one
+  // the user left the list in.
+  Promise.all([detectShareMode(), loadViewMode()]).then(([mode]) => {
     shareMode = mode;
     applyShareMode();
     return loadAllHighlightedPages();

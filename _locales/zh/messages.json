@@ -547,5 +547,18 @@
   "copyHighlightsAction": { "message": "复制" },
   "feedbackSection": { "message": "发送反馈" },
   "openFeedbackForm": { "message": "打开表单" },
-  "feedbackHint": { "message": "报告问题或提出建议。不会发送你的页面或高亮内容。" }
+  "feedbackHint": { "message": "报告问题或提出建议。不会发送你的页面或高亮内容。" },
+  "viewByPage": { "message": "按页面" },
+  "viewBySite": { "message": "按网站" },
+  "listViewLabel": { "message": "列表显示方式" },
+  "showSitePages": { "message": "显示页面" },
+  "hideSitePages": { "message": "隐藏页面" },
+  "siteGroupCounts": { "message": "$1个页面 · $2条高亮" },
+  "siteGroupLocalFiles": { "message": "本地文件" },
+  "siteGroupOther": { "message": "其他页面" },
+  "copySiteHighlightsLabel": { "message": "复制此网站的所有高亮" },
+  "shareSiteHighlightsLabel": { "message": "分享此网站的所有高亮" },
+  "copySiteHighlightsSuccess": { "message": "已复制此网站的 $1 条高亮。" },
+  "deleteSite": { "message": "删除此网站" },
+  "confirmDeleteSite": { "message": "确定要删除 $2 上 $1 个页面的所有高亮吗？" }
 }

@@ -553,5 +553,18 @@
   "copyHighlightsAction": { "message": "Copy" },
   "feedbackSection": { "message": "Send Feedback" },
   "openFeedbackForm": { "message": "Open Form" },
-  "feedbackHint": { "message": "Report a problem or suggest an idea. Nothing from your pages or highlights is sent." }
+  "feedbackHint": { "message": "Report a problem or suggest an idea. Nothing from your pages or highlights is sent." },
+  "viewByPage": { "message": "By page" },
+  "viewBySite": { "message": "By site" },
+  "listViewLabel": { "message": "List view" },
+  "showSitePages": { "message": "Show pages" },
+  "hideSitePages": { "message": "Hide pages" },
+  "siteGroupCounts": { "message": "$1 pages · $2 highlights" },
+  "siteGroupLocalFiles": { "message": "Local files" },
+  "siteGroupOther": { "message": "Other pages" },
+  "copySiteHighlightsLabel": { "message": "Copy all highlights from this site" },
+  "shareSiteHighlightsLabel": { "message": "Share all highlights from this site" },
+  "copySiteHighlightsSuccess": { "message": "Copied $1 highlights from this site." },
+  "deleteSite": { "message": "Delete this site" },
+  "confirmDeleteSite": { "message": "Delete all highlights on $1 pages from $2?" }
 }
