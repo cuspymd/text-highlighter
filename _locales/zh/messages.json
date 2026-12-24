@@ -436,6 +436,42 @@
   "cloudSyncUsageFullWarning": {
     "message": "云端存储空间已满，最旧的页面已从云端副本中排除，不会同步到其他设备。它们仍保留在本设备上。删除不再需要的高亮可以释放空间。"
   },
+  "cloudSyncQrButton": {
+    "message": "用二维码连接手机"
+  },
+  "cloudSyncQrCheckLabel": {
+    "message": "校验字符"
+  },
+  "cloudSyncQrHint": {
+    "message": "用手机相机或 Firefox 地址栏中的二维码扫描器扫描。该浏览器中必须已安装 Marks。只有手机上显示相同的校验字符时才连接。"
+  },
+  "cloudSyncQrCountdown": {
+    "message": "此二维码将在 $1 秒后消失。"
+  },
+  "cloudSyncQrHide": {
+    "message": "隐藏"
+  },
+  "cloudSyncQrImageLabel": {
+    "message": "包含此设备同步码的二维码"
+  },
+  "cloudSyncPairLinkConfirm": {
+    "message": "要用二维码中的同步码连接此设备吗？校验字符：$1。只有与另一台设备上二维码旁显示的校验字符一致时才连接。如果二维码或链接来自他人，请取消。"
+  },
+  "cloudSyncPairLinkReplace": {
+    "message": "此设备已连接到另一个同步码（校验字符 $1）。切换到 $2 后，此设备将不再与旧同步码同步。要切换吗？"
+  },
+  "cloudSyncPairLinkSwitch": {
+    "message": "切换"
+  },
+  "cloudSyncPairLinkAlready": {
+    "message": "此设备已连接到此同步码。"
+  },
+  "cloudSyncPairLinkDone": {
+    "message": "已连接。此设备现在使用二维码中的同步码进行同步。"
+  },
+  "cloudSyncPairLinkExpired": {
+    "message": "连接请求已过期。请在另一台设备上重新显示二维码并扫描。"
+  },
   "jumpToHighlight": {
     "message": "跳转到页面中的此高亮"
   },

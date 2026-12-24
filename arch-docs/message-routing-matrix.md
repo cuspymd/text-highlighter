@@ -29,6 +29,8 @@ Source of truth: `background/message-router.js`
 | `disableCloudSync` | none | `success`, `error?` | local storage write | `handleDisableCloudSync` |
 | `resetCloudSyncCode` | none | `success`, `error?` | local storage write | `handleResetCloudSyncCode` |
 | `triggerCloudSync` | none | `success`, `error?` | local storage read/write, tab broadcast, Cloudflare Worker fetch (pull-merge-push) | `handleTriggerCloudSync` |
+| `openSyncPairLink` | `fragment` (accepted only from the top frame of the pair page, by `sender`) | `success`, `error?` | session storage write (pending code), navigates the sender tab to `settings.html?pair=1` | `handleOpenSyncPairLink` |
+| `takeSyncPairRequest` | none (accepted only from an extension page, by `sender`) | `success`, `code` (null when none waits or it expired) | session storage read/remove | `handleTakeSyncPairRequest` |
 
 ## Notes
 - Unknown actions return `{ success: false, error }`.

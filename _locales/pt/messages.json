@@ -436,6 +436,42 @@
   "cloudSyncUsageFullWarning": {
     "message": "O armazenamento na nuvem está cheio, então as páginas mais antigas ficam fora da cópia na nuvem e não chegam aos seus outros dispositivos. Elas continuam neste dispositivo. Excluir as marcações de que você não precisa mais libera espaço."
   },
+  "cloudSyncQrButton": {
+    "message": "Conectar um Telefone com um Código QR"
+  },
+  "cloudSyncQrCheckLabel": {
+    "message": "Caracteres de verificação"
+  },
+  "cloudSyncQrHint": {
+    "message": "Escaneie com a câmera do telefone ou com o leitor de QR da barra de endereços do Firefox. O Marks precisa estar instalado nesse navegador. Conecte apenas se o telefone mostrar os mesmos caracteres de verificação."
+  },
+  "cloudSyncQrCountdown": {
+    "message": "Este código QR desaparece em $1 s."
+  },
+  "cloudSyncQrHide": {
+    "message": "Ocultar"
+  },
+  "cloudSyncQrImageLabel": {
+    "message": "Código QR com o código de sincronização deste dispositivo"
+  },
+  "cloudSyncPairLinkConfirm": {
+    "message": "Conectar este dispositivo ao código de sincronização do código QR? Caracteres de verificação: $1. Conecte apenas se forem iguais aos mostrados ao lado do código QR no seu outro dispositivo. Se outra pessoa lhe deu este código QR ou link, cancele."
+  },
+  "cloudSyncPairLinkReplace": {
+    "message": "Este dispositivo já está conectado a outro código de sincronização (caracteres de verificação $1). Se você mudar para $2, este dispositivo deixa de sincronizar com o código antigo. Mudar?"
+  },
+  "cloudSyncPairLinkSwitch": {
+    "message": "Mudar"
+  },
+  "cloudSyncPairLinkAlready": {
+    "message": "Este dispositivo já está conectado a este código de sincronização."
+  },
+  "cloudSyncPairLinkDone": {
+    "message": "Conectado. Este dispositivo agora sincroniza com o código de sincronização do código QR."
+  },
+  "cloudSyncPairLinkExpired": {
+    "message": "Esta solicitação de conexão expirou. Mostre o código QR novamente no outro dispositivo e escaneie."
+  },
   "jumpToHighlight": {
     "message": "Ir para este destaque na página"
   },

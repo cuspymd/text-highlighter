@@ -436,6 +436,42 @@
   "cloudSyncUsageFullWarning": {
     "message": "クラウドの保存容量がいっぱいのため、古いページがクラウドのコピーから除外され、他のデバイスに届きません。このデバイスには残っています。不要なハイライトを削除すると空き容量が増えます。"
   },
+  "cloudSyncQrButton": {
+    "message": "QRコードでスマートフォンを接続"
+  },
+  "cloudSyncQrCheckLabel": {
+    "message": "確認文字"
+  },
+  "cloudSyncQrHint": {
+    "message": "スマートフォンのカメラ、またはFirefoxのアドレスバーのQRスキャナーで読み取ってください。そのブラウザーにMarksがインストールされている必要があります。スマートフォンに同じ確認文字が表示された場合のみ接続してください。"
+  },
+  "cloudSyncQrCountdown": {
+    "message": "このQRコードは$1秒後に消えます。"
+  },
+  "cloudSyncQrHide": {
+    "message": "非表示"
+  },
+  "cloudSyncQrImageLabel": {
+    "message": "このデバイスの同期コードを含むQRコード"
+  },
+  "cloudSyncPairLinkConfirm": {
+    "message": "QRコードの同期コードでこのデバイスを接続しますか？確認文字: $1。もう一方のデバイスのQRコードの横に表示されている確認文字と同じ場合のみ接続してください。他の人から受け取ったQRコードやリンクの場合はキャンセルしてください。"
+  },
+  "cloudSyncPairLinkReplace": {
+    "message": "このデバイスはすでに別の同期コード（確認文字 $1）に接続されています。$2 に切り替えると、このデバイスは以前のコードと同期しなくなります。切り替えますか？"
+  },
+  "cloudSyncPairLinkSwitch": {
+    "message": "切り替え"
+  },
+  "cloudSyncPairLinkAlready": {
+    "message": "このデバイスはすでにこの同期コードに接続されています。"
+  },
+  "cloudSyncPairLinkDone": {
+    "message": "接続しました。このデバイスはQRコードの同期コードで同期されます。"
+  },
+  "cloudSyncPairLinkExpired": {
+    "message": "接続リクエストの有効期限が切れました。もう一方のデバイスでQRコードを再表示して読み取ってください。"
+  },
   "jumpToHighlight": {
     "message": "ページ内のハイライト位置へ移動"
   },

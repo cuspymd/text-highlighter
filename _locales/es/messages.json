@@ -436,6 +436,42 @@
   "cloudSyncUsageFullWarning": {
     "message": "El almacenamiento en la nube está lleno, así que las páginas más antiguas quedan fuera de la copia en la nube y no llegan a tus otros dispositivos. Siguen en este dispositivo. Eliminar los resaltados que ya no necesitas libera espacio."
   },
+  "cloudSyncQrButton": {
+    "message": "Conectar un Teléfono con un Código QR"
+  },
+  "cloudSyncQrCheckLabel": {
+    "message": "Caracteres de verificación"
+  },
+  "cloudSyncQrHint": {
+    "message": "Escanéalo con la cámara del teléfono o con el lector de QR de la barra de direcciones de Firefox. Marks debe estar instalado en ese navegador. Conecta solo si el teléfono muestra los mismos caracteres de verificación."
+  },
+  "cloudSyncQrCountdown": {
+    "message": "Este código QR desaparece en $1 s."
+  },
+  "cloudSyncQrHide": {
+    "message": "Ocultar"
+  },
+  "cloudSyncQrImageLabel": {
+    "message": "Código QR con el código de sincronización de este dispositivo"
+  },
+  "cloudSyncPairLinkConfirm": {
+    "message": "¿Conectar este dispositivo al código de sincronización del código QR? Caracteres de verificación: $1. Conecta solo si coinciden con los que aparecen junto al código QR en tu otro dispositivo. Si otra persona te dio este código QR o enlace, cancela."
+  },
+  "cloudSyncPairLinkReplace": {
+    "message": "Este dispositivo ya está conectado a otro código de sincronización (caracteres de verificación $1). Si cambias a $2, este dispositivo deja de sincronizarse con el código anterior. ¿Cambiar?"
+  },
+  "cloudSyncPairLinkSwitch": {
+    "message": "Cambiar"
+  },
+  "cloudSyncPairLinkAlready": {
+    "message": "Este dispositivo ya está conectado a este código de sincronización."
+  },
+  "cloudSyncPairLinkDone": {
+    "message": "Conectado. Este dispositivo ahora se sincroniza con el código de sincronización del código QR."
+  },
+  "cloudSyncPairLinkExpired": {
+    "message": "Esta solicitud de conexión ha caducado. Vuelve a mostrar el código QR en el otro dispositivo y escanéalo."
+  },
   "jumpToHighlight": {
     "message": "Ir a este resaltado en la página"
   },

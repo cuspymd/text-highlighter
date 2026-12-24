@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- The sync code in this page's address is a key: tell nothing about it to
+         other sites, and keep this page out of search results. -->
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex">
+    <title>Connect a device - Marks: Text Highlighter</title>
+    <!--
+      A "Connect a Phone with a QR Code" QR code in Marks' settings opens this
+      page with the sync code after '#'. Browsers never send that part to the
+      server. When Marks is installed, its content script
+      (content-scripts/sync-pair-link.js) reads the code before this page runs,
+      takes it out of the address, and opens Marks' settings, which ask before
+      connecting. This page only explains what to do when that did not happen.
+    -->
+    <style>
+        :root { color-scheme: light dark; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+            line-height: 1.55;
+            background: Canvas;
+            color: CanvasText;
+        }
+        main { max-width: 34rem; margin: 0 auto; padding: 2rem 1.25rem; }
+        h1 { font-size: 1.4rem; margin: 0 0 1rem; }
+        h2 { font-size: 1.05rem; margin: 2rem 0 0.5rem; }
+        .status { padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid GrayText; }
+        [data-when] { display: none; }
+        html:not([data-marks-pair]) [data-when="missing"],
+        html[data-marks-pair="received"] [data-when="received"],
+        html[data-marks-pair="failed"] [data-when="failed"] { display: block; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Marks: connect this device</h1>
+
+        <div class="status" data-when="received">
+            <p>Opening Marks settings…</p>
+            <p lang="ko">Marks 설정을 여는 중…</p>
+        </div>
+
+        <div class="status" data-when="failed">
+            <p>This link doesn't hold a valid sync code. Show the QR code on your other device again and scan it.</p>
+            <p lang="ko">이 링크에 올바른 동기화 코드가 없습니다. 다른 기기에서 QR 코드를 다시 띄워 찍어 주세요.</p>
+        </div>
+
+        <div class="status" data-when="missing">
+            <p>Marks isn't installed in this browser, so nothing was connected. Install Marks in the browser you want to sync, then scan the QR code again in that browser (in Firefox for Android: the QR scanner in the address bar).</p>
+            <p lang="ko">이 브라우저에 Marks가 설치되어 있지 않아 아무것도 연결되지 않았습니다. 동기화할 브라우저에 Marks를 설치한 뒤, 그 브라우저에서 QR 코드를 다시 찍어 주세요 (Firefox Android에서는 주소창의 QR 스캐너).</p>
+        </div>
+
+        <h2>Guide</h2>
+        <p><a href="../guide/index.en.html#cloud-sync">Cloud Sync (Beta)</a> · <a href="../guide/index.html#cloud-sync" lang="ko">클라우드 동기화 (베타)</a></p>
+    </main>
+    <script>
+        // Without Marks nobody took the code out of the address, so do it here:
+        // it should not stay in this tab's history. Nothing here reads it.
+        if (window.location.hash) {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+    </script>
+</body>
+</html>
