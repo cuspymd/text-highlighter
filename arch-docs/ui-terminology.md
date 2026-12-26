@@ -13,19 +13,22 @@ links; only the words shown to users follow this table.
 
 ## Terms
 
-| Thing | ko | en | ja | zh | es | pt | ru | de |
-|---|---|---|---|---|---|---|---| --- |
-| Pen icon shown next to selected text | 선택 아이콘 | selection icon | 選択アイコン | 选择图标 | icono de selección | ícone de seleção | значок маркера | Auswahlsymbol |
-| Bar of color buttons (both kinds below) | 색상 팔레트 (repeated: 팔레트) | color palette (palette) | カラーパレット (パレット) | 调色板 | paleta de colores (paleta) | paleta de cores (paleta) | палитра | Farbpalette |
-| Browser menu on right-click | 우클릭 메뉴 | right-click menu | 右クリックメニュー | 右键菜单 | menú contextual | menu de contexto | контекстное меню | Kontextmenü |
-| Extension button in the browser toolbar | 툴바 아이콘 | toolbar icon | ツールバーアイコン | 工具栏图标 | icono de la barra de herramientas | ícone da barra de ferramentas | значок на панели инструментов | Symbol in der Symbolleiste |
-| Switch in the popup that turns Marks off for one site | 이 사이트에서 Marks 사용 | Use Marks on this site | このサイトでMarksを使う | 在此网站上使用 Marks | Usar Marks en este sitio | Usar o Marks neste site | Использовать Marks на этом сайте | Marks auf dieser Website verwenden |
-| Settings section listing those sites | 꺼진 사이트 | Turned-off Sites | オフにしたサイト | 已关闭的网站 | Sitios desactivados | Sites desativados | Отключённые сайты | Ausgeschaltete Websites |
-| Pages list toolbar button that groups the list by site | 사이트별로 묶어 보기 | Group by site | サイト別にまとめて表示 | 按网站分组显示 | Agrupar por sitio | Agrupar por site | Группировать по сайтам | Nach Website gruppieren |
+| Thing | ko | en | ja | zh | es | pt | ru | de | fr | it |
+|---|---|---|---|---|---|---|---| --- | --- | --- |
+| Pen icon shown next to selected text | 선택 아이콘 | selection icon | 選択アイコン | 选择图标 | icono de selección | ícone de seleção | значок маркера | Auswahlsymbol | icône de sélection | icona di selezione |
+| Bar of color buttons (both kinds below) | 색상 팔레트 (repeated: 팔레트) | color palette (palette) | カラーパレット (パレット) | 调色板 | paleta de colores (paleta) | paleta de cores (paleta) | палитра | Farbpalette | palette de couleurs (palette) | tavolozza dei colori (tavolozza) |
+| Browser menu on right-click | 우클릭 메뉴 | right-click menu | 右クリックメニュー | 右键菜单 | menú contextual | menu de contexto | контекстное меню | Kontextmenü | menu contextuel | menu contestuale |
+| Extension button in the browser toolbar | 툴바 아이콘 | toolbar icon | ツールバーアイコン | 工具栏图标 | icono de la barra de herramientas | ícone da barra de ferramentas | значок на панели инструментов | Symbol in der Symbolleiste | icône de la barre d'outils | icona della barra degli strumenti |
+| Switch in the popup that turns Marks off for one site | 이 사이트에서 Marks 사용 | Use Marks on this site | このサイトでMarksを使う | 在此网站上使用 Marks | Usar Marks en este sitio | Usar o Marks neste site | Использовать Marks на этом сайте | Marks auf dieser Website verwenden | Utiliser Marks sur ce site | Usa Marks su questo sito |
+| Settings section listing those sites | 꺼진 사이트 | Turned-off Sites | オフにしたサイト | 已关闭的网站 | Sitios desactivados | Sites desativados | Отключённые сайты | Ausgeschaltete Websites | Sites désactivés | Siti disattivati |
+| Pages list toolbar button that groups the list by site | 사이트별로 묶어 보기 | Group by site | サイト別にまとめて表示 | 按网站分组显示 | Agrupar por sitio | Agrupar por site | Группировать по сайтам | Nach Website gruppieren | Regrouper par site | Raggruppa per sito |
 
 ru uses "значок маркера" rather than a literal "selection icon": in Russian
 "выделение" means both selection and highlight, so a literal term is ambiguous.
-es, pt, ru and de use their language's ordinary name for the right-click menu.
+es, pt, ru, de, fr and it use their language's ordinary name for the right-click menu.
+fr calls a highlight "surlignage" (verb "surligner") and addresses the user
+as "vous"; it calls a highlight "evidenziazione" (verb "evidenziare") and
+addresses the user as "tu".
 
 ## The two palettes
 

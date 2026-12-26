@@ -1,0 +1,643 @@
+{
+  "openHighlight": {
+    "message": "Apri l'evidenziazione nella pagina originale"
+  },
+  "highlightSearchSummary": {
+    "message": "$1 pagine · $2 evidenziazioni corrispondenti"
+  },
+  "highlightTitleMatch": {
+    "message": "Titolo corrispondente"
+  },
+  "showOtherHighlights": {
+    "message": "Mostra altre $1 evidenziazioni"
+  },
+  "hideOtherHighlights": {
+    "message": "Nascondi le altre evidenziazioni"
+  },
+  "highlightNavigationLoading": {
+    "message": "Apertura dell'evidenziazione…"
+  },
+  "highlightNavigationSuccess": {
+    "message": "Evidenziazione raggiunta."
+  },
+  "highlightNavigationMissing": {
+    "message": "Impossibile trovare questa evidenziazione nella pagina originale."
+  },
+  "highlightNavigationCancelled": {
+    "message": "Navigazione interrotta perché la scheda è stata chiusa o il suo indirizzo è cambiato."
+  },
+  "highlightNavigationUnavailable": {
+    "message": "Impossibile verificare che la pagina sia pronta. Seleziona di nuovo l'evidenziazione per riprovare."
+  },
+  "extensionName": {
+    "message": "Marks: evidenziatore di testo"
+  },
+  "extensionDescription": {
+    "message": "Seleziona il testo nelle pagine web ed evidenzialo a colori"
+  },
+  "highlightText": {
+    "message": "Evidenzia testo"
+  },
+  "removeHighlight": {
+    "message": "Rimuovi evidenziazione"
+  },
+  "yellowColor": {
+    "message": "Giallo"
+  },
+  "greenColor": {
+    "message": "Verde"
+  },
+  "blueColor": {
+    "message": "Blu"
+  },
+  "pinkColor": {
+    "message": "Rosa"
+  },
+  "orangeColor": {
+    "message": "Arancione"
+  },
+  "deleteHighlight": {
+    "message": "Elimina evidenziazione"
+  },
+  "commandSlot1": {
+    "message": "Posizione 1"
+  },
+  "commandSlot2": {
+    "message": "Posizione 2"
+  },
+  "commandSlot3": {
+    "message": "Posizione 3"
+  },
+  "commandSlot4": {
+    "message": "Posizione 4"
+  },
+  "commandSlot5": {
+    "message": "Posizione 5"
+  },
+  "commandNextHighlight": {
+    "message": "Vai all'evidenziazione successiva"
+  },
+  "commandPreviousHighlight": {
+    "message": "Vai all'evidenziazione precedente"
+  },
+  "popupTitle": {
+    "message": "Marks"
+  },
+  "popupDescription": {
+    "message": "Seleziona del testo in una pagina web e scegli un colore dalla tavolozza dei colori per evidenziarlo."
+  },
+  "exportAll": {
+    "message": "Esporta (JSON)"
+  },
+  "importHighlights": {
+    "message": "Importa (JSON)"
+  },
+  "importHighlightsTooltip": {
+    "message": "Importa le evidenziazioni da un file JSON"
+  },
+  "exportAllTooltip": {
+    "message": "Esporta tutte le evidenziazioni in un file JSON"
+  },
+  "importOverwriteConfirm": {
+    "message": "Alcune pagine hanno già delle evidenziazioni. Le evidenziazioni esistenti di quelle pagine verranno eliminate e sostituite con i dati importati. Continuare?"
+  },
+  "importInvalidFormat": {
+    "message": "Formato del file di importazione non valido. Scegli un file di backup JSON."
+  },
+  "importUnsafeUrlSkipped": {
+    "message": "$1 pagina/e con URL non valido o non sicuro sono state saltate."
+  },
+  "importAllUnsafeUrl": {
+    "message": "Nessuna pagina importata perché tutti gli URL sono non validi o non sicuri."
+  },
+  "importAllInvalidSchema": {
+    "message": "Nessuna pagina importata perché tutti i dati non hanno superato la convalida dello schema."
+  },
+  "importSchemaInvalidItemsSkipped": {
+    "message": "$1 elemento/i non valido/i saltato/i durante l'importazione."
+  },
+  "importError": {
+    "message": "Importazione non riuscita."
+  },
+  "exportError": {
+    "message": "Esportazione non riuscita."
+  },
+  "noHighlightsToExport": {
+    "message": "Nessuna evidenziazione da esportare."
+  },
+  "importSuccess": {
+    "message": "Importazione completata."
+  },
+  "currentPageHighlights": {
+    "message": "Evidenziazioni di questa pagina"
+  },
+  "noHighlights": {
+    "message": "Nessun testo evidenziato in questa pagina."
+  },
+  "deleteAllHighlights": {
+    "message": "Elimina tutte le evidenziazioni della pagina"
+  },
+  "popupClearAll": {
+    "message": "Elimina tutto",
+    "description": "Short label for the popup footer action that deletes every highlight on the current page; deleteAllHighlights is its tooltip."
+  },
+  "viewAllPages": {
+    "message": "Elenco delle pagine evidenziate"
+  },
+  "showMinimap": {
+    "message": "Mostra minimappa"
+  },
+  "showControlsOnSelection": {
+    "message": "Mostra l'icona di selezione quando selezioni il testo"
+  },
+  "oneClickHighlight": {
+    "message": "Evidenziazione con un clic"
+  },
+  "oneClickHighlightHelp": {
+    "message": "Premendo l'icona di selezione evidenzi subito con l'ultimo colore usato, senza aprire la tavolozza. Per usare un altro colore, fai clic sull'evidenziazione e sceglilo dalla sua tavolozza."
+  },
+  "confirmClearAll": {
+    "message": "Eliminare davvero tutte le evidenziazioni di questa pagina?"
+  },
+  "confirmDeleteHighlight": {
+    "message": "Eliminare questa evidenziazione?"
+  },
+  "pagesListTitle": {
+    "message": "Elenco delle pagine evidenziate"
+  },
+  "noPagesFound": {
+    "message": "Nessuna pagina evidenziata."
+  },
+  "highlightCount": {
+    "message": "Evidenziazioni"
+  },
+  "lastUpdated": {
+    "message": "Ultima modifica"
+  },
+  "showDetails": {
+    "message": "Mostra dettagli"
+  },
+  "hideDetails": {
+    "message": "Nascondi"
+  },
+  "openPage": {
+    "message": "Apri pagina"
+  },
+  "deletePage": {
+    "message": "Elimina"
+  },
+  "confirmDeletePage": {
+    "message": "Eliminare tutte le evidenziazioni di questa pagina?"
+  },
+  "noTitle": {
+    "message": "(Senza titolo)"
+  },
+  "unknown": {
+    "message": "Sconosciuto"
+  },
+  "deleteAllPages": {
+    "message": "Elimina tutte le pagine"
+  },
+  "confirmDeleteAllPages": {
+    "message": "Eliminare TUTTE le pagine evidenziate?"
+  },
+  "deleteCustomColors": {
+    "message": "Elimina i colori personalizzati"
+  },
+  "confirmDeleteCustomColors": {
+    "message": "Eliminare TUTTI i colori personalizzati?"
+  },
+  "deletedCustomColors": {
+    "message": "Colori personalizzati eliminati."
+  },
+  "addColor": {
+    "message": "Aggiungi colore"
+  },
+  "moreOptions": {
+    "message": "Altro"
+  },
+  "refresh": {
+    "message": "Aggiorna",
+    "description": "Button text for refreshing the highlighted pages list"
+  },
+  "customColor": {
+    "message": "Colore personalizzato"
+  },
+  "noCustomColorsToDelete": {
+    "message": "Nessun colore personalizzato da eliminare."
+  },
+  "selectColor": {
+    "message": "Scegli colore"
+  },
+  "apply": {
+    "message": "Applica"
+  },
+  "colorHexCode": {
+    "message": "Codice esadecimale"
+  },
+  "cancel": {
+    "message": "Annulla"
+  },
+  "ok": {
+    "message": "OK"
+  },
+  "searchTooltip": {
+    "message": "Cerca nelle evidenziazioni"
+  },
+  "searchPlaceholder": {
+    "message": "Cerca…"
+  },
+  "sortNewestFirst": {
+    "message": "Ordina per data (più recenti prima)"
+  },
+  "sortOldestFirst": {
+    "message": "Ordina per data (meno recenti prima)"
+  },
+  "expandAllHighlights": {
+    "message": "Espandi tutte le evidenziazioni"
+  },
+  "collapseAllHighlights": {
+    "message": "Comprimi tutte le evidenziazioni"
+  },
+  "moreActions": {
+    "message": "Altre azioni"
+  },
+  "settingsTitle": {
+    "message": "Impostazioni"
+  },
+  "settingsIconLabel": {
+    "message": "Apri le impostazioni"
+  },
+  "generalSection": {
+    "message": "Generali"
+  },
+  "customColorsSection": {
+    "message": "Colori personalizzati"
+  },
+  "shortcutsSection": {
+    "message": "Scorciatoie da tastiera"
+  },
+  "addCustomColor": {
+    "message": "+ Aggiungi colore personalizzato"
+  },
+  "editColor": {
+    "message": "Modifica"
+  },
+  "removeColor": {
+    "message": "Rimuovi"
+  },
+  "moveColorUp": {
+    "message": "Sposta $NAME$ in alto",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "moveColorDown": {
+    "message": "Sposta $NAME$ in basso",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reorderColors": {
+    "message": "Riordina"
+  },
+  "saveColorOrder": {
+    "message": "Salva"
+  },
+  "reorderColorsHint": {
+    "message": "Trascina un colore dalla maniglia o usa le frecce, poi salva."
+  },
+  "colorOrderOutdated": {
+    "message": "I colori sono stati modificati altrove, quindi il nuovo ordine non è stato salvato. Riordinali di nuovo."
+  },
+  "reorderingColors": {
+    "message": "Riordino in corso"
+  },
+  "colorOrderSaved": {
+    "message": "✓ Ordine dei colori salvato."
+  },
+  "removeAllColors": {
+    "message": "Rimuovi tutti"
+  },
+  "noCustomColors": {
+    "message": "Ancora nessun colore personalizzato."
+  },
+  "hideDefaultColors": {
+    "message": "Nascondi i colori predefiniti"
+  },
+  "hideDefaultColorsHelp": {
+    "message": "La tavolozza dei colori e il menu contestuale mostrano solo i tuoi colori personalizzati. Le scorciatoie e le evidenziazioni già fatte con un colore predefinito continuano a funzionare. Se non hai colori personalizzati, i colori predefiniti vengono comunque mostrati."
+  },
+  "hideDefaultColorsFallback": {
+    "message": "Non hai ancora colori personalizzati, quindi i colori predefiniti restano visibili. Aggiungine uno per nasconderli."
+  },
+  "editNameTooltip": {
+    "message": "Fai clic per modificare il nome"
+  },
+  "nameAlreadyExists": {
+    "message": "Il nome esiste già."
+  },
+  "colorAlreadyExists": {
+    "message": "Questo colore esiste già."
+  },
+  "shortcutSlot": {
+    "message": "Posizione"
+  },
+  "notAssigned": {
+    "message": "(Non assegnata)"
+  },
+  "changeShortcuts": {
+    "message": "Modifica scorciatoie"
+  },
+  "colorChangeWarning": {
+    "message": "Le modifiche non si applicano alle evidenziazioni esistenti."
+  },
+  "cloudSyncSection": {
+    "message": "Sincronizzazione cloud (beta)"
+  },
+  "cloudSyncIntro": {
+    "message": "Sincronizza le evidenziazioni tra dispositivi tramite un backup cloud cifrato, sulle piattaforme (come Firefox per Android) dove la sincronizzazione del browser non è disponibile. I dati vengono cifrati su questo dispositivo prima del caricamento; il codice di sincronizzazione è l'unico modo per decifrarli."
+  },
+  "cloudSyncGenerateCode": {
+    "message": "Genera nuovo codice"
+  },
+  "cloudSyncPairCodePlaceholder": {
+    "message": "Inserisci il codice di sincronizzazione di un altro dispositivo"
+  },
+  "cloudSyncPairCodeButton": {
+    "message": "Connetti"
+  },
+  "cloudSyncInvalidCode": {
+    "message": "Questo codice di sincronizzazione non sembra corretto. Controllalo e riprova."
+  },
+  "cloudSyncYourCode": {
+    "message": "Il tuo codice di sincronizzazione"
+  },
+  "cloudSyncSaveCodeWarning": {
+    "message": "Conserva questo codice in un posto sicuro. Se lo perdi, questi dati non potranno essere recuperati."
+  },
+  "cloudSyncCopyCode": {
+    "message": "Copia"
+  },
+  "cloudSyncShowCode": {
+    "message": "Mostra"
+  },
+  "cloudSyncHideCode": {
+    "message": "Nascondi"
+  },
+  "cloudSyncCodeCopied": {
+    "message": "Copiato!"
+  },
+  "cloudSyncCopyFailed": {
+    "message": "Impossibile copiare automaticamente. Il codice ora è visibile qui sopra: copialo a mano."
+  },
+  "cloudSyncEnabledLabel": {
+    "message": "Sincronizzazione cloud"
+  },
+  "cloudSyncNowButton": {
+    "message": "Sincronizza ora"
+  },
+  "cloudSyncSyncing": {
+    "message": "Sincronizzazione…"
+  },
+  "cloudSyncNeverSynced": {
+    "message": "Non ancora sincronizzato"
+  },
+  "cloudSyncLastSyncedPrefix": {
+    "message": "Ultima sincronizzazione: "
+  },
+  "cloudSyncErrorPrefix": {
+    "message": "Errore di sincronizzazione: "
+  },
+  "cloudSyncResetButton": {
+    "message": "Dimentica codice"
+  },
+  "cloudSyncResetConfirm": {
+    "message": "Questo dispositivo verrà disconnesso e il codice di sincronizzazione dimenticato definitivamente. Continuare?"
+  },
+  "cloudSyncPagesExcludedNotice": {
+    "message": "($1 pagina/e meno recente/i escluse per il limite di dimensione)",
+    "description": "Appended to the last-synced status when the oldest pages were dropped from the cloud sync upload to fit the size limit. $1 is the number of excluded pages."
+  },
+  "cloudSyncUsageLabel": {
+    "message": "Spazio cloud utilizzato",
+    "description": "Settings, cloud sync: label beside how much of the per-code cloud storage limit is used."
+  },
+  "cloudSyncUsageValue": {
+    "message": "$1 di $2 ($3%)",
+    "description": "Settings, cloud sync usage. $1 is the size used, $2 the limit (both from cloudSyncSizeKilobytes/cloudSyncSizeMegabytes), $3 the percentage as a number."
+  },
+  "cloudSyncSizeKilobytes": {
+    "message": "$1 KB",
+    "description": "A size in kilobytes (1 KB = 1,000 bytes). $1 is the number, already formatted."
+  },
+  "cloudSyncSizeMegabytes": {
+    "message": "$1 MB",
+    "description": "A size in megabytes (1 MB = 1,000,000 bytes). $1 is the number, already formatted."
+  },
+  "cloudSyncUsageNearLimitWarning": {
+    "message": "Lo spazio cloud è quasi pieno. Quando sarà pieno, le pagine meno recenti verranno escluse dalla copia cloud. Eliminare le evidenziazioni che non ti servono più libera spazio.",
+    "description": "Settings, cloud sync: shown once the cloud copy passes 80% of its size limit."
+  },
+  "cloudSyncUsageFullWarning": {
+    "message": "Lo spazio cloud è pieno, quindi le pagine meno recenti sono escluse dalla copia cloud e non arrivano agli altri dispositivi. Restano su questo dispositivo. Eliminare le evidenziazioni che non ti servono più libera spazio.",
+    "description": "Settings, cloud sync: shown once the cloud copy is at its size limit and the oldest pages were left out of it."
+  },
+  "jumpToHighlight": {
+    "message": "Vai a questa evidenziazione nella pagina"
+  },
+  "highlightNotFoundOnPage": {
+    "message": "Impossibile trovare questa evidenziazione nella pagina."
+  },
+  "highlightMissingOnPage": {
+    "message": "Non trovata in questa pagina",
+    "description": "Shown on a popup highlight entry whose text could not be located in the current page."
+  },
+  "retryFindHighlight": {
+    "message": "Cerca di nuovo",
+    "description": "Button on a popup highlight entry that asks the page to search for that highlight again."
+  },
+  "retryFindHighlightFailed": {
+    "message": "Ancora non trovata. Il contenuto della pagina potrebbe essere cambiato.",
+    "description": "Shown when the retry search still could not locate the highlight."
+  },
+  "onboardingPageTitle": {
+    "message": "Primi passi con Marks"
+  },
+  "onboardingIntro": {
+    "message": "Marks ti permette di evidenziare il testo in qualsiasi pagina web e lo ritrova alla tua visita successiva. Ecco tutto quello che sa fare."
+  },
+  "onboardingCreateTitle": {
+    "message": "Evidenzia il testo"
+  },
+  "onboardingCreateBody": {
+    "message": "Seleziona del testo in una pagina e accanto compare l'icona di selezione. Fai clic sull'icona per aprire la tavolozza dei colori, poi scegli un colore."
+  },
+  "onboardingEditTitle": {
+    "message": "Cambia il colore o rimuovilo"
+  },
+  "onboardingEditBody": {
+    "message": "Fai clic su un'evidenziazione esistente per aprire la sua tavolozza dei colori. Da lì puoi cambiarne il colore o eliminarla."
+  },
+  "onboardingContextMenuTitle": {
+    "message": "Usa il menu contestuale"
+  },
+  "onboardingContextMenuBody": {
+    "message": "Seleziona del testo e fai clic con il tasto destro per evidenziare direttamente dal menu contestuale, senza usare l'icona di selezione."
+  },
+  "onboardingShortcutsTitle": {
+    "message": "Scorciatoie da tastiera"
+  },
+  "onboardingShortcutsBody": {
+    "message": "Ctrl+Maiusc+1-4 (Comando+Maiusc su macOS) evidenziano subito il testo selezionato, e altre scorciatoie portano all'evidenziazione successiva o precedente. Tasti e colori sono elencati nelle impostazioni."
+  },
+  "onboardingMinimapTitle": {
+    "message": "Minimappa"
+  },
+  "onboardingMinimapBody": {
+    "message": "I segni lungo il bordo destro della pagina mostrano dove si trovano le tue evidenziazioni. Fai clic su uno per raggiungerla. Puoi disattivare la minimappa nelle impostazioni."
+  },
+  "onboardingManageTitle": {
+    "message": "Ritrova le tue evidenziazioni"
+  },
+  "onboardingManageBody": {
+    "message": "L'icona della barra degli strumenti elenca le evidenziazioni della pagina attuale: fai clic su una per scorrere fino a lì. L'elenco delle pagine evidenziate raccoglie tutte le pagine che hai evidenziato e ti permette di esportarle o importarle come backup."
+  },
+  "onboardingSettingsLink": {
+    "message": "Apri le impostazioni"
+  },
+  "onboardingGuideLink": {
+    "message": "Apri la guida online"
+  },
+  "onboardingGuideUrl": {
+    "message": "https://cuspymd.github.io/text-highlighter/guide/index.en.html",
+    "description": "URL of the online user guide in this locale's language. Point at index.en.html if no page exists for this language yet."
+  },
+  "helpSection": {
+    "message": "Aiuto"
+  },
+  "openGuide": {
+    "message": "Visualizza la guida all'uso"
+  },
+  "popupTipSelect": {
+    "message": "Seleziona del testo nella pagina: compare l'icona di selezione."
+  },
+  "popupTipPick": {
+    "message": "Fai clic sull'icona e scegli un colore dalla tavolozza."
+  },
+  "popupTipManage": {
+    "message": "Fai clic su un'evidenziazione per cambiarne il colore o rimuoverla."
+  },
+  "popupGuideLink": {
+    "message": "Vedi la guida completa"
+  },
+  "copyPageHighlightsLabel": {
+    "message": "Copia tutte le evidenziazioni di questa pagina"
+  },
+  "copyPageHighlightsSuccess": {
+    "message": "Copiate $1 evidenziazioni di questa pagina."
+  },
+  "copySearchResultsLabel": {
+    "message": "Copia le evidenziazioni corrispondenti di questi risultati di ricerca"
+  },
+  "copySearchResultsSuccess": {
+    "message": "Copiate $1 evidenziazioni corrispondenti."
+  },
+  "copyHighlightsFailed": {
+    "message": "Impossibile copiare le evidenziazioni. Riprova."
+  },
+  "siteToggleLabel": {
+    "message": "Usa Marks su questo sito"
+  },
+  "siteOffNote": {
+    "message": "Marks è disattivato su questo sito. Le tue evidenziazioni restano salvate e ricompaiono quando lo riattivi."
+  },
+  "disabledSitesSection": {
+    "message": "Siti disattivati"
+  },
+  "disabledSitesHint": {
+    "message": "Siti in cui hai disattivato Marks dall'icona della barra degli strumenti. Le loro evidenziazioni restano salvate e ricompaiono quando riattivi Marks."
+  },
+  "noDisabledSites": {
+    "message": "Nessun sito disattivato."
+  },
+  "turnSiteBackOn": {
+    "message": "Riattiva"
+  },
+  "exportMarkdown": {
+    "message": "Esporta (Markdown)"
+  },
+  "exportMarkdownTooltip": {
+    "message": "Esporta tutte le evidenziazioni in un file Markdown"
+  },
+  "shareMarkdown": {
+    "message": "Condividi (Markdown)"
+  },
+  "shareMarkdownTooltip": {
+    "message": "Condividi tutte le evidenziazioni come testo Markdown"
+  },
+  "markdownExportTitle": {
+    "message": "Evidenziazioni di Marks"
+  },
+  "markdownExportedOn": {
+    "message": "Esportato il $1"
+  },
+  "sharePageHighlightsLabel": {
+    "message": "Condividi tutte le evidenziazioni di questa pagina"
+  },
+  "shareSearchResultsLabel": {
+    "message": "Condividi le evidenziazioni corrispondenti di questi risultati di ricerca"
+  },
+  "shareFailedCopyPrompt": {
+    "message": "Impossibile condividere le evidenziazioni. Vuoi copiarle?"
+  },
+  "copyHighlightsAction": {
+    "message": "Copia"
+  },
+  "feedbackSection": {
+    "message": "Invia un commento"
+  },
+  "openFeedbackForm": {
+    "message": "Apri il modulo"
+  },
+  "feedbackHint": {
+    "message": "Segnala un problema o suggerisci un'idea. Nulla delle tue pagine o evidenziazioni viene inviato."
+  },
+  "groupBySiteLabel": {
+    "message": "Raggruppa per sito"
+  },
+  "showSitePages": {
+    "message": "Mostra pagine"
+  },
+  "hideSitePages": {
+    "message": "Nascondi pagine"
+  },
+  "siteGroupCounts": {
+    "message": "$1 pagine · $2 evidenziazioni"
+  },
+  "siteGroupLocalFiles": {
+    "message": "File locali"
+  },
+  "siteGroupOther": {
+    "message": "Altre pagine"
+  },
+  "copySiteHighlightsLabel": {
+    "message": "Copia tutte le evidenziazioni di questo sito"
+  },
+  "shareSiteHighlightsLabel": {
+    "message": "Condividi tutte le evidenziazioni di questo sito"
+  },
+  "copySiteHighlightsSuccess": {
+    "message": "Copiate $1 evidenziazioni di questo sito."
+  },
+  "deleteSite": {
+    "message": "Elimina questo sito"
+  },
+  "confirmDeleteSite": {
+    "message": "Eliminare tutte le evidenziazioni di $1 pagine da $2?"
+  }
+}
