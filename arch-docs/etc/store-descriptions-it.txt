@@ -1,0 +1,22 @@
+Marks: evidenziatore di testo è pensato per chi legge, fa ricerche e organizza informazioni sul web.
+Evidenzia subito le frasi importanti, tieni le evidenziazioni ordinate per pagina e ritrova il contesto che ti serve senza fatica.
+
+Funzionalità principali
+- Evidenzia dall'icona di selezione: seleziona del testo, fai clic sull'icona che compare e scegli un colore dalla tavolozza dei colori.
+- Più colori, anche personalizzati: parti da 5 colori predefiniti (giallo, verde, blu, rosa, arancione) e aggiungi colori personalizzati adatti al tuo modo di lavorare.
+- Azioni rapide a modo tuo: usa il menu contestuale o le scorciatoie da tastiera, come preferisci.
+- Organizzazione per pagina: le evidenziazioni sono legate a ogni URL e vengono ripristinate automaticamente quando torni sulla pagina.
+- Navigazione con la minimappa: scorri e passa da un'evidenziazione all'altra rapidamente, soprattutto nelle pagine lunghe.
+
+Sincronizzazione e privacy
+- Archiviazione locale prima di tutto con `storage.local`
+- Sincronizzazione nativa tra dispositivi tramite `storage.sync` quando la sincronizzazione del browser è attiva
+- Sincronizzazione cloud cifrata facoltativa per le piattaforme dove la sincronizzazione del browser non è disponibile, come Firefox per Android
+- La sincronizzazione cloud conserva solo dati cifrati; il codice di sincronizzazione serve per decifrarli sui tuoi dispositivi
+- Nessun tracciamento analitico e nessun account richiesto
+
+Ideale per
+- Ricercatori, studenti e professionisti della conoscenza
+- Chiunque voglia una lettura più chiara e note web riutilizzabili
+
+Con Marks la lettura quotidiana sul web diventa un ripasso più ordinato e veloce.

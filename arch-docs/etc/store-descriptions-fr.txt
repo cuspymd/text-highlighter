@@ -1,0 +1,22 @@
+Marks : surligneur de texte est conçu pour celles et ceux qui lisent, cherchent et organisent l'information sur le web.
+Marquez aussitôt les passages importants, gardez vos surlignages rangés par page et retrouvez le contexte utile sans effort.
+
+Fonctionnalités principales
+- Surlignage depuis l'icône de sélection : sélectionnez du texte, cliquez sur l'icône qui apparaît et choisissez une couleur dans la palette de couleurs.
+- Plusieurs couleurs, y compris les vôtres : commencez avec 5 couleurs par défaut (jaune, vert, bleu, rose, orange), puis ajoutez des couleurs personnalisées adaptées à votre façon de travailler.
+- Des actions rapides à votre manière : utilisez le menu contextuel ou les raccourcis clavier, selon vos habitudes.
+- Organisation par page : les surlignages sont liés à chaque URL et réapparaissent automatiquement quand vous revenez sur la page.
+- Navigation par minicarte : parcourez vos surlignages et passez de l'un à l'autre rapidement, surtout sur les pages longues.
+
+Synchronisation et confidentialité
+- Stockage local en priorité avec `storage.local`
+- Synchronisation native entre appareils via `storage.sync` quand la synchronisation du navigateur est activée
+- Synchronisation cloud chiffrée facultative pour les plateformes où la synchronisation du navigateur n'est pas disponible, comme Firefox pour Android
+- La synchronisation cloud ne stocke que des données chiffrées ; le code de synchronisation est nécessaire pour les déchiffrer sur vos appareils
+- Aucun suivi analytique et aucun compte requis
+
+Idéal pour
+- Les chercheurs, les étudiants et les professionnels du savoir
+- Toute personne qui veut une lecture plus claire et des notes web réutilisables
+
+Avec Marks, la lecture quotidienne sur le web devient une révision plus claire et plus rapide.
