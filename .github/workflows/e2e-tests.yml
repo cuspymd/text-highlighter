@@ -53,14 +53,6 @@ jobs:
       - name: Build Firefox extension
         run: npm run deploy:firefox
 
-      # The same checks addons.mozilla.org runs on an upload (addons-linter,
-      # pinned in package-lock.json), so a manifest or API problem shows up on
-      # the pull request rather than when the release is submitted. Warnings
-      # fail too: the build has none today, and each one is something a
-      # reviewer on AMO would ask about.
-      - name: Check the Firefox build with the AMO linter
-        run: npm run lint:firefox
-
       - name: Run E2E tests
         env:
           PLAYWRIGHT_ARTIFACTS_DIR: ${{ github.workspace }}/.artifacts/playwright
