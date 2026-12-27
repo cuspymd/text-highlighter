@@ -7,6 +7,10 @@ const firefoxDeployDir = path.join(sourceDir, 'dist-firefox');
 
 // Get target browser from command line args
 const targetBrowser = process.argv[2] || 'chrome';
+if (!['chrome', 'firefox'].includes(targetBrowser)) {
+  console.error(`Error: unknown browser "${targetBrowser}" (expected chrome or firefox)`);
+  process.exit(1);
+}
 
 // List of files required for deployment
 const filesToCopy = [
@@ -69,13 +73,18 @@ function copyDir(src, dest) {
   }
 }
 
+// Anything listed here that is missing is collected rather than skipped: a
+// package without it would install and then fail in the browser, and the
+// release zip is built from this directory.
+const missing = [];
+
 // Copy manifest file
 const manifestSrc = path.join(sourceDir, manifestFile);
 const manifestDest = path.join(currentDeployDir, 'manifest.json');
 if (fs.existsSync(manifestSrc)) {
   copyFile(manifestSrc, manifestDest);
 } else {
-  console.warn(`Warning: ${manifestFile} not found`);
+  missing.push(manifestFile);
 }
 
 // Copy files
@@ -85,7 +94,7 @@ for (const file of filesToCopy) {
   if (fs.existsSync(src)) {
     copyFile(src, dest);
   } else {
-    console.warn(`Warning: ${file} not found`);
+    missing.push(file);
   }
 }
 
@@ -96,8 +105,14 @@ for (const dir of directoriesToCopy) {
   if (fs.existsSync(src)) {
     copyDir(src, dest);
   } else {
-    console.warn(`Warning: ${dir} directory not found`);
+    missing.push(`${dir}/`);
   }
+}
+
+if (missing.length > 0) {
+  console.error(`\nError: the ${targetBrowser} build is missing ${missing.length} required item(s):`);
+  missing.forEach(item => console.error(`  - ${item}`));
+  process.exit(1);
 }
 
 console.log(`\nDeploy completed to: ${path.relative(sourceDir, currentDeployDir)}`);
