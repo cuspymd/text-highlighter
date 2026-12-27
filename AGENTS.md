@@ -11,6 +11,7 @@ extension.
 
 ### Testing
 - `npm run lint` - Run ESLint (`eslint.config.js`); CI runs it before the unit tests
+- `npm run lint:firefox` - Run the AMO linter (`addons-linter`) on `dist-firefox/`, warnings included; CI runs it after the Firefox build
 - `npm test` - Run Jest unit/integration tests (`tests/`)
 - `npx playwright test` - Run Playwright E2E tests (`e2e-tests/`)
 - `npm run test:e2e:firefox` - Run the Firefox smoke suite (`e2e-tests-firefox/`) by hand before a Firefox release

@@ -10,6 +10,7 @@
     "deploy": "npm run deploy:chrome && npm run deploy:firefox",
     "deploy:chrome": "node ./scripts/deploy.cjs",
     "deploy:firefox": "node ./scripts/deploy.cjs firefox",
+    "lint:firefox": "addons-linter --warnings-as-errors dist-firefox",
     "version-deploy": "node ./scripts/version-deploy.cjs",
     "link-skills": "node ./scripts/link-skills.cjs",
     "test:e2e:firefox": "npm run deploy:firefox && node --test \"e2e-tests-firefox/*.test.js\""
@@ -18,6 +19,7 @@
   "license": "MIT",
   "devDependencies": {
     "@playwright/test": "^1.52.0",
+    "addons-linter": "^10.18.0",
     "archiver": "^7.0.1",
     "eslint": "^10.15.0",
     "geckodriver": "^6.1.1",
