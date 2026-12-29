@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
-const archiver = require('archiver');
+const { writeZip } = require('./zip-writer.cjs');
 
 // Validate version and browser arguments
 const version = process.argv[2];
@@ -107,22 +107,16 @@ if (fs.existsSync(zipPath)) {
   fs.unlinkSync(zipPath);
 }
 
-// Create zip file using archiver
-const output = fs.createWriteStream(zipPath);
-const archive = archiver('zip', { zlib: { level: 9 } });
-
-output.on('close', () => {
-  console.log(`✓ Created outputs/${zipFileName} (${archive.pointer()} bytes)`);
-  console.log(`\n🎉 Version deploy completed successfully!`);
-  console.log(`📦 Extension package: outputs/${zipFileName}`);
-  console.log(`📁 Development files: ${browser === 'firefox' ? 'dist-firefox/' : 'dist/'}`);
-});
-
-archive.on('error', (err) => {
-  console.error('Error creating zip file:', err.message);
+// Create the zip file with Node's built-in modules only, so packaging needs
+// no npm package installed.
+try {
+  const zipSize = writeZip(distDir, zipPath);
+  console.log(`✓ Created outputs/${zipFileName} (${zipSize} bytes)`);
+} catch (error) {
+  console.error('Error creating zip file:', error.message);
   process.exit(1);
-});
+}
 
-archive.pipe(output);
-archive.directory(distDir, false);
-archive.finalize();
+console.log(`\n🎉 Version deploy completed successfully!`);
+console.log(`📦 Extension package: outputs/${zipFileName}`);
+console.log(`📁 Development files: ${browser === 'firefox' ? 'dist-firefox/' : 'dist/'}`);
