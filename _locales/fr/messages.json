@@ -1,0 +1,643 @@
+{
+  "openHighlight": {
+    "message": "Ouvrir le surlignage sur la page d'origine"
+  },
+  "highlightSearchSummary": {
+    "message": "$1 pages · $2 surlignages correspondants"
+  },
+  "highlightTitleMatch": {
+    "message": "Titre correspondant"
+  },
+  "showOtherHighlights": {
+    "message": "Afficher $1 autres surlignages"
+  },
+  "hideOtherHighlights": {
+    "message": "Masquer les autres surlignages"
+  },
+  "highlightNavigationLoading": {
+    "message": "Ouverture du surlignage…"
+  },
+  "highlightNavigationSuccess": {
+    "message": "Surlignage atteint."
+  },
+  "highlightNavigationMissing": {
+    "message": "Ce surlignage est introuvable sur la page d'origine."
+  },
+  "highlightNavigationCancelled": {
+    "message": "Navigation interrompue : l'onglet a été fermé ou son adresse a changé."
+  },
+  "highlightNavigationUnavailable": {
+    "message": "Impossible de vérifier que la page est prête. Sélectionnez à nouveau le surlignage pour réessayer."
+  },
+  "extensionName": {
+    "message": "Marks : surligneur de texte"
+  },
+  "extensionDescription": {
+    "message": "Sélectionnez du texte sur les pages web et surlignez-le en couleur"
+  },
+  "highlightText": {
+    "message": "Surligner le texte"
+  },
+  "removeHighlight": {
+    "message": "Retirer le surlignage"
+  },
+  "yellowColor": {
+    "message": "Jaune"
+  },
+  "greenColor": {
+    "message": "Vert"
+  },
+  "blueColor": {
+    "message": "Bleu"
+  },
+  "pinkColor": {
+    "message": "Rose"
+  },
+  "orangeColor": {
+    "message": "Orange"
+  },
+  "deleteHighlight": {
+    "message": "Supprimer le surlignage"
+  },
+  "commandSlot1": {
+    "message": "Emplacement 1"
+  },
+  "commandSlot2": {
+    "message": "Emplacement 2"
+  },
+  "commandSlot3": {
+    "message": "Emplacement 3"
+  },
+  "commandSlot4": {
+    "message": "Emplacement 4"
+  },
+  "commandSlot5": {
+    "message": "Emplacement 5"
+  },
+  "commandNextHighlight": {
+    "message": "Aller au surlignage suivant"
+  },
+  "commandPreviousHighlight": {
+    "message": "Aller au surlignage précédent"
+  },
+  "popupTitle": {
+    "message": "Marks"
+  },
+  "popupDescription": {
+    "message": "Sélectionnez du texte sur une page web et choisissez une couleur dans la palette de couleurs pour le surligner."
+  },
+  "exportAll": {
+    "message": "Exporter (JSON)"
+  },
+  "importHighlights": {
+    "message": "Importer (JSON)"
+  },
+  "importHighlightsTooltip": {
+    "message": "Importer des surlignages depuis un fichier JSON"
+  },
+  "exportAllTooltip": {
+    "message": "Exporter tous les surlignages dans un fichier JSON"
+  },
+  "importOverwriteConfirm": {
+    "message": "Certaines pages ont déjà des surlignages. Les surlignages existants de ces pages seront supprimés et remplacés par les données importées. Continuer ?"
+  },
+  "importInvalidFormat": {
+    "message": "Format de fichier d'import non valide. Choisissez un fichier de sauvegarde JSON."
+  },
+  "importUnsafeUrlSkipped": {
+    "message": "$1 page(s) avec une URL non valide ou non sûre ont été ignorées."
+  },
+  "importAllUnsafeUrl": {
+    "message": "Aucune page n'a pu être importée, car toutes les URL sont non valides ou non sûres."
+  },
+  "importAllInvalidSchema": {
+    "message": "Aucune page n'a pu être importée, car aucune donnée n'a passé la validation du schéma."
+  },
+  "importSchemaInvalidItemsSkipped": {
+    "message": "$1 élément(s) non valide(s) ont été ignorés lors de l'import."
+  },
+  "importError": {
+    "message": "Échec de l'import."
+  },
+  "exportError": {
+    "message": "Échec de l'export."
+  },
+  "noHighlightsToExport": {
+    "message": "Aucun surlignage à exporter."
+  },
+  "importSuccess": {
+    "message": "Import terminé."
+  },
+  "currentPageHighlights": {
+    "message": "Surlignages de cette page"
+  },
+  "noHighlights": {
+    "message": "Aucun texte surligné sur cette page."
+  },
+  "deleteAllHighlights": {
+    "message": "Supprimer tous les surlignages de la page"
+  },
+  "popupClearAll": {
+    "message": "Tout supprimer",
+    "description": "Short label for the popup footer action that deletes every highlight on the current page; deleteAllHighlights is its tooltip."
+  },
+  "viewAllPages": {
+    "message": "Liste des pages surlignées"
+  },
+  "showMinimap": {
+    "message": "Afficher la minicarte"
+  },
+  "showControlsOnSelection": {
+    "message": "Afficher l'icône de sélection lors de la sélection de texte"
+  },
+  "oneClickHighlight": {
+    "message": "Surlignage en un clic"
+  },
+  "oneClickHighlightHelp": {
+    "message": "Appuyer sur l'icône de sélection surligne directement avec la dernière couleur utilisée, sans ouvrir la palette. Pour une autre couleur, cliquez sur le surlignage et choisissez-la dans sa palette."
+  },
+  "confirmClearAll": {
+    "message": "Supprimer vraiment tous les surlignages de cette page ?"
+  },
+  "confirmDeleteHighlight": {
+    "message": "Supprimer ce surlignage ?"
+  },
+  "pagesListTitle": {
+    "message": "Liste des pages surlignées"
+  },
+  "noPagesFound": {
+    "message": "Aucune page surlignée."
+  },
+  "highlightCount": {
+    "message": "Surlignages"
+  },
+  "lastUpdated": {
+    "message": "Dernière modification"
+  },
+  "showDetails": {
+    "message": "Afficher les détails"
+  },
+  "hideDetails": {
+    "message": "Masquer"
+  },
+  "openPage": {
+    "message": "Ouvrir la page"
+  },
+  "deletePage": {
+    "message": "Supprimer"
+  },
+  "confirmDeletePage": {
+    "message": "Supprimer tous les surlignages de cette page ?"
+  },
+  "noTitle": {
+    "message": "(Sans titre)"
+  },
+  "unknown": {
+    "message": "Inconnu"
+  },
+  "deleteAllPages": {
+    "message": "Supprimer toutes les pages"
+  },
+  "confirmDeleteAllPages": {
+    "message": "Supprimer TOUTES les pages surlignées ?"
+  },
+  "deleteCustomColors": {
+    "message": "Supprimer les couleurs personnalisées"
+  },
+  "confirmDeleteCustomColors": {
+    "message": "Supprimer TOUTES les couleurs personnalisées ?"
+  },
+  "deletedCustomColors": {
+    "message": "Couleurs personnalisées supprimées."
+  },
+  "addColor": {
+    "message": "Ajouter une couleur"
+  },
+  "moreOptions": {
+    "message": "Plus"
+  },
+  "refresh": {
+    "message": "Actualiser",
+    "description": "Button text for refreshing the highlighted pages list"
+  },
+  "customColor": {
+    "message": "Couleur personnalisée"
+  },
+  "noCustomColorsToDelete": {
+    "message": "Aucune couleur personnalisée à supprimer."
+  },
+  "selectColor": {
+    "message": "Choisir une couleur"
+  },
+  "apply": {
+    "message": "Appliquer"
+  },
+  "colorHexCode": {
+    "message": "Code hexadécimal"
+  },
+  "cancel": {
+    "message": "Annuler"
+  },
+  "ok": {
+    "message": "OK"
+  },
+  "searchTooltip": {
+    "message": "Rechercher dans les surlignages"
+  },
+  "searchPlaceholder": {
+    "message": "Rechercher…"
+  },
+  "sortNewestFirst": {
+    "message": "Trier par date (plus récents d'abord)"
+  },
+  "sortOldestFirst": {
+    "message": "Trier par date (plus anciens d'abord)"
+  },
+  "expandAllHighlights": {
+    "message": "Déplier tous les surlignages"
+  },
+  "collapseAllHighlights": {
+    "message": "Replier tous les surlignages"
+  },
+  "moreActions": {
+    "message": "Plus d'actions"
+  },
+  "settingsTitle": {
+    "message": "Paramètres"
+  },
+  "settingsIconLabel": {
+    "message": "Ouvrir les paramètres"
+  },
+  "generalSection": {
+    "message": "Général"
+  },
+  "customColorsSection": {
+    "message": "Couleurs personnalisées"
+  },
+  "shortcutsSection": {
+    "message": "Raccourcis clavier"
+  },
+  "addCustomColor": {
+    "message": "+ Ajouter une couleur personnalisée"
+  },
+  "editColor": {
+    "message": "Modifier"
+  },
+  "removeColor": {
+    "message": "Retirer"
+  },
+  "moveColorUp": {
+    "message": "Monter $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "moveColorDown": {
+    "message": "Descendre $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reorderColors": {
+    "message": "Réorganiser"
+  },
+  "saveColorOrder": {
+    "message": "Enregistrer"
+  },
+  "reorderColorsHint": {
+    "message": "Faites glisser une couleur par sa poignée ou utilisez les flèches, puis enregistrez."
+  },
+  "colorOrderOutdated": {
+    "message": "Les couleurs ont été modifiées ailleurs, le nouvel ordre n'a donc pas été enregistré. Réorganisez-les à nouveau."
+  },
+  "reorderingColors": {
+    "message": "Réorganisation"
+  },
+  "colorOrderSaved": {
+    "message": "✓ Ordre des couleurs enregistré."
+  },
+  "removeAllColors": {
+    "message": "Tout retirer"
+  },
+  "noCustomColors": {
+    "message": "Aucune couleur personnalisée pour le moment."
+  },
+  "hideDefaultColors": {
+    "message": "Masquer les couleurs par défaut"
+  },
+  "hideDefaultColorsHelp": {
+    "message": "La palette de couleurs et le menu contextuel n'affichent que vos couleurs personnalisées. Les raccourcis et les surlignages déjà faits dans une couleur par défaut continuent de fonctionner. Si vous n'avez aucune couleur personnalisée, les couleurs par défaut restent affichées."
+  },
+  "hideDefaultColorsFallback": {
+    "message": "Vous n'avez pas encore de couleur personnalisée, les couleurs par défaut restent donc affichées. Ajoutez-en une pour les masquer."
+  },
+  "editNameTooltip": {
+    "message": "Cliquez pour modifier le nom"
+  },
+  "nameAlreadyExists": {
+    "message": "Ce nom existe déjà."
+  },
+  "colorAlreadyExists": {
+    "message": "Cette couleur existe déjà."
+  },
+  "shortcutSlot": {
+    "message": "Emplacement"
+  },
+  "notAssigned": {
+    "message": "(Non attribué)"
+  },
+  "changeShortcuts": {
+    "message": "Modifier les raccourcis"
+  },
+  "colorChangeWarning": {
+    "message": "Les modifications ne s'appliquent pas aux surlignages existants."
+  },
+  "cloudSyncSection": {
+    "message": "Synchronisation cloud (bêta)"
+  },
+  "cloudSyncIntro": {
+    "message": "Synchronisez vos surlignages entre appareils grâce à une sauvegarde cloud chiffrée, sur les plateformes (comme Firefox pour Android) où la synchronisation du navigateur n'est pas disponible. Vos données sont chiffrées sur cet appareil avant l'envoi ; le code de synchronisation est le seul moyen de les déchiffrer."
+  },
+  "cloudSyncGenerateCode": {
+    "message": "Générer un nouveau code"
+  },
+  "cloudSyncPairCodePlaceholder": {
+    "message": "Saisissez le code de synchronisation d'un autre appareil"
+  },
+  "cloudSyncPairCodeButton": {
+    "message": "Connecter"
+  },
+  "cloudSyncInvalidCode": {
+    "message": "Ce code de synchronisation ne semble pas correct. Vérifiez-le et réessayez."
+  },
+  "cloudSyncYourCode": {
+    "message": "Votre code de synchronisation"
+  },
+  "cloudSyncSaveCodeWarning": {
+    "message": "Conservez ce code en lieu sûr. Si vous le perdez, ces données ne pourront pas être récupérées."
+  },
+  "cloudSyncCopyCode": {
+    "message": "Copier"
+  },
+  "cloudSyncShowCode": {
+    "message": "Afficher"
+  },
+  "cloudSyncHideCode": {
+    "message": "Masquer"
+  },
+  "cloudSyncCodeCopied": {
+    "message": "Copié !"
+  },
+  "cloudSyncCopyFailed": {
+    "message": "La copie automatique a échoué. Le code est maintenant affiché ci-dessus : copiez-le manuellement."
+  },
+  "cloudSyncEnabledLabel": {
+    "message": "Synchronisation cloud"
+  },
+  "cloudSyncNowButton": {
+    "message": "Synchroniser maintenant"
+  },
+  "cloudSyncSyncing": {
+    "message": "Synchronisation…"
+  },
+  "cloudSyncNeverSynced": {
+    "message": "Pas encore synchronisé"
+  },
+  "cloudSyncLastSyncedPrefix": {
+    "message": "Dernière synchronisation : "
+  },
+  "cloudSyncErrorPrefix": {
+    "message": "Erreur de synchronisation : "
+  },
+  "cloudSyncResetButton": {
+    "message": "Oublier le code"
+  },
+  "cloudSyncResetConfirm": {
+    "message": "Cet appareil sera déconnecté et le code de synchronisation définitivement oublié. Continuer ?"
+  },
+  "cloudSyncPagesExcludedNotice": {
+    "message": "($1 page(s) plus ancienne(s) exclue(s) en raison de la limite de taille)",
+    "description": "Appended to the last-synced status when the oldest pages were dropped from the cloud sync upload to fit the size limit. $1 is the number of excluded pages."
+  },
+  "cloudSyncUsageLabel": {
+    "message": "Stockage cloud utilisé",
+    "description": "Settings, cloud sync: label beside how much of the per-code cloud storage limit is used."
+  },
+  "cloudSyncUsageValue": {
+    "message": "$1 sur $2 ($3 %)",
+    "description": "Settings, cloud sync usage. $1 is the size used, $2 the limit (both from cloudSyncSizeKilobytes/cloudSyncSizeMegabytes), $3 the percentage as a number."
+  },
+  "cloudSyncSizeKilobytes": {
+    "message": "$1 ko",
+    "description": "A size in kilobytes (1 KB = 1,000 bytes). $1 is the number, already formatted."
+  },
+  "cloudSyncSizeMegabytes": {
+    "message": "$1 Mo",
+    "description": "A size in megabytes (1 MB = 1,000,000 bytes). $1 is the number, already formatted."
+  },
+  "cloudSyncUsageNearLimitWarning": {
+    "message": "Le stockage cloud est presque plein. Une fois plein, les pages les plus anciennes ne seront plus incluses dans la copie cloud. Supprimer les surlignages dont vous n'avez plus besoin libère de l'espace.",
+    "description": "Settings, cloud sync: shown once the cloud copy passes 80% of its size limit."
+  },
+  "cloudSyncUsageFullWarning": {
+    "message": "Le stockage cloud est plein : les pages les plus anciennes ne sont plus incluses dans la copie cloud et n'atteignent pas vos autres appareils. Elles restent sur cet appareil. Supprimer les surlignages dont vous n'avez plus besoin libère de l'espace.",
+    "description": "Settings, cloud sync: shown once the cloud copy is at its size limit and the oldest pages were left out of it."
+  },
+  "jumpToHighlight": {
+    "message": "Aller à ce surlignage sur la page"
+  },
+  "highlightNotFoundOnPage": {
+    "message": "Ce surlignage est introuvable sur la page."
+  },
+  "highlightMissingOnPage": {
+    "message": "Introuvable sur cette page",
+    "description": "Shown on a popup highlight entry whose text could not be located in the current page."
+  },
+  "retryFindHighlight": {
+    "message": "Rechercher à nouveau",
+    "description": "Button on a popup highlight entry that asks the page to search for that highlight again."
+  },
+  "retryFindHighlightFailed": {
+    "message": "Toujours introuvable. Le contenu de la page a peut-être changé.",
+    "description": "Shown when the retry search still could not locate the highlight."
+  },
+  "onboardingPageTitle": {
+    "message": "Bien démarrer avec Marks"
+  },
+  "onboardingIntro": {
+    "message": "Marks vous permet de surligner du texte sur n'importe quelle page web et le retrouve à votre prochaine visite. Voici tout ce qu'il sait faire."
+  },
+  "onboardingCreateTitle": {
+    "message": "Surligner du texte"
+  },
+  "onboardingCreateBody": {
+    "message": "Sélectionnez du texte sur une page : l'icône de sélection apparaît à côté. Cliquez sur l'icône pour ouvrir la palette de couleurs, puis choisissez une couleur."
+  },
+  "onboardingEditTitle": {
+    "message": "Changer la couleur ou retirer le surlignage"
+  },
+  "onboardingEditBody": {
+    "message": "Cliquez sur un surlignage existant pour ouvrir sa palette de couleurs. Vous pouvez alors changer sa couleur ou le supprimer."
+  },
+  "onboardingContextMenuTitle": {
+    "message": "Utiliser le menu contextuel"
+  },
+  "onboardingContextMenuBody": {
+    "message": "Sélectionnez du texte et faites un clic droit pour surligner directement depuis le menu contextuel, sans passer par l'icône de sélection."
+  },
+  "onboardingShortcutsTitle": {
+    "message": "Raccourcis clavier"
+  },
+  "onboardingShortcutsBody": {
+    "message": "Ctrl+Maj+1 à 4 (Commande+Maj sur macOS) surlignent aussitôt le texte sélectionné, et d'autres raccourcis permettent d'aller au surlignage suivant ou précédent. Les touches et les couleurs sont indiquées dans les paramètres."
+  },
+  "onboardingMinimapTitle": {
+    "message": "Minicarte"
+  },
+  "onboardingMinimapBody": {
+    "message": "Des repères le long du bord droit de la page indiquent où se trouvent vos surlignages. Cliquez sur l'un d'eux pour y aller. Vous pouvez désactiver la minicarte dans les paramètres."
+  },
+  "onboardingManageTitle": {
+    "message": "Retrouver vos surlignages"
+  },
+  "onboardingManageBody": {
+    "message": "L'icône de la barre d'outils liste les surlignages de la page actuelle : cliquez sur l'un d'eux pour y faire défiler la page. La liste des pages surlignées regroupe toutes les pages que vous avez surlignées et permet de les exporter ou de les importer comme sauvegarde."
+  },
+  "onboardingSettingsLink": {
+    "message": "Ouvrir les paramètres"
+  },
+  "onboardingGuideLink": {
+    "message": "Ouvrir le guide en ligne"
+  },
+  "onboardingGuideUrl": {
+    "message": "https://cuspymd.github.io/text-highlighter/guide/index.en.html",
+    "description": "URL of the online user guide in this locale's language. Point at index.en.html if no page exists for this language yet."
+  },
+  "helpSection": {
+    "message": "Aide"
+  },
+  "openGuide": {
+    "message": "Voir le guide d'utilisation"
+  },
+  "popupTipSelect": {
+    "message": "Sélectionnez du texte sur la page : l'icône de sélection apparaît."
+  },
+  "popupTipPick": {
+    "message": "Cliquez sur l'icône et choisissez une couleur dans la palette."
+  },
+  "popupTipManage": {
+    "message": "Cliquez sur un surlignage pour changer sa couleur ou le retirer."
+  },
+  "popupGuideLink": {
+    "message": "Voir le guide complet"
+  },
+  "copyPageHighlightsLabel": {
+    "message": "Copier tous les surlignages de cette page"
+  },
+  "copyPageHighlightsSuccess": {
+    "message": "$1 surlignages de cette page copiés."
+  },
+  "copySearchResultsLabel": {
+    "message": "Copier les surlignages correspondant à ces résultats de recherche"
+  },
+  "copySearchResultsSuccess": {
+    "message": "$1 surlignages correspondants copiés."
+  },
+  "copyHighlightsFailed": {
+    "message": "Impossible de copier les surlignages. Veuillez réessayer."
+  },
+  "siteToggleLabel": {
+    "message": "Utiliser Marks sur ce site"
+  },
+  "siteOffNote": {
+    "message": "Marks est désactivé sur ce site. Vos surlignages sont conservés et réapparaissent quand vous le réactivez."
+  },
+  "disabledSitesSection": {
+    "message": "Sites désactivés"
+  },
+  "disabledSitesHint": {
+    "message": "Sites où vous avez désactivé Marks depuis l'icône de la barre d'outils. Leurs surlignages sont conservés et réapparaissent quand vous réactivez Marks."
+  },
+  "noDisabledSites": {
+    "message": "Aucun site n'est désactivé."
+  },
+  "turnSiteBackOn": {
+    "message": "Réactiver"
+  },
+  "exportMarkdown": {
+    "message": "Exporter (Markdown)"
+  },
+  "exportMarkdownTooltip": {
+    "message": "Exporter tous les surlignages dans un fichier Markdown"
+  },
+  "shareMarkdown": {
+    "message": "Partager (Markdown)"
+  },
+  "shareMarkdownTooltip": {
+    "message": "Partager tous les surlignages en texte Markdown"
+  },
+  "markdownExportTitle": {
+    "message": "Surlignages Marks"
+  },
+  "markdownExportedOn": {
+    "message": "Exporté le $1"
+  },
+  "sharePageHighlightsLabel": {
+    "message": "Partager tous les surlignages de cette page"
+  },
+  "shareSearchResultsLabel": {
+    "message": "Partager les surlignages correspondant à ces résultats de recherche"
+  },
+  "shareFailedCopyPrompt": {
+    "message": "Impossible de partager les surlignages. Les copier à la place ?"
+  },
+  "copyHighlightsAction": {
+    "message": "Copier"
+  },
+  "feedbackSection": {
+    "message": "Envoyer un avis"
+  },
+  "openFeedbackForm": {
+    "message": "Ouvrir le formulaire"
+  },
+  "feedbackHint": {
+    "message": "Signalez un problème ou proposez une idée. Rien de vos pages ni de vos surlignages n'est envoyé."
+  },
+  "groupBySiteLabel": {
+    "message": "Regrouper par site"
+  },
+  "showSitePages": {
+    "message": "Afficher les pages"
+  },
+  "hideSitePages": {
+    "message": "Masquer les pages"
+  },
+  "siteGroupCounts": {
+    "message": "$1 pages · $2 surlignages"
+  },
+  "siteGroupLocalFiles": {
+    "message": "Fichiers locaux"
+  },
+  "siteGroupOther": {
+    "message": "Autres pages"
+  },
+  "copySiteHighlightsLabel": {
+    "message": "Copier tous les surlignages de ce site"
+  },
+  "shareSiteHighlightsLabel": {
+    "message": "Partager tous les surlignages de ce site"
+  },
+  "copySiteHighlightsSuccess": {
+    "message": "$1 surlignages de ce site copiés."
+  },
+  "deleteSite": {
+    "message": "Supprimer ce site"
+  },
+  "confirmDeleteSite": {
+    "message": "Supprimer tous les surlignages des $1 pages de $2 ?"
+  }
+}

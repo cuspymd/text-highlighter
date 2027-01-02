@@ -212,9 +212,9 @@ What to touch, for a typical change:
 - the sync limitations, when the setting is kept on one device and not synced.
 
 The six pages keep the same structure line for line, so one edit lands in the
-same place in each. `de` and `ru` have extension strings but no guide page.
-`docs/index*.html` is the landing page: change it only where it already
-describes the feature.
+same place in each. `de`, `ru`, `fr` and `it` have extension strings but no
+guide page. `docs/index*.html` is the landing page: change it only where it
+already describes the feature.
 
 ## Skills
 
