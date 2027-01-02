@@ -1175,7 +1175,7 @@ describe('pages-list', () => {
     });
 
     function menuItems() {
-      return [...document.querySelectorAll('#more-menu [role="menuitem"]')];
+      return [...document.querySelectorAll('#more-menu .menu-item:not([hidden])')];
     }
 
     function press(target, key) {
@@ -1282,6 +1282,114 @@ describe('pages-list', () => {
   // ===================================================================
   // By site
   // ===================================================================
+
+  describe('the toolbar on touch', () => {
+    const TOOLBAR_ICONS = ['sort-btn', 'view-mode-btn', 'expand-all-btn', 'refresh-btn', 'delete-all-btn'];
+    const byId = id => document.getElementById(id);
+
+    function mediaQueries(coarse) {
+      const listeners = [];
+      const query = {
+        matches: coarse,
+        addEventListener: (type, listener) => listeners.push(listener),
+        removeEventListener: jest.fn(),
+      };
+      window.matchMedia.mockImplementation(text => (text === '(pointer: coarse)' ? query : {
+        matches: false, addEventListener: jest.fn(), removeEventListener: jest.fn(),
+      }));
+      return { change(matches) { query.matches = matches; listeners.forEach(listener => listener()); } };
+    }
+
+    afterEach(() => mediaQueries(false));
+
+    function titles() {
+      return [...document.querySelectorAll('.page-title')].map(title => title.textContent);
+    }
+
+    function pick(id) {
+      byId('more-menu-btn').click();
+      byId(id).click();
+    }
+
+    it('keeps the icons in the toolbar when the pointer is a mouse', async () => {
+      mediaQueries(false);
+      await openPagesList();
+
+      expect(TOOLBAR_ICONS.every(id => !byId(id).hidden)).toBe(true);
+      expect([...document.querySelectorAll('.touch-menu-item')].every(item => item.hidden)).toBe(true);
+    });
+
+    it('moves the icons into the menu, each with its name', async () => {
+      mediaQueries(true);
+      await openPagesList();
+
+      expect(TOOLBAR_ICONS.every(id => byId(id).hidden)).toBe(true);
+      const names = [...document.querySelectorAll('#more-menu .menu-item:not([hidden]) span')]
+        .map(label => label.textContent);
+      expect(names).toEqual([
+        'sortNewestFirst', 'sortOldestFirst', 'groupBySiteLabel', 'expandAllHighlights', 'refresh',
+        'exportMarkdown', 'exportAll', 'importHighlights', 'deleteAllPages',
+      ]);
+    });
+
+    it('follows a change of pointer while the page is open', async () => {
+      const media = mediaQueries(true);
+      await openPagesList();
+
+      media.change(false);
+
+      expect(byId('sort-btn').hidden).toBe(false);
+      expect(byId('menu-refresh').hidden).toBe(true);
+    });
+
+    it('sorts by the order picked, checks it, and closes the menu', async () => {
+      mediaQueries(true);
+      await openPagesList();
+      expect(byId('menu-sort-newest').getAttribute('aria-checked')).toBe('true');
+
+      pick('menu-sort-oldest');
+
+      expect(titles()).toEqual(['Older article', 'Newer notes']);
+      expect(byId('menu-sort-oldest').getAttribute('aria-checked')).toBe('true');
+      expect(byId('menu-sort-newest').getAttribute('aria-checked')).toBe('false');
+      expect(byId('more-menu').hidden).toBe(true);
+
+      pick('menu-sort-oldest');
+      expect(titles()).toEqual(['Older article', 'Newer notes']);
+    });
+
+    it('groups by site and shows it with a check', async () => {
+      mediaQueries(true);
+      await openPagesList();
+
+      pick('menu-view-mode');
+
+      expect(document.querySelectorAll('.site-item')).toHaveLength(1);
+      expect(byId('menu-view-mode').getAttribute('aria-checked')).toBe('true');
+    });
+
+    it('expands every page, then offers to collapse them', async () => {
+      mediaQueries(true);
+      await openPagesList();
+
+      pick('menu-expand-all');
+
+      expect([...document.querySelectorAll('.page-highlights')].every(el => el.style.display === 'block')).toBe(true);
+      expect(byId('menu-expand-all').textContent.trim()).toBe('collapseAllHighlights');
+    });
+
+    it('asks before deleting every page', async () => {
+      mediaQueries(true);
+      await openPagesList();
+
+      pick('menu-delete-all');
+      await flush();
+
+      expect(document.querySelector('.custom-modal')).not.toBeNull();
+      expect(chrome.runtime.sendMessage.mock.calls
+        .some(([message]) => message.action === 'deleteAllHighlightedPages')).toBe(false);
+    });
+  });
 
   describe('by site', () => {
     const WWW = {
