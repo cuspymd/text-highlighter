@@ -9,18 +9,24 @@
 (() => {
   const api = (typeof browser !== 'undefined' && browser.runtime) ? browser : chrome;
   const fragment = window.location.hash.slice(1);
-  if (!fragment) return;
 
-  window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
-
-  // The pair page shows what happened from this mark: received while the
-  // settings page opens, failed when the link held no sync code.
+  // The pair page shows what happened from this mark: received once the code
+  // is on its way to the settings page, failed when the link held no sync code,
+  // idle when there was nothing to read - a reload, or coming back to the page
+  // later - so that it does not say Marks is missing.
   // At document_start the page may not have its <html> element yet.
   const mark = state => {
     const apply = () => { document.documentElement.dataset.marksPair = state; };
     if (document.documentElement) apply();
     else document.addEventListener('DOMContentLoaded', apply, { once: true });
   };
+
+  if (!fragment) {
+    mark('idle');
+    return;
+  }
+
+  window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
   mark('received');
 
   Promise.resolve(api.runtime.sendMessage({ action: 'openSyncPairLink', fragment }))

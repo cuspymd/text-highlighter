@@ -169,6 +169,17 @@ describe('cloud-sync-service', () => {
   });
 
   describe('runCloudSync', () => {
+    // Every browser words this failure its own way, so none of that is stored.
+    it('records an unreachable server as a network error, whatever the browser calls it', async () => {
+      chrome.storage.local.get.mockImplementation(async () => ({ cloudSyncEnabled: true, cloudSyncCode: generateSyncCode() }));
+      global.fetch = jest.fn().mockRejectedValue(new TypeError('NetworkError when attempting to fetch resource.'));
+
+      const result = await runCloudSync();
+
+      expect(result).toEqual({ success: false, error: 'network-error' });
+      expect(chrome.storage.local.set).toHaveBeenCalledWith({ cloudSyncLastError: 'network-error' });
+    });
+
     it('no-ops when cloud sync is disabled', async () => {
       chrome.storage.local.get.mockResolvedValueOnce({ cloudSyncEnabled: false });
       global.fetch = jest.fn();

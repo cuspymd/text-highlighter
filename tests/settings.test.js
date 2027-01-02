@@ -219,6 +219,26 @@ describe('settings', () => {
       expect(section.querySelector(':scope > p.hint-text[data-i18n="' + helpKey + '"]')).toBeNull();
     });
 
+    it.each([
+      ['cloudSyncStartTitle', 'cloudSyncStartHint'],
+      ['cloudSyncJoinTitle', 'cloudSyncJoinHint'],
+      ['cloudSyncDevicesTitle', 'cloudSyncDevicesHint'],
+      ['cloudSyncCodeMethodTitle', 'cloudSyncCodeMethodHint'],
+      ['cloudSyncQrMethodTitle', 'cloudSyncQrHint'],
+    ])('explains %s in cloud sync through a help tip beside it', async (titleKey, helpKey) => {
+      await openSettings();
+
+      const title = byId('cloud-sync-section').querySelector(`[data-i18n="${titleKey}"]`);
+      const tip = title.nextElementSibling;
+      const bubble = tip.querySelector('.help-bubble');
+
+      expect(title.textContent).toBe(titleKey);
+      expect(tip.classList.contains('help-tip')).toBe(true);
+      expect(tip.getAttribute('tabindex')).toBe('0');
+      expect(tip.getAttribute('aria-describedby')).toBe(bubble.id);
+      expect(bubble.textContent).toBe(helpKey);
+    });
+
     // Without the selection icon there is nothing for a one-click press to
     // happen on, so the row says so rather than accepting a dead setting.
     it('disables the one-click row while the selection icon is turned off', async () => {
@@ -1266,7 +1286,7 @@ describe('settings', () => {
       respondToBackground({ getCloudSyncStatus: connected() });
       await openSettings();
 
-      expect(byId('cloud-sync-code-display').textContent).toBe('ABCD-••••-IJKL');
+      expect(byId('cloud-sync-code-display').textContent).toBe('ABCD…IJKL');
     });
 
     it('reveals the code on request, and hides it again', async () => {
@@ -1278,7 +1298,7 @@ describe('settings', () => {
       expect(byId('cloud-sync-code-display').textContent).toBe(SYNC_CODE);
 
       reveal.click();
-      expect(byId('cloud-sync-code-display').textContent).toBe('ABCD-••••-IJKL');
+      expect(byId('cloud-sync-code-display').textContent).toBe('ABCD…IJKL');
     });
 
     it('generates a code and switches to the connected view', async () => {
@@ -1367,6 +1387,22 @@ describe('settings', () => {
       expect(byId('cloud-sync-now-btn').disabled).toBe(false);
     });
 
+    // The code was fine; saying it is wrong sends the person off to retype it.
+    it('does not blame the code when the server cannot be reached', async () => {
+      respondToBackground({
+        getCloudSyncStatus: { success: true, code: null },
+        pairCloudSync: { success: false, error: 'network-error' },
+      });
+      await openSettings();
+
+      byId('cloud-sync-pair-input').value = SYNC_CODE;
+      byId('cloud-sync-pair-btn').click();
+      await flush();
+
+      expect(alertText()).toBe('cloudSyncPairNetworkError');
+      expect(byId('cloud-sync-pair-input').value).toBe(SYNC_CODE);
+    });
+
     it('resets the code only after the confirmation is accepted', async () => {
       respondToBackground({ getCloudSyncStatus: connected() });
       await openSettings();
@@ -1394,6 +1430,24 @@ describe('settings', () => {
       const status = byId('cloud-sync-status-text');
       expect(status.textContent).toContain('quota exceeded');
       expect(status.classList.contains('cloud-sync-error-text')).toBe(true);
+    });
+
+    it('shows an unreachable server as a note, with the last sync time', async () => {
+      const lastSyncedAt = '2026-06-01T00:00:00.000Z';
+      respondToBackground({ getCloudSyncStatus: connected({ lastError: 'network-error', lastSyncedAt }) });
+      await openSettings();
+
+      const status = byId('cloud-sync-status-text');
+      expect(status.textContent).toBe(
+        `cloudSyncNetworkError\ncloudSyncLastSyncedPrefix${new Date(lastSyncedAt).toLocaleString()}`);
+      expect(status.classList.contains('cloud-sync-error-text')).toBe(false);
+    });
+
+    it('promises no retry while sync is turned off', async () => {
+      respondToBackground({ getCloudSyncStatus: connected({ enabled: false, lastError: 'network-error' }) });
+      await openSettings();
+
+      expect(byId('cloud-sync-status-text').textContent).toBe('cloudSyncNeverSynced');
     });
 
     it('says nothing has synced yet when there is no timestamp', async () => {
@@ -1480,6 +1534,18 @@ describe('settings', () => {
       });
     });
 
+    it('shortens a hidden code to its two ends, and shows all of it on Show', async () => {
+      const code = generateSyncCode();
+      respondToBackground({ getCloudSyncStatus: connected({ code }) });
+      await openSettings();
+      const groups = code.split('-');
+
+      expect(byId('cloud-sync-code-display').textContent).toBe(`${groups[0]}…${groups.at(-1)}`);
+
+      byId('cloud-sync-toggle-visibility-btn').click();
+      expect(byId('cloud-sync-code-display').textContent).toBe(code);
+    });
+
     describe('connecting a phone with a QR code', () => {
       // A real code: the QR code is only drawn for one.
       const REAL_CODE = generateSyncCode();
@@ -1499,6 +1565,7 @@ describe('settings', () => {
 
         expect(byId('cloud-sync-qr-panel').hidden).toBe(false);
         expect(byId('cloud-sync-qr-btn').hidden).toBe(true);
+        expect(byId('cloud-sync-qr-hide-btn').hidden).toBe(false);
         expect(byId('cloud-sync-qr-image').querySelector('svg path')).not.toBeNull();
         expect(byId('cloud-sync-qr-check').textContent).toBe(CHECK);
         byId('cloud-sync-qr-hide-btn').click();
@@ -1527,6 +1594,8 @@ describe('settings', () => {
         byId('cloud-sync-qr-btn').click();
         byId('cloud-sync-qr-hide-btn').click();
 
+        expect(byId('cloud-sync-qr-hide-btn').hidden).toBe(true);
+        expect(byId('cloud-sync-qr-btn').hidden).toBe(false);
         expect(byId('cloud-sync-qr-panel').hidden).toBe(true);
         expect(byId('cloud-sync-qr-image').childElementCount).toBe(0);
       });
@@ -1567,6 +1636,35 @@ describe('settings', () => {
 
           await confirmModal(true);
           expect(lastMessage('pairCloudSync')).toEqual({ action: 'pairCloudSync', code: REAL_CODE });
+          expect(alertText()).toBe('cloudSyncPairLinkDone');
+          document.querySelector('.modal-confirm').click();
+          await opened;
+        });
+
+        it('does not blame the QR code when the server cannot be reached', async () => {
+          const opened = openFromScan();
+          await flush();
+          respondToBackground({
+            getCloudSyncStatus: { success: true, code: null },
+            pairCloudSync: { success: false, error: 'network-error' },
+          });
+
+          await confirmModal(true);
+          expect(alertText()).toBe('cloudSyncPairNetworkError');
+          document.querySelector('.modal-confirm').click();
+          await opened;
+        });
+
+        // The code was accepted and only the first sync after it failed.
+        it('counts as connected when only the first sync lost the connection', async () => {
+          const opened = openFromScan();
+          await flush();
+          respondToBackground({
+            getCloudSyncStatus: connected({ code: REAL_CODE, lastError: 'network-error' }),
+            pairCloudSync: { success: false, error: 'network-error' },
+          });
+
+          await confirmModal(true);
           expect(alertText()).toBe('cloudSyncPairLinkDone');
           document.querySelector('.modal-confirm').click();
           await opened;

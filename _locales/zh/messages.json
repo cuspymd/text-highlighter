@@ -369,8 +369,32 @@
   "cloudSyncInvalidCode": {
     "message": "同步码看起来不正确，请检查后重试。"
   },
-  "cloudSyncYourCode": {
-    "message": "我的同步码"
+  "cloudSyncStartTitle": {
+    "message": "从此设备开始"
+  },
+  "cloudSyncStartHint": {
+    "message": "先创建同步码，再用它连接其他设备。"
+  },
+  "cloudSyncJoinTitle": {
+    "message": "连接到已在同步的设备"
+  },
+  "cloudSyncJoinHint": {
+    "message": "输入该设备的同步码。在手机上，也可以不输入，直接扫描该设备 Marks 设置中显示的二维码。"
+  },
+  "cloudSyncDevicesTitle": {
+    "message": "连接其他设备"
+  },
+  "cloudSyncDevicesHint": {
+    "message": "使用相同同步码的设备之间会同步高亮。可通过以下任一方式连接。"
+  },
+  "cloudSyncCodeMethodTitle": {
+    "message": "输入同步码"
+  },
+  "cloudSyncCodeMethodHint": {
+    "message": "复制此同步码，然后在其他设备的 Marks 设置的云同步中输入。"
+  },
+  "cloudSyncQrMethodTitle": {
+    "message": "用手机扫描二维码"
   },
   "cloudSyncSaveCodeWarning": {
     "message": "请妥善保存此代码，一旦丢失将无法恢复此数据。"
@@ -408,6 +432,12 @@
   "cloudSyncErrorPrefix": {
     "message": "同步错误: "
   },
+  "cloudSyncNetworkError": {
+    "message": "无法连接到服务器。稍后会自动重试。"
+  },
+  "cloudSyncPairNetworkError": {
+    "message": "无法连接到服务器，此设备尚未连接。请检查网络连接后重试。"
+  },
   "cloudSyncResetButton": {
     "message": "忘记代码"
   },
@@ -437,13 +467,13 @@
     "message": "云端存储空间已满，最旧的页面已从云端副本中排除，不会同步到其他设备。它们仍保留在本设备上。删除不再需要的高亮可以释放空间。"
   },
   "cloudSyncQrButton": {
-    "message": "用二维码连接手机"
+    "message": "显示二维码"
   },
   "cloudSyncQrCheckLabel": {
     "message": "校验字符"
   },
   "cloudSyncQrHint": {
-    "message": "用手机相机或 Firefox 地址栏中的二维码扫描器扫描。该浏览器中必须已安装 Marks。只有手机上显示相同的校验字符时才连接。"
+    "message": "用手机相机或 Firefox 地址栏中的二维码扫描器扫描，然后在 Firefox 中打开链接。手机上的 Firefox 必须已安装 Marks。只有手机上显示相同的校验字符时才连接。"
   },
   "cloudSyncQrCountdown": {
     "message": "此二维码将在 $1 秒后消失。"

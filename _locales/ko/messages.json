@@ -369,8 +369,32 @@
   "cloudSyncInvalidCode": {
     "message": "동기화 코드가 올바르지 않습니다. 다시 확인해 주세요."
   },
-  "cloudSyncYourCode": {
-    "message": "내 동기화 코드"
+  "cloudSyncStartTitle": {
+    "message": "이 기기에서 시작하기"
+  },
+  "cloudSyncStartHint": {
+    "message": "동기화 코드를 만든 뒤, 그 코드로 다른 기기를 연결하세요."
+  },
+  "cloudSyncJoinTitle": {
+    "message": "이미 동기화 중인 기기에 연결하기"
+  },
+  "cloudSyncJoinHint": {
+    "message": "그 기기의 동기화 코드를 입력하세요. 휴대폰에서는 입력하는 대신, 그 기기의 Marks 설정에서 QR 코드를 띄워 찍어도 됩니다."
+  },
+  "cloudSyncDevicesTitle": {
+    "message": "다른 기기 연결"
+  },
+  "cloudSyncDevicesHint": {
+    "message": "같은 동기화 코드를 쓰는 기기끼리 하이라이트가 동기화됩니다. 아래 두 방법 중 하나로 연결하세요."
+  },
+  "cloudSyncCodeMethodTitle": {
+    "message": "동기화 코드 입력"
+  },
+  "cloudSyncCodeMethodHint": {
+    "message": "이 코드를 복사해 다른 기기의 Marks 설정에 있는 클라우드 동기화에 입력하세요."
+  },
+  "cloudSyncQrMethodTitle": {
+    "message": "휴대폰으로 QR 코드 찍기"
   },
   "cloudSyncSaveCodeWarning": {
     "message": "이 코드를 안전한 곳에 보관하세요. 분실하면 데이터를 복구할 수 없습니다."
@@ -408,6 +432,12 @@
   "cloudSyncErrorPrefix": {
     "message": "동기화 오류: "
   },
+  "cloudSyncNetworkError": {
+    "message": "서버에 연결하지 못했습니다. 잠시 후 자동으로 다시 시도합니다."
+  },
+  "cloudSyncPairNetworkError": {
+    "message": "서버에 연결하지 못해 아직 이 기기가 연결되지 않았습니다. 인터넷 연결을 확인하고 다시 시도해 주세요."
+  },
   "cloudSyncResetButton": {
     "message": "코드 초기화"
   },
@@ -437,13 +467,13 @@
     "message": "클라우드 저장 공간이 가득 차서 가장 오래된 페이지가 클라우드 사본에서 제외되고 다른 기기로 전달되지 않습니다. 이 기기에는 그대로 남아 있습니다. 필요 없는 하이라이트를 삭제하면 공간이 늘어납니다."
   },
   "cloudSyncQrButton": {
-    "message": "QR로 휴대폰 연결"
+    "message": "QR 코드 표시"
   },
   "cloudSyncQrCheckLabel": {
     "message": "확인 문자"
   },
   "cloudSyncQrHint": {
-    "message": "휴대폰 카메라나 Firefox 주소창의 QR 스캐너로 찍으세요. 그 브라우저에 Marks가 설치되어 있어야 합니다. 휴대폰에 같은 확인 문자가 보일 때만 연결하세요."
+    "message": "휴대폰 카메라나 Firefox 주소창의 QR 스캐너로 찍고, 링크를 Firefox에서 여세요. 휴대폰의 Firefox에 Marks가 설치되어 있어야 합니다. 휴대폰에 같은 확인 문자가 보일 때만 연결하세요."
   },
   "cloudSyncQrCountdown": {
     "message": "이 QR 코드는 $1초 후에 사라집니다."

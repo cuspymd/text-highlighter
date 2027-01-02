@@ -369,8 +369,41 @@
   "cloudSyncInvalidCode": {
     "message": "That sync code doesn't look right. Double-check it and try again."
   },
-  "cloudSyncYourCode": {
-    "message": "Your Sync Code"
+  "cloudSyncStartTitle": {
+    "message": "Start on this device",
+    "description": "Settings, cloud sync: title of the option that creates a new sync code, shown before this device is connected."
+  },
+  "cloudSyncStartHint": {
+    "message": "Create a sync code here, then connect your other devices with it.",
+    "description": "Settings, cloud sync: help tip beside cloudSyncStartTitle."
+  },
+  "cloudSyncJoinTitle": {
+    "message": "Connect to a device that already syncs",
+    "description": "Settings, cloud sync: title of the option that connects this device to an existing sync code."
+  },
+  "cloudSyncJoinHint": {
+    "message": "Enter that device's sync code. On a phone, you can instead scan the QR code shown in Marks settings on that device.",
+    "description": "Settings, cloud sync: help tip beside cloudSyncJoinTitle."
+  },
+  "cloudSyncDevicesTitle": {
+    "message": "Connect Another Device",
+    "description": "Settings, cloud sync: heading over the two ways to connect another device."
+  },
+  "cloudSyncDevicesHint": {
+    "message": "Devices that share the same sync code sync their highlights. Connect one in either of these ways.",
+    "description": "Settings, cloud sync: help tip beside cloudSyncDevicesTitle."
+  },
+  "cloudSyncCodeMethodTitle": {
+    "message": "Enter the sync code",
+    "description": "Settings, cloud sync: first way to connect another device, over the sync code."
+  },
+  "cloudSyncCodeMethodHint": {
+    "message": "Copy this code, then enter it under Cloud Sync in Marks settings on the other device.",
+    "description": "Settings, cloud sync: help tip beside cloudSyncCodeMethodTitle."
+  },
+  "cloudSyncQrMethodTitle": {
+    "message": "Scan a QR code with a phone",
+    "description": "Settings, cloud sync: second way to connect another device, beside the button that shows the QR code."
   },
   "cloudSyncSaveCodeWarning": {
     "message": "Save this code somewhere safe. If you lose it, this data cannot be recovered."
@@ -408,6 +441,14 @@
   "cloudSyncErrorPrefix": {
     "message": "Sync error: "
   },
+  "cloudSyncNetworkError": {
+    "message": "Couldn't reach the server. It will try again automatically in a while.",
+    "description": "Settings, cloud sync: shown above the last sync time when the last automatic sync could not reach the server."
+  },
+  "cloudSyncPairNetworkError": {
+    "message": "Couldn't reach the server, so this device isn't connected yet. Check your internet connection and try again.",
+    "description": "Settings, cloud sync: shown when connecting this device to a sync code could not reach the server."
+  },
   "cloudSyncResetButton": {
     "message": "Forget Code"
   },
@@ -443,7 +484,7 @@
     "description": "Settings, cloud sync: shown once the cloud copy is at its size limit and the oldest pages were left out of it."
   },
   "cloudSyncQrButton": {
-    "message": "Connect a Phone with a QR Code",
+    "message": "Show QR Code",
     "description": "Settings, cloud sync: button that shows this device's sync code as a QR code for a phone to scan."
   },
   "cloudSyncQrCheckLabel": {
@@ -451,8 +492,8 @@
     "description": "Settings, cloud sync: label beside the four check characters shown with the QR code. The phone shows the same characters before it connects."
   },
   "cloudSyncQrHint": {
-    "message": "Scan this with the phone's camera, or with the QR scanner in the Firefox address bar. Marks must be installed in that browser. Connect only if the phone shows the same check characters.",
-    "description": "Settings, cloud sync: how to scan the QR code, shown beside it."
+    "message": "Scan it with the phone's camera or the QR scanner in the Firefox address bar, and open the link in Firefox. Marks must be installed in Firefox on the phone. Connect only if the phone shows the same check characters.",
+    "description": "Settings, cloud sync: help tip beside cloudSyncQrMethodTitle, on how to scan the QR code."
   },
   "cloudSyncQrCountdown": {
     "message": "This QR code disappears in $1 s.",

@@ -369,8 +369,32 @@
   "cloudSyncInvalidCode": {
     "message": "Esse código de sincronização não parece correto. Verifique novamente e tente outra vez."
   },
-  "cloudSyncYourCode": {
-    "message": "Seu Código de Sincronização"
+  "cloudSyncStartTitle": {
+    "message": "Começar neste dispositivo"
+  },
+  "cloudSyncStartHint": {
+    "message": "Crie aqui um código de sincronização e conecte seus outros dispositivos com ele."
+  },
+  "cloudSyncJoinTitle": {
+    "message": "Conectar a um dispositivo que já sincroniza"
+  },
+  "cloudSyncJoinHint": {
+    "message": "Digite o código de sincronização desse dispositivo. Em um telefone, você também pode escanear o código QR exibido nas configurações do Marks desse dispositivo."
+  },
+  "cloudSyncDevicesTitle": {
+    "message": "Conectar Outro Dispositivo"
+  },
+  "cloudSyncDevicesHint": {
+    "message": "Dispositivos com o mesmo código de sincronização compartilham suas marcações. Conecte um de qualquer uma destas formas."
+  },
+  "cloudSyncCodeMethodTitle": {
+    "message": "Digitar o código de sincronização"
+  },
+  "cloudSyncCodeMethodHint": {
+    "message": "Copie este código e digite-o em Sincronização na Nuvem, nas configurações do Marks do outro dispositivo."
+  },
+  "cloudSyncQrMethodTitle": {
+    "message": "Escanear um código QR com um telefone"
   },
   "cloudSyncSaveCodeWarning": {
     "message": "Guarde este código em um local seguro. Se você perdê-lo, estes dados não poderão ser recuperados."
@@ -408,6 +432,12 @@
   "cloudSyncErrorPrefix": {
     "message": "Erro de sincronização: "
   },
+  "cloudSyncNetworkError": {
+    "message": "Não foi possível conectar ao servidor. Uma nova tentativa será feita automaticamente em breve."
+  },
+  "cloudSyncPairNetworkError": {
+    "message": "Não foi possível acessar o servidor, então este dispositivo ainda não está conectado. Verifique sua conexão com a internet e tente novamente."
+  },
   "cloudSyncResetButton": {
     "message": "Esquecer Código"
   },
@@ -437,13 +467,13 @@
     "message": "O armazenamento na nuvem está cheio, então as páginas mais antigas ficam fora da cópia na nuvem e não chegam aos seus outros dispositivos. Elas continuam neste dispositivo. Excluir as marcações de que você não precisa mais libera espaço."
   },
   "cloudSyncQrButton": {
-    "message": "Conectar um Telefone com um Código QR"
+    "message": "Mostrar Código QR"
   },
   "cloudSyncQrCheckLabel": {
     "message": "Caracteres de verificação"
   },
   "cloudSyncQrHint": {
-    "message": "Escaneie com a câmera do telefone ou com o leitor de QR da barra de endereços do Firefox. O Marks precisa estar instalado nesse navegador. Conecte apenas se o telefone mostrar os mesmos caracteres de verificação."
+    "message": "Escaneie com a câmera do telefone ou com o leitor de QR da barra de endereços do Firefox e abra o link no Firefox. O Marks precisa estar instalado no Firefox do telefone. Conecte apenas se o telefone mostrar os mesmos caracteres de verificação."
   },
   "cloudSyncQrCountdown": {
     "message": "Este código QR desaparece em $1 s."

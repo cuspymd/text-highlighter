@@ -5,7 +5,7 @@ import { sendToBackground } from './shared/runtime-message.js';
 import { initializeThemeWatcher } from './shared/theme.js';
 import { copyTextToClipboard } from './shared/clipboard.js';
 import { describeCloudSyncUsage, formatSyncBytes } from './shared/cloud-sync-usage.js';
-import { CLOUD_SYNC_USAGE_WARNING_RATIO } from './constants/cloud-sync-config.js';
+import { CLOUD_SYNC_NETWORK_ERROR, CLOUD_SYNC_USAGE_WARNING_RATIO } from './constants/cloud-sync-config.js';
 import { STORAGE_KEYS } from './constants/storage-keys.js';
 import './content-scripts/site-core.js';
 import { setSiteDisabled } from './shared/disabled-sites.js';
@@ -1004,12 +1004,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   let currentSyncCode = null;
   let isSyncCodeVisible = false;
 
+  // Only the ends, enough to tell one code from another. An ellipsis, not dots
+  // between dashes: those read as a whole code of three groups.
   function maskSyncCode(code) {
     const groups = code.split('-');
     if (groups.length <= 2) return code;
-    return groups
-      .map((group, index) => (index === 0 || index === groups.length - 1 ? group : '•'.repeat(group.length)))
-      .join('-');
+    return `${groups[0]}…${groups[groups.length - 1]}`;
   }
 
   function renderSyncCodeDisplay() {
@@ -1031,19 +1031,28 @@ document.addEventListener('DOMContentLoaded', async () => {
     return ` ${message}`;
   }
 
+  function formatLastSynced(status) {
+    if (!status.lastSyncedAt) return browserAPI.i18n.getMessage('cloudSyncNeverSynced') || 'Not synced yet';
+    return `${browserAPI.i18n.getMessage('cloudSyncLastSyncedPrefix') || 'Last synced: '}${new Date(status.lastSyncedAt).toLocaleString()}${formatTrimmedNotice(status.lastTrimmedCount)}`;
+  }
+
   function renderCloudSyncStatus(status) {
     cloudSyncToggle.checked = !!status.enabled;
 
-    if (status.lastError) {
+    // A phone loses its connection all the time and the next cycle makes up
+    // for it, so that is a note beside the last sync, not an error over it.
+    const isNetworkError = status.lastError === CLOUD_SYNC_NETWORK_ERROR;
+    const isError = !!status.lastError && !isNetworkError;
+    cloudSyncStatusText.classList.toggle('cloud-sync-error-text', isError);
+
+    if (isError) {
       cloudSyncStatusText.textContent = formatCloudSyncError(status);
-      cloudSyncStatusText.classList.add('cloud-sync-error-text');
-    } else if (status.lastSyncedAt) {
-      cloudSyncStatusText.textContent =
-        `${browserAPI.i18n.getMessage('cloudSyncLastSyncedPrefix') || 'Last synced: '}${new Date(status.lastSyncedAt).toLocaleString()}${formatTrimmedNotice(status.lastTrimmedCount)}`;
-      cloudSyncStatusText.classList.remove('cloud-sync-error-text');
+    } else if (isNetworkError && status.enabled) {
+      const notice = browserAPI.i18n.getMessage('cloudSyncNetworkError') ||
+        "Couldn't reach the server. It will try again automatically.";
+      cloudSyncStatusText.textContent = `${notice}\n${formatLastSynced(status)}`;
     } else {
-      cloudSyncStatusText.textContent = browserAPI.i18n.getMessage('cloudSyncNeverSynced') || 'Not synced yet';
-      cloudSyncStatusText.classList.remove('cloud-sync-error-text');
+      cloudSyncStatusText.textContent = formatLastSynced(status);
     }
   }
 
@@ -1134,19 +1143,36 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
+  // Connects this device to `code` and says so when that fails. Resolves to
+  // whether the device is connected.
+  async function pairWithSyncCode(code) {
+    const response = await sendToBackground({ action: 'pairCloudSync', code });
+    await loadCloudSyncStatus();
+    if (response && response.success) return true;
+
+    if (response && response.error === CLOUD_SYNC_NETWORK_ERROR) {
+      // The code is checked first and the first sync follows. When only that
+      // sync lost the connection, the device is connected already and the
+      // status line says it will try again.
+      const wanted = normalizeSyncCode(code);
+      if (cloudSyncToggle.checked && wanted && normalizeSyncCode(currentSyncCode || '') === wanted) return true;
+      await showAlertModal(
+        browserAPI.i18n.getMessage('cloudSyncPairNetworkError') ||
+        "Couldn't reach the server, so this device isn't connected yet. Check your internet connection and try again."
+      );
+      return false;
+    }
+    await showAlertModal(browserAPI.i18n.getMessage('cloudSyncInvalidCode') || "That sync code doesn't look right.");
+    return false;
+  }
+
   cloudSyncPairBtn.addEventListener('click', async () => {
     const code = cloudSyncPairInput.value.trim();
     if (!code) return;
 
     cloudSyncPairBtn.disabled = true;
     try {
-      const response = await sendToBackground({ action: 'pairCloudSync', code });
-      if (response && response.success) {
-        cloudSyncPairInput.value = '';
-        await loadCloudSyncStatus();
-      } else {
-        await showAlertModal(browserAPI.i18n.getMessage('cloudSyncInvalidCode') || "That sync code doesn't look right.");
-      }
+      if (await pairWithSyncCode(code)) cloudSyncPairInput.value = '';
     } finally {
       cloudSyncPairBtn.disabled = false;
     }
@@ -1239,6 +1265,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     cloudSyncQrCheck.textContent = '';
     cloudSyncQrPanel.hidden = true;
     cloudSyncQrBtn.hidden = false;
+    cloudSyncQrHideBtn.hidden = true;
   }
 
   function showSyncPairQr() {
@@ -1256,6 +1283,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     cloudSyncQrCheck.textContent = syncCodeCheckString(currentSyncCode);
     cloudSyncQrPanel.hidden = false;
     cloudSyncQrBtn.hidden = true;
+    cloudSyncQrHideBtn.hidden = false;
 
     let secondsLeft = SYNC_PAIR_QR_DISPLAY_SECONDS;
     renderSyncPairQrCountdown(secondsLeft);
@@ -1327,15 +1355,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (!replace) return;
     }
 
-    const response = await sendToBackground({ action: 'pairCloudSync', code: newCode });
-    await loadCloudSyncStatus();
-    if (response && response.success) {
+    if (await pairWithSyncCode(newCode)) {
       await showAlertModal(
         browserAPI.i18n.getMessage('cloudSyncPairLinkDone') ||
         'Connected. Highlights from your other devices are on this device now.'
       );
-    } else {
-      await showAlertModal(browserAPI.i18n.getMessage('cloudSyncInvalidCode') || "That sync code doesn't look right.");
     }
   }
 

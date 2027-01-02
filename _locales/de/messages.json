@@ -374,8 +374,32 @@
   "cloudSyncInvalidCode": {
     "message": "Der Sync-Code scheint ungültig zu sein. Prüfe ihn und versuche es erneut."
   },
-  "cloudSyncYourCode": {
-    "message": "Dein Sync-Code"
+  "cloudSyncStartTitle": {
+    "message": "Auf diesem Gerät beginnen"
+  },
+  "cloudSyncStartHint": {
+    "message": "Erstelle hier einen Sync-Code und verbinde damit deine anderen Geräte."
+  },
+  "cloudSyncJoinTitle": {
+    "message": "Mit einem bereits synchronisierten Gerät verbinden"
+  },
+  "cloudSyncJoinHint": {
+    "message": "Gib den Sync-Code dieses Geräts ein. Auf einem Smartphone kannst du stattdessen den QR-Code scannen, den die Marks-Einstellungen auf jenem Gerät anzeigen."
+  },
+  "cloudSyncDevicesTitle": {
+    "message": "Weiteres Gerät verbinden"
+  },
+  "cloudSyncDevicesHint": {
+    "message": "Geräte mit demselben Sync-Code synchronisieren ihre Markierungen. Verbinde ein Gerät auf eine dieser beiden Arten."
+  },
+  "cloudSyncCodeMethodTitle": {
+    "message": "Sync-Code eingeben"
+  },
+  "cloudSyncCodeMethodHint": {
+    "message": "Kopiere diesen Code und gib ihn in den Marks-Einstellungen des anderen Geräts unter Cloud-Synchronisierung ein."
+  },
+  "cloudSyncQrMethodTitle": {
+    "message": "QR-Code mit dem Smartphone scannen"
   },
   "cloudSyncSaveCodeWarning": {
     "message": "Bewahre diesen Code sicher auf. Wenn du ihn verlierst, lassen sich diese Daten nicht wiederherstellen."
@@ -413,6 +437,12 @@
   "cloudSyncErrorPrefix": {
     "message": "Synchronisierungsfehler: "
   },
+  "cloudSyncNetworkError": {
+    "message": "Der Server war nicht erreichbar. In Kürze wird es automatisch erneut versucht."
+  },
+  "cloudSyncPairNetworkError": {
+    "message": "Der Server war nicht erreichbar, daher ist dieses Gerät noch nicht verbunden. Prüfe deine Internetverbindung und versuche es erneut."
+  },
   "cloudSyncResetButton": {
     "message": "Sync-Code vergessen"
   },
@@ -442,13 +472,13 @@
     "message": "Der Cloud-Speicher ist voll. Die ältesten Seiten werden deshalb nicht in die Cloud-Kopie übernommen und erreichen deine anderen Geräte nicht. Auf diesem Gerät bleiben sie erhalten. Lösche Markierungen, die du nicht mehr brauchst, um Platz freizugeben."
   },
   "cloudSyncQrButton": {
-    "message": "Smartphone per QR-Code verbinden"
+    "message": "QR-Code anzeigen"
   },
   "cloudSyncQrCheckLabel": {
     "message": "Prüfzeichen"
   },
   "cloudSyncQrHint": {
-    "message": "Scanne ihn mit der Kamera des Smartphones oder mit dem QR-Scanner in der Adressleiste von Firefox. Marks muss in diesem Browser installiert sein. Verbinde nur, wenn das Smartphone dieselben Prüfzeichen anzeigt."
+    "message": "Scanne ihn mit der Kamera des Smartphones oder mit dem QR-Scanner in der Adressleiste von Firefox und öffne den Link in Firefox. Marks muss in Firefox auf dem Smartphone installiert sein. Verbinde nur, wenn das Smartphone dieselben Prüfzeichen anzeigt."
   },
   "cloudSyncQrCountdown": {
     "message": "Dieser QR-Code verschwindet in $1 s."

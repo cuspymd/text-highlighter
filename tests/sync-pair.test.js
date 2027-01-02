@@ -145,10 +145,63 @@ describe('the pair page content script', () => {
     expect(document.documentElement.dataset.marksPair).toBe('failed');
   });
 
-  it('does nothing without a fragment', () => {
+  // A reload, or coming back to the page after connecting: Marks is there, so
+  // the page must not say it is missing.
+  it('only says Marks is here when there is no fragment', () => {
     runOn('');
 
     expect(chrome.runtime.sendMessage).not.toHaveBeenCalled();
-    expect(document.documentElement.dataset.marksPair).toBeUndefined();
+    expect(document.documentElement.dataset.marksPair).toBe('idle');
+  });
+});
+
+describe('the pair page without Marks', () => {
+  const html = fs.readFileSync(new URL('../docs/pair/index.html', import.meta.url), 'utf8');
+  const CODE = '0A1B'.repeat(13);
+  const CHROME_ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) Chrome/140.0.0.0 Mobile Safari/537.36';
+  const FIREFOX_ANDROID = 'Mozilla/5.0 (Android 15; Mobile; rv:145.0) Gecko/145.0 Firefox/145.0';
+  const byId = id => document.getElementById(id);
+
+  function openPage(hash, userAgent) {
+    jest.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue(userAgent);
+    window.history.replaceState(null, '', `/text-highlighter/pair/${hash}`);
+    const page = new DOMParser().parseFromString(html, 'text/html');
+    const script = page.querySelector('script');
+    script.remove();
+    document.body.innerHTML = page.body.innerHTML;
+    new Function(script.textContent)();
+  }
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    document.body.innerHTML = '';
+  });
+
+  it('offers to open the link in Firefox from another Android browser', () => {
+    openPage(`#${CODE}`, CHROME_ANDROID);
+
+    expect(window.location.hash).toBe('');
+    expect(byId('open-in-firefox').hidden).toBe(false);
+    expect(byId('open-in-firefox').getAttribute('href')).toBe(
+      `intent://${window.location.host}/text-highlighter/pair/#${CODE}#Intent;scheme=https;package=org.mozilla.firefox;end`);
+    expect(byId('copy-link').hidden).toBe(false);
+    expect(byId('no-code-note').hidden).toBe(true);
+  });
+
+  it('offers installing and trying again in Firefox itself', () => {
+    openPage(`#${CODE}`, FIREFOX_ANDROID);
+
+    expect(byId('open-in-firefox').hidden).toBe(true);
+    expect(byId('install-firefox').getAttribute('href')).toMatch(/^https:\/\/addons\.mozilla\.org\//);
+    expect(byId('retry').hidden).toBe(false);
+  });
+
+  it('passes on nothing that is not a sync code', () => {
+    openPage('#x;package=evil.app;end', CHROME_ANDROID);
+
+    expect(window.location.hash).toBe('');
+    expect(byId('open-in-firefox').hidden).toBe(true);
+    expect(byId('copy-link').hidden).toBe(true);
+    expect(byId('no-code-note').hidden).toBe(false);
   });
 });
