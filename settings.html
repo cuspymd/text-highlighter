@@ -678,6 +678,32 @@
         margin-top: 12px;
       }
 
+      /* A way to connect: a title with its help tip, and its control. */
+      .cloud-sync-option + .cloud-sync-option {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+      }
+
+      .cloud-sync-option-title {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .cloud-sync-option .section-title-group,
+      .cloud-sync-devices .section-title-group {
+        margin-bottom: 0;
+      }
+
+      .cloud-sync-devices .hint-text {
+        margin: 4px 0 0;
+      }
+
+      .cloud-sync-option #cloud-sync-generate-btn {
+        margin-top: 10px;
+      }
+
       .cloud-sync-pair-row {
         display: flex;
         gap: 8px;
@@ -703,30 +729,77 @@
         box-shadow: 0 0 0 1px var(--accent);
       }
 
-      .cloud-sync-code-row {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 10px 0;
-        border-bottom: 1px solid var(--line);
+      .cloud-sync-devices {
+        margin-top: 6px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
       }
 
-      .cloud-sync-code-row > span {
-        font-size: 13px;
-        color: var(--muted);
+      .cloud-sync-devices-title {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      /* Both ways sit in one box: they are alternatives, not two settings. */
+      .cloud-sync-methods {
+        margin-top: 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+
+      .cloud-sync-method {
+        padding: 12px;
+      }
+
+      .cloud-sync-method + .cloud-sync-method {
+        border-top: 1px solid var(--line);
+      }
+
+      .cloud-sync-method-header {
+        /* The help bubble hangs from this whole row, as in .section-heading. */
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .cloud-sync-method-header .section-title-group {
+        position: static;
+      }
+
+      .cloud-sync-method-actions {
+        display: flex;
         flex: 0 0 auto;
+        gap: 6px;
+      }
+
+      .cloud-sync-method-actions button {
+        white-space: nowrap;
       }
 
       .cloud-sync-code-value {
-        flex: 1;
-        min-width: 0;
+        display: block;
+        /* As wide as the code: a hidden one is a short tag, not a near-empty
+           field, and the whole code takes the full width. */
+        width: fit-content;
+        max-width: 100%;
+        margin: 10px 0 8px;
         font-family: monospace;
         font-size: 12px;
+        line-height: 1.5;
         word-break: break-all;
         background: var(--surface-strong);
         border: 1px solid var(--border);
         border-radius: 6px;
-        padding: 4px 6px;
+        padding: 6px 8px;
+      }
+
+      /* The switch, when it last ran and how full it is are one group. */
+      .cloud-sync-toggle-row {
+        padding-bottom: 4px;
+        border-bottom: none;
       }
 
       .cloud-sync-status-row {
@@ -734,11 +807,19 @@
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        padding: 10px 0;
+        padding: 0 0 10px;
+      }
+
+      /* A long error must not squeeze the button onto two lines. */
+      .cloud-sync-status-row button {
+        flex-shrink: 0;
+        white-space: nowrap;
       }
 
       .cloud-sync-status-row .hint-text {
         margin: 0;
+        /* A connection note and the last sync time go on a line each. */
+        white-space: pre-line;
       }
 
       .cloud-sync-error-text {
@@ -746,14 +827,13 @@
       }
 
       #cloud-sync-reset-btn {
-        margin-top: 12px;
+        margin-top: 16px;
       }
 
       /* How full the cloud copy is. The bar is the accent colour until the
          warning threshold, then the danger colour, so a glance tells which. */
       .cloud-sync-usage {
-        padding: 10px 0;
-        border-top: 1px solid var(--line);
+        padding: 0 0 10px;
       }
 
       .cloud-sync-usage-header {
@@ -786,6 +866,56 @@
       .cloud-sync-usage[data-level="warning"] .cloud-sync-usage-fill,
       .cloud-sync-usage[data-level="full"] .cloud-sync-usage-fill {
         background: var(--danger);
+      }
+
+      /* "Connect a phone": a QR code of the pair link, shown on request and
+         taken down again after a minute. The code image stays dark on white
+         in both themes, the only way round phone cameras read reliably. */
+      .cloud-sync-qr-panel {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-top: 16px;
+        text-align: center;
+      }
+
+      .cloud-sync-qr-panel[hidden] {
+        display: none;
+      }
+
+      .cloud-sync-qr-image {
+        flex: 0 0 auto;
+        width: 200px;
+        max-width: 100%;
+        line-height: 0;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        background: #ffffff;
+      }
+
+      .cloud-sync-qr-image svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .cloud-sync-qr-check {
+        margin: 12px 0 0;
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .cloud-sync-qr-check code {
+        font-family: monospace;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: 3px;
+        color: var(--text);
       }
 
       .cloud-sync-usage-warning {
@@ -1034,38 +1164,46 @@
           </span>
         </div>
 
+        <!-- Not connected yet: the two ways in, as a choice. -->
         <div id="cloud-sync-setup">
-          <button id="cloud-sync-generate-btn" class="btn btn-primary" data-i18n="cloudSyncGenerateCode">Generate New Code</button>
-          <div class="cloud-sync-pair-row">
-            <input
-              type="text"
-              id="cloud-sync-pair-input"
-              class="cloud-sync-code-input"
-              data-i18n="cloudSyncPairCodePlaceholder"
-              placeholder="Enter sync code from another device"
-            />
-            <button id="cloud-sync-pair-btn" class="btn" data-i18n="cloudSyncPairCodeButton">Connect</button>
+          <div class="cloud-sync-option">
+            <div class="section-title-group">
+              <h3 class="cloud-sync-option-title" data-i18n="cloudSyncStartTitle">Start on this device</h3>
+              <span class="help-tip" tabindex="0" aria-describedby="cloud-sync-start-help">?
+                <span class="help-bubble" id="cloud-sync-start-help" role="tooltip" data-i18n="cloudSyncStartHint">Create a sync code here, then connect your other devices with it.</span>
+              </span>
+            </div>
+            <button id="cloud-sync-generate-btn" class="btn btn-primary" data-i18n="cloudSyncGenerateCode">Generate New Code</button>
+          </div>
+          <div class="cloud-sync-option">
+            <div class="section-title-group">
+              <h3 class="cloud-sync-option-title" data-i18n="cloudSyncJoinTitle">Connect to a device that already syncs</h3>
+              <span class="help-tip" tabindex="0" aria-describedby="cloud-sync-join-help">?
+                <span class="help-bubble" id="cloud-sync-join-help" role="tooltip" data-i18n="cloudSyncJoinHint">Enter that device's sync code. On a phone, you can instead scan the QR code shown in Marks settings on that device.</span>
+              </span>
+            </div>
+            <div class="cloud-sync-pair-row">
+              <input
+                type="text"
+                id="cloud-sync-pair-input"
+                class="cloud-sync-code-input"
+                data-i18n="cloudSyncPairCodePlaceholder"
+                placeholder="Enter sync code from another device"
+              />
+              <button id="cloud-sync-pair-btn" class="btn" data-i18n="cloudSyncPairCodeButton">Connect</button>
+            </div>
           </div>
         </div>
 
+        <!-- Connected: this device's sync first, then connecting others. -->
         <div id="cloud-sync-connected" style="display:none">
-          <div class="toggle-container">
+          <div class="toggle-container cloud-sync-toggle-row">
             <label for="cloud-sync-toggle" data-i18n="cloudSyncEnabledLabel">Cloud Sync</label>
             <label class="toggle-switch">
               <input type="checkbox" id="cloud-sync-toggle" />
               <span class="toggle-slider"></span>
             </label>
           </div>
-
-          <div class="cloud-sync-code-row">
-            <span data-i18n="cloudSyncYourCode">Your Sync Code</span>
-            <code id="cloud-sync-code-display" class="cloud-sync-code-value"></code>
-            <button id="cloud-sync-toggle-visibility-btn" class="btn-icon" data-i18n="cloudSyncShowCode">Show</button>
-            <button id="cloud-sync-copy-btn" class="btn-icon" data-i18n="cloudSyncCopyCode">Copy</button>
-          </div>
-          <p class="hint-text" data-i18n="cloudSyncSaveCodeWarning">
-            Save this code somewhere safe. If you lose it, this data cannot be recovered.
-          </p>
 
           <div class="cloud-sync-status-row">
             <span id="cloud-sync-status-text" class="hint-text"></span>
@@ -1089,6 +1227,60 @@
               <div id="cloud-sync-usage-fill" class="cloud-sync-usage-fill"></div>
             </div>
             <p id="cloud-sync-usage-warning" class="cloud-sync-usage-warning" role="status" hidden></p>
+          </div>
+
+          <!-- One sync code, two ways to get it onto another device. -->
+          <div class="cloud-sync-devices">
+            <div class="section-title-group">
+              <h3 class="cloud-sync-devices-title" data-i18n="cloudSyncDevicesTitle">Connect Another Device</h3>
+              <span class="help-tip" tabindex="0" aria-describedby="cloud-sync-devices-help">?
+                <span class="help-bubble" id="cloud-sync-devices-help" role="tooltip" data-i18n="cloudSyncDevicesHint">Devices that share the same sync code sync their highlights. Connect one in either of these ways.</span>
+              </span>
+            </div>
+
+            <div class="cloud-sync-methods">
+              <div class="cloud-sync-method">
+                <div class="cloud-sync-method-header">
+                  <div class="section-title-group">
+                    <h4 class="cloud-sync-option-title" data-i18n="cloudSyncCodeMethodTitle">Enter the sync code</h4>
+                    <span class="help-tip" tabindex="0" aria-describedby="cloud-sync-code-method-help">?
+                      <span class="help-bubble" id="cloud-sync-code-method-help" role="tooltip" data-i18n="cloudSyncCodeMethodHint">Copy this code, then enter it under Cloud Sync in Marks settings on the other device.</span>
+                    </span>
+                  </div>
+                  <div class="cloud-sync-method-actions">
+                    <button id="cloud-sync-toggle-visibility-btn" class="btn-icon" data-i18n="cloudSyncShowCode">Show</button>
+                    <button id="cloud-sync-copy-btn" class="btn-icon" data-i18n="cloudSyncCopyCode">Copy</button>
+                  </div>
+                </div>
+                <code id="cloud-sync-code-display" class="cloud-sync-code-value"></code>
+                <p class="hint-text" data-i18n="cloudSyncSaveCodeWarning">
+                  Save this code somewhere safe. If you lose it, this data cannot be recovered.
+                </p>
+              </div>
+
+              <div class="cloud-sync-method">
+                <div class="cloud-sync-method-header">
+                  <div class="section-title-group">
+                    <h4 class="cloud-sync-option-title" data-i18n="cloudSyncQrMethodTitle">Scan a QR code with a phone</h4>
+                    <span class="help-tip" tabindex="0" aria-describedby="cloud-sync-qr-method-help">?
+                      <span class="help-bubble" id="cloud-sync-qr-method-help" role="tooltip" data-i18n="cloudSyncQrHint">Scan it with the phone's camera or the QR scanner in the Firefox address bar, and open the link in Firefox. Marks must be installed in Firefox on the phone. Connect only if the phone shows the same check characters.</span>
+                    </span>
+                  </div>
+                  <div class="cloud-sync-method-actions">
+                    <button id="cloud-sync-qr-btn" class="btn-icon" data-i18n="cloudSyncQrButton">Show QR Code</button>
+                    <button id="cloud-sync-qr-hide-btn" class="btn-icon" data-i18n="cloudSyncQrHide" hidden>Hide</button>
+                  </div>
+                </div>
+                <div id="cloud-sync-qr-panel" class="cloud-sync-qr-panel" hidden>
+                  <div id="cloud-sync-qr-image" class="cloud-sync-qr-image"></div>
+                  <p class="cloud-sync-qr-check">
+                    <span data-i18n="cloudSyncQrCheckLabel">Check characters</span>
+                    <code id="cloud-sync-qr-check"></code>
+                  </p>
+                  <p id="cloud-sync-qr-countdown" class="hint-text"></p>
+                </div>
+              </div>
+            </div>
           </div>
 
           <button id="cloud-sync-reset-btn" class="btn-icon btn-danger" data-i18n="cloudSyncResetButton">Forget Code</button>

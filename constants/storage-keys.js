@@ -38,6 +38,9 @@ export const CLOUD_SYNC_KEYS = {
 // or the extension restarts.
 export const SESSION_KEYS = {
   CONTEXT_MENU_SIGNATURE: 'contextMenuSignature',
+  // A sync code from a scanned pair link, waiting for the settings page to
+  // confirm it (background/sync-pair.js).
+  SYNC_PAIR_REQUEST: 'syncPairRequest',
 };
 
 // Every storage.local key that is not a page: settings, the cloud sync state,

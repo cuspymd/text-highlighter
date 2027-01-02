@@ -369,8 +369,32 @@
   "cloudSyncInvalidCode": {
     "message": "Ese código de sincronización no parece correcto. Compruébalo e inténtalo de nuevo."
   },
-  "cloudSyncYourCode": {
-    "message": "Tu Código de Sincronización"
+  "cloudSyncStartTitle": {
+    "message": "Empezar en este dispositivo"
+  },
+  "cloudSyncStartHint": {
+    "message": "Crea aquí un código de sincronización y conecta con él tus otros dispositivos."
+  },
+  "cloudSyncJoinTitle": {
+    "message": "Conectar con un dispositivo que ya sincroniza"
+  },
+  "cloudSyncJoinHint": {
+    "message": "Introduce el código de sincronización de ese dispositivo. En un teléfono, también puedes escanear el código QR que se muestra en la configuración de Marks de ese dispositivo."
+  },
+  "cloudSyncDevicesTitle": {
+    "message": "Conectar Otro Dispositivo"
+  },
+  "cloudSyncDevicesHint": {
+    "message": "Los dispositivos con el mismo código de sincronización comparten sus resaltados. Conecta uno de cualquiera de estas dos formas."
+  },
+  "cloudSyncCodeMethodTitle": {
+    "message": "Introducir el código de sincronización"
+  },
+  "cloudSyncCodeMethodHint": {
+    "message": "Copia este código e introdúcelo en Sincronización en la Nube, en la configuración de Marks del otro dispositivo."
+  },
+  "cloudSyncQrMethodTitle": {
+    "message": "Escanear un código QR con un teléfono"
   },
   "cloudSyncSaveCodeWarning": {
     "message": "Guarda este código en un lugar seguro. Si lo pierdes, estos datos no se podrán recuperar."
@@ -408,6 +432,12 @@
   "cloudSyncErrorPrefix": {
     "message": "Error de sincronización: "
   },
+  "cloudSyncNetworkError": {
+    "message": "No se pudo conectar con el servidor. Se volverá a intentar automáticamente en un rato."
+  },
+  "cloudSyncPairNetworkError": {
+    "message": "No se pudo conectar con el servidor, así que este dispositivo aún no está conectado. Comprueba tu conexión a internet e inténtalo de nuevo."
+  },
   "cloudSyncResetButton": {
     "message": "Olvidar Código"
   },
@@ -435,6 +465,42 @@
   },
   "cloudSyncUsageFullWarning": {
     "message": "El almacenamiento en la nube está lleno, así que las páginas más antiguas quedan fuera de la copia en la nube y no llegan a tus otros dispositivos. Siguen en este dispositivo. Eliminar los resaltados que ya no necesitas libera espacio."
+  },
+  "cloudSyncQrButton": {
+    "message": "Mostrar Código QR"
+  },
+  "cloudSyncQrCheckLabel": {
+    "message": "Caracteres de verificación"
+  },
+  "cloudSyncQrHint": {
+    "message": "Escanéalo con la cámara del teléfono o con el lector de QR de la barra de direcciones de Firefox y abre el enlace en Firefox. Marks debe estar instalado en el Firefox del teléfono. Conecta solo si el teléfono muestra los mismos caracteres de verificación."
+  },
+  "cloudSyncQrCountdown": {
+    "message": "Este código QR desaparece en $1 s."
+  },
+  "cloudSyncQrHide": {
+    "message": "Ocultar"
+  },
+  "cloudSyncQrImageLabel": {
+    "message": "Código QR con el código de sincronización de este dispositivo"
+  },
+  "cloudSyncPairLinkConfirm": {
+    "message": "¿Conectar este dispositivo al código de sincronización del código QR? Caracteres de verificación: $1. Conecta solo si coinciden con los que aparecen junto al código QR en tu otro dispositivo. Si otra persona te dio este código QR o enlace, cancela."
+  },
+  "cloudSyncPairLinkReplace": {
+    "message": "Este dispositivo ya está conectado a otro código de sincronización (caracteres de verificación $1). Si cambias a $2, este dispositivo deja de sincronizarse con el código anterior. ¿Cambiar?"
+  },
+  "cloudSyncPairLinkSwitch": {
+    "message": "Cambiar"
+  },
+  "cloudSyncPairLinkAlready": {
+    "message": "Este dispositivo ya está conectado a este código de sincronización."
+  },
+  "cloudSyncPairLinkDone": {
+    "message": "Conectado. Este dispositivo ahora se sincroniza con el código de sincronización del código QR."
+  },
+  "cloudSyncPairLinkExpired": {
+    "message": "Esta solicitud de conexión ha caducado. Vuelve a mostrar el código QR en el otro dispositivo y escanéalo."
   },
   "jumpToHighlight": {
     "message": "Ir a este resaltado en la página"

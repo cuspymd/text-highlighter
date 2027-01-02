@@ -57,7 +57,7 @@ const extensionPageGlobals = { ...globals.browser, ...globals.webextensions };
 
 export default [
   {
-    ignores: ['node_modules/', 'dist/', 'dist-firefox/', 'outputs/', 'test-results/', 'worker/.wrangler/', '.artifacts/'],
+    ignores: ['node_modules/', 'shared/vendor/', 'dist/', 'dist-firefox/', 'outputs/', 'test-results/', 'worker/.wrangler/', '.artifacts/'],
   },
   {
     files: ['**/*.js'],

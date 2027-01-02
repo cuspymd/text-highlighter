@@ -7,6 +7,7 @@ import {
   CLOUD_SYNC_ALARM_NAME,
   CLOUD_SYNC_ALARM_PERIOD_MINUTES,
   CLOUD_SYNC_MAX_BODY_BYTES,
+  CLOUD_SYNC_NETWORK_ERROR,
 } from '../constants/cloud-sync-config.js';
 import { generateSyncCode, deriveSyncKeys, encryptBlob, decryptBlob, estimateEncryptedEnvelopeBytes } from '../shared/crypto-utils.js';
 import { mergeHighlights, cleanupTombstones, mergeTombstonesByMax } from './sync-service.js';
@@ -14,6 +15,17 @@ import { applySettingsFromSync } from './settings-service.js';
 
 function byteLength(text) {
   return new TextEncoder().encode(text).byteLength;
+}
+
+// fetch rejects only when no answer came back: offline, or a phone that holds
+// background traffic back. An HTTP error status is an answer and resolves.
+async function fetchFromSyncServer(url, options) {
+  try {
+    return await fetch(url, options);
+  } catch (e) {
+    debugLog('Cloud sync server unreachable:', e.message);
+    throw new Error(CLOUD_SYNC_NETWORK_ERROR);
+  }
 }
 
 function emptyBlob() {
@@ -335,7 +347,7 @@ async function broadcastMergedPages(writtenPages, pagesBefore, removedUrls) {
  * empty push is still necessary) must check it rather than inspecting the blob's content.
  */
 async function fetchRemoteBlob(keyId, encryptionKey, { allowMissingRemote = true } = {}) {
-  const res = await fetch(`${CLOUD_SYNC_ENDPOINT_BASE}/blob/${keyId}`);
+  const res = await fetchFromSyncServer(`${CLOUD_SYNC_ENDPOINT_BASE}/blob/${keyId}`);
   if (res.status === 404) {
     if (allowMissingRemote) return { blob: emptyBlob(), remoteExisted: false };
     throw new Error('Cloud sync data not found (sync code may be incorrect)');
@@ -416,7 +428,7 @@ async function pushRemoteBlob(keyId, encryptionKey, blob) {
     throw new Error(`Cloud sync data too large (${bodyBytes} / ${CLOUD_SYNC_MAX_BODY_BYTES} bytes limit)`);
   }
 
-  const res = await fetch(`${CLOUD_SYNC_ENDPOINT_BASE}/blob/${keyId}`, {
+  const res = await fetchFromSyncServer(`${CLOUD_SYNC_ENDPOINT_BASE}/blob/${keyId}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body,

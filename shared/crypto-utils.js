@@ -82,6 +82,23 @@ export function generateSyncCode() {
   return groupForDisplay(encodeCrockfordBase32(bytes));
 }
 
+/**
+ * The canonical, grouped form of a sync code, or null when `input` is not one.
+ * Accepts the same spellings deriveSyncKeys does (any case, with or without
+ * dashes and spaces, O/I/L for 0/1/1), so two spellings of one code normalize
+ * to the same string.
+ */
+export function normalizeSyncCode(input) {
+  if (typeof input !== 'string') return null;
+  try {
+    const bytes = decodeCrockfordBase32(input);
+    if (bytes.length !== SYNC_CODE_BYTE_LENGTH) return null;
+    return groupForDisplay(encodeCrockfordBase32(bytes));
+  } catch (error) {
+    return null;
+  }
+}
+
 function bytesToBase64(bytes) {
   const CHUNK_SIZE = 0x8000;
   let binary = '';

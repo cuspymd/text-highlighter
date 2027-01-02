@@ -36,6 +36,7 @@ import {
   ensureCustomColorsLoaded,
 } from './settings-service.js';
 import { openExtensionPage } from './extension-pages.js';
+import { receiveSyncPairLink, takeSyncPairRequest } from './sync-pair.js';
 
 function successResponse(data = {}) { return { success: true, ...data }; }
 function errorResponse(message) { return { success: false, error: message }; }
@@ -410,6 +411,14 @@ async function handleResetCloudSyncCode(_message) {
   return successResponse();
 }
 
+async function handleOpenSyncPairLink(message, sender) {
+  return receiveSyncPairLink(message.fragment, sender);
+}
+
+async function handleTakeSyncPairRequest(_message, sender) {
+  return takeSyncPairRequest(sender);
+}
+
 async function handleTriggerCloudSync(_message) {
   const result = await runCloudSync();
   return result.success ? successResponse(result) : errorResponse(result.error);
@@ -445,6 +454,8 @@ const ACTION_HANDLERS = {
   disableCloudSync:          handleDisableCloudSync,
   resetCloudSyncCode:        handleResetCloudSyncCode,
   triggerCloudSync:          handleTriggerCloudSync,
+  openSyncPairLink:          handleOpenSyncPairLink,
+  takeSyncPairRequest:       handleTakeSyncPairRequest,
 };
 
 // Messages one extension page sends to another. runtime.sendMessage reaches the

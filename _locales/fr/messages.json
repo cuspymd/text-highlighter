@@ -374,8 +374,74 @@
   "cloudSyncInvalidCode": {
     "message": "Ce code de synchronisation ne semble pas correct. Vérifiez-le et réessayez."
   },
-  "cloudSyncYourCode": {
-    "message": "Votre code de synchronisation"
+  "cloudSyncStartTitle": {
+    "message": "Commencer sur cet appareil"
+  },
+  "cloudSyncStartHint": {
+    "message": "Créez ici un code de synchronisation, puis utilisez-le pour connecter vos autres appareils."
+  },
+  "cloudSyncJoinTitle": {
+    "message": "Se connecter à un appareil déjà synchronisé"
+  },
+  "cloudSyncJoinHint": {
+    "message": "Saisissez le code de synchronisation de cet appareil. Sur un téléphone, vous pouvez aussi scanner le code QR affiché dans les paramètres de Marks sur cet appareil."
+  },
+  "cloudSyncDevicesTitle": {
+    "message": "Connecter un autre appareil"
+  },
+  "cloudSyncDevicesHint": {
+    "message": "Les appareils qui utilisent le même code de synchronisation partagent leurs surlignages. Connectez-en un de l'une de ces deux façons."
+  },
+  "cloudSyncCodeMethodTitle": {
+    "message": "Saisir le code de synchronisation"
+  },
+  "cloudSyncCodeMethodHint": {
+    "message": "Copiez ce code, puis saisissez-le dans la section Synchronisation cloud des paramètres de Marks sur l'autre appareil."
+  },
+  "cloudSyncQrMethodTitle": {
+    "message": "Scanner un code QR avec un téléphone"
+  },
+  "cloudSyncNetworkError": {
+    "message": "Impossible de joindre le serveur. Une nouvelle tentative aura lieu automatiquement dans un moment."
+  },
+  "cloudSyncPairNetworkError": {
+    "message": "Impossible de joindre le serveur : cet appareil n'est pas encore connecté. Vérifiez votre connexion Internet et réessayez."
+  },
+  "cloudSyncQrButton": {
+    "message": "Afficher le code QR"
+  },
+  "cloudSyncQrCheckLabel": {
+    "message": "Caractères de vérification"
+  },
+  "cloudSyncQrHint": {
+    "message": "Scannez-le avec l'appareil photo du téléphone ou avec le lecteur de QR de la barre d'adresse de Firefox, puis ouvrez le lien dans Firefox. Marks doit être installé dans Firefox sur le téléphone. Ne connectez que si le téléphone affiche les mêmes caractères de vérification."
+  },
+  "cloudSyncQrCountdown": {
+    "message": "Ce code QR disparaît dans $1 s."
+  },
+  "cloudSyncQrHide": {
+    "message": "Masquer"
+  },
+  "cloudSyncQrImageLabel": {
+    "message": "Code QR contenant le code de synchronisation de cet appareil"
+  },
+  "cloudSyncPairLinkConfirm": {
+    "message": "Connecter cet appareil au code de synchronisation du code QR ? Caractères de vérification : $1. Ne connectez que s'ils correspondent à ceux affichés à côté du code QR sur votre autre appareil. Si quelqu'un d'autre vous a donné ce code QR ou ce lien, annulez."
+  },
+  "cloudSyncPairLinkReplace": {
+    "message": "Cet appareil est déjà connecté à un autre code de synchronisation (caractères de vérification $1). Si vous passez à $2, cet appareil ne se synchronisera plus avec l'ancien code. Changer ?"
+  },
+  "cloudSyncPairLinkSwitch": {
+    "message": "Changer"
+  },
+  "cloudSyncPairLinkAlready": {
+    "message": "Cet appareil est déjà connecté à ce code de synchronisation."
+  },
+  "cloudSyncPairLinkDone": {
+    "message": "Connecté. Cet appareil se synchronise désormais avec le code de synchronisation du code QR."
+  },
+  "cloudSyncPairLinkExpired": {
+    "message": "Cette demande de connexion a expiré. Affichez de nouveau le code QR sur l'autre appareil et scannez-le."
   },
   "cloudSyncSaveCodeWarning": {
     "message": "Conservez ce code en lieu sûr. Si vous le perdez, ces données ne pourront pas être récupérées."

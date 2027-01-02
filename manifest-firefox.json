@@ -94,6 +94,15 @@
         "styles.css",
         "content-scripts/color-picker.css"
       ]
+    },
+    {
+      "matches": [
+        "https://cuspymd.github.io/text-highlighter/pair/*"
+      ],
+      "js": [
+        "content-scripts/sync-pair-link.js"
+      ],
+      "run_at": "document_start"
     }
   ],
   "icons": {
