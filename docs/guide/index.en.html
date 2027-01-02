@@ -68,7 +68,7 @@
                 <p>Thank you for using Marks: Text Highlighter. This extension allows you to easily highlight, save, and manage text on web pages.</p>
                 <div class="note">
                     <span class="note-title">Note</span>
-                    A short getting-started guide is also built into the extension. Open it from the <strong>"View Usage Guide"</strong> button on the settings screen, or from the <strong>"See the full guide"</strong> link that appears in the popup when the page has no highlights yet.
+                    A short getting-started guide is also built into the extension. Open it from the <strong>"View Usage Guide"</strong> link on the settings screen, or from the <strong>"See the full guide"</strong> link that appears in the popup when the page has no highlights yet.
                 </div>
             </section>
 
@@ -101,7 +101,7 @@
                 </ul>
                 <div class="note">
                     <span class="note-title">Note</span>
-                    On macOS the combination is <kbd>Command</kbd> + <kbd>Shift</kbd> + number. The key combinations themselves are changed in the browser's shortcut settings (Chrome: <code>chrome://extensions/shortcuts</code>, Firefox: <code>about:addons</code>).
+                    On macOS the combination is <kbd>Command</kbd> + <kbd>Shift</kbd> + number. The key combinations themselves are changed in the browser's shortcut settings (Chrome: <code>chrome://extensions/shortcuts</code>, Firefox: <code>about:addons</code>). The <strong>"Change Shortcuts"</strong> button on the settings screen opens them directly.
                 </div>
                 <h4>Moving between highlights</h4>
                 <p>There are also shortcuts that move between highlights, so you can read a long page by following them like a table of contents.</p>
@@ -126,7 +126,7 @@
                 <ul>
                     <li><strong>Individual Delete (Color Palette):</strong> Click on an existing highlight to open its color palette. Click the <strong>Trash icon</strong> at the start of the palette to delete it.</li>
                     <li><strong>Individual Delete (Popup):</strong> Click the extension icon in the toolbar to open the Popup menu. In the "Current Page Highlights" list, click the <strong>X button</strong> next to the item you want to remove.</li>
-                    <li><strong>Clear Page (Popup):</strong> Click the <strong>"Delete All Highlights On Page"</strong> button at the bottom of the Popup menu to remove all highlights on the current page.</li>
+                    <li><strong>Clear Page (Popup):</strong> Click the <strong>"Delete all"</strong> button at the bottom of the Popup menu to remove all highlights on the current page.</li>
                     <li><strong>Delete Page (Pages List):</strong> In the Highlighted Pages List dashboard, click the <strong>"Delete"</strong> button on a specific page card to remove all data for that page.</li>
                     <li><strong>Delete All Data (Pages List):</strong> Click the <strong>Trash icon (Delete All Pages)</strong> in the top toolbar of the dashboard to delete all saved highlight data.</li>
                 </ul>
@@ -153,9 +153,9 @@
                     <li><strong>Add:</strong> Use the <strong>"+ Add Custom Color"</strong> button to open the color picker.</li>
                     <li><strong>Rename:</strong> Click a color's name to edit it in place.</li>
                     <li><strong>Change color:</strong> Use the <strong>"Change"</strong> button. Highlights already painted with that color are not affected.</li>
-                    <li><strong>Reorder:</strong> Press <strong>"Reorder"</strong> at the top right of the section, drag colors by their handle (<strong>⠿</strong>) or move them with the <strong>▲ ▼</strong> buttons, then press <strong>"Save"</strong> below the list. The color palette and the right-click menu show the colors in this order.</li>
+                    <li><strong>Reorder:</strong> Press <strong>"Reorder"</strong> at the top right of the section, drag colors by their handle (<strong>⠿</strong>) or move them with the <strong>▲ ▼</strong> buttons, then press <strong>"Save"</strong> below the list. The color palette and the right-click menu show the colors in this order. The button appears once you have added two or more colors.</li>
                     <li><strong>Delete one:</strong> Each color has its own <strong>"Remove"</strong> button.</li>
-                    <li><strong>Delete all:</strong> The <strong>"Remove All"</strong> button at the top right of the section deletes every added color, leaving the 5 defaults.</li>
+                    <li><strong>Delete all:</strong> The <strong>"Remove All"</strong> button at the top right of the section deletes every added color, leaving the 5 defaults. It also appears once you have added two or more colors.</li>
                 </ul>
                 <h3 id="hide-default-colors">Hiding the Default Colors</h3>
                 <p>If you only want to use the colors you added, turn on the <strong>"Hide Default Colors"</strong> switch in the "Custom Colors" section of the Settings page. It is off by default.</p>
@@ -190,7 +190,7 @@
                     <li><strong>Use Marks on this site:</strong> Turn it off and the selection icon, the color palette and the page's highlights disappear on the site you are viewing, and nothing new can be highlighted there, from the right-click menu or the shortcuts either. It applies at once to every open tab of that site. Saved highlights are not deleted: turn the switch back on and they show again. While it is off, entries in the list do not jump to the page. <code>www.example.com</code> and <code>example.com</code> count as one site; other subdomains count as separate sites. The switch does not appear on the browser's own pages or on local files.</li>
                     <li><strong>Current Page Highlights:</strong> The highlights saved on the page you are viewing. Click an entry to jump to it, or use the <strong>X button</strong> at its top right to delete that one.</li>
                     <li><strong>Highlighted Pages List:</strong> Opens the dashboard screen to manage all saved pages.</li>
-                    <li><strong>Delete All Highlights On Page:</strong> Removes every highlight on the current page. The button is disabled when there is nothing to delete.</li>
+                    <li><strong>Delete all:</strong> Removes every highlight on the current page. The button is hidden when there is nothing to delete.</li>
                 </ul>
                 <div class="note">
                     <span class="note-title">When an entry says "Not found on this page"</span>
@@ -200,7 +200,7 @@
 
             <section id="settings">
                 <h2>Settings Screen</h2>
-                <p>Open it with the <strong>settings (⚙) icon</strong> at the top right of the popup. The switches and buttons that used to sit in the popup have all moved here.</p>
+                <p>Open it with the <strong>settings (⚙) icon</strong> at the top right of the popup. The switches and buttons that used to sit in the popup have all moved here. The <strong>"View Usage Guide"</strong> link at the top of the screen opens the getting-started guide built into the extension.</p>
 
                 <h3 id="settings-general">General</h3>
                 <ul>
@@ -223,13 +223,10 @@
                 <p>Issue a sync code, pair devices, and sync on demand. See <a href="#cloud-sync">Cloud Sync (Beta)</a> for details.</p>
 
                 <h3 id="settings-shortcuts">Keyboard Shortcuts</h3>
-                <p>Choose which color each of the 5 shortcut slots applies. The defaults for slots 1-5 are Yellow, Green, Blue, Pink and Orange, and custom colors can be assigned too. The key combinations themselves are changed in the browser's shortcut settings. Below the slots, the two highlight navigation shortcuts are listed with the keys currently assigned to them. Default colors assigned to slots keep working even with <a href="#hide-default-colors">Hide Default Colors</a> turned on.</p>
+                <p>Choose which color each of the 5 shortcut slots applies. The defaults for slots 1-5 are Yellow, Green, Blue, Pink and Orange, and custom colors can be assigned too. The key combinations themselves are changed in the browser's shortcut settings, which the <strong>"Change Shortcuts"</strong> button at the top right of the section opens directly. Below the slots, the two highlight navigation shortcuts are listed with the keys currently assigned to them. Default colors assigned to slots keep working even with <a href="#hide-default-colors">Hide Default Colors</a> turned on. Firefox for Android does not support shortcuts, so this section does not appear there.</p>
 
                 <h3 id="settings-feedback">Send Feedback</h3>
                 <p>The <strong>"Open Form"</strong> button opens the feedback form in a new tab, where you can report a problem or suggest an idea. It holds nothing from the pages you visit or your highlights. Nothing is sent until you submit the form yourself.</p>
-
-                <h3>Help</h3>
-                <p>The <strong>"View Usage Guide"</strong> button opens the getting-started guide built into the extension.</p>
             </section>
 
             <section id="pages-list">
@@ -281,12 +278,12 @@
                 <h4>How to Use</h4>
                 <ol>
                     <li>Click the extension icon in the toolbar to open the Popup, then click the <strong>Settings (⚙) icon</strong>.</li>
-                    <li>In the <strong>"Cloud Sync (Beta)"</strong> section of the Settings screen, click <strong>"Generate New Code"</strong> to create a sync code.</li>
-                    <li>On the other device you want to sync, open the Settings screen and enter the same code in the "Enter sync code from another device" field, then click <strong>"Connect"</strong>.</li>
+                    <li>In the <strong>"Cloud Sync (Beta)"</strong> section of the Settings screen, go to <strong>"Start on this device"</strong> and click <strong>"Generate New Code"</strong> to create a sync code.</li>
+                    <li>The connected device shows its code under <strong>"Connect Another Device"</strong>, in <strong>"Enter the sync code"</strong>. Copy it, then open the Settings screen on the other device you want to sync, go to <strong>"Connect to a device that already syncs"</strong>, enter the code in the "Enter sync code from another device" field and click <strong>"Connect"</strong>.</li>
                     <li>Syncing starts as soon as a code is generated or connected, and the <strong>"Cloud Sync"</strong> switch turns on by itself. From then on the extension syncs automatically about every 15 minutes, or you can click <strong>"Sync Now"</strong> to sync immediately. Turn the switch off to pause syncing on that device.</li>
                 </ol>
 
-                <p><strong>Connect a phone with a QR code:</strong> instead of typing the code, click <strong>"Show QR Code"</strong> in the Settings screen of a device that is already connected. A QR code and four check characters appear for one minute. Scan it with the phone browser that has Marks installed (in Firefox for Android, the QR scanner in the address bar); Marks settings open and ask whether to connect. Connect only if the check characters on the phone match the ones next to the QR code. The sync code travels after the # in the link, so it is never sent to a server. On a phone, open the link in Firefox. If it opened in another browser, press "Open in Firefox" on the page that appears.</p>
+                <p><strong>Connect a phone with a QR code:</strong> instead of typing the code, open the Settings screen of a device that is already connected and click <strong>"Show QR Code"</strong> in <strong>"Scan a QR code with a phone"</strong>, under <strong>"Connect Another Device"</strong>. A QR code and four check characters appear for one minute. Scan it with the phone browser that has Marks installed (in Firefox for Android, the QR scanner in the address bar); Marks settings open and ask whether to connect. Connect only if the check characters on the phone match the ones next to the QR code. The sync code travels after the # in the link, so it is never sent to a server. On a phone, open the link in Firefox. If it opened in another browser, press "Open in Firefox" on the page that appears.</p>
 
                 <div class="warning">
                     <span class="warning-title">Caution</span>
