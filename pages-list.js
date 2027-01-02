@@ -479,6 +479,11 @@ document.addEventListener('DOMContentLoaded', function () {
     expandAllBtn.title = getMessage(titleKey, fallbackTitle);
     expandAllBtn.setAttribute('aria-label', expandAllBtn.title);
     expandAllBtn.replaceChildren(createIconSvg(allExpanded ? collapseAllIconPath : expandAllIconPath));
+
+    menuExpandAll.disabled = expandAllBtn.disabled;
+    menuExpandAll.querySelector('span').textContent = expandAllBtn.title;
+    menuExpandAll.querySelector('svg').replaceWith(
+      createIconSvg(allExpanded ? collapseAllIconPath : expandAllIconPath, { hidden: true }));
   }
 
   function expandAllVisiblePages() {
@@ -911,6 +916,12 @@ document.addEventListener('DOMContentLoaded', function () {
   const sortBtn = document.getElementById('sort-btn');
   const moreMenuBtn = document.getElementById('more-menu-btn');
   const moreMenu = document.getElementById('more-menu');
+  const menuSortNewest = document.getElementById('menu-sort-newest');
+  const menuSortOldest = document.getElementById('menu-sort-oldest');
+  const menuViewMode = document.getElementById('menu-view-mode');
+  const menuExpandAll = document.getElementById('menu-expand-all');
+  const menuRefresh = document.getElementById('menu-refresh');
+  const menuDeleteAll = document.getElementById('menu-delete-all');
 
   // Search and sort state
   let allPages = [];
@@ -927,7 +938,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const siteExpansion = new Map();
 
   function getMoreMenuItems() {
-    return moreMenu ? Array.from(moreMenu.querySelectorAll('[role="menuitem"]')) : [];
+    return moreMenu ? Array.from(moreMenu.querySelectorAll('.menu-item:not([hidden]):not(:disabled)')) : [];
   }
 
   function focusMoreMenuItem(index) {
@@ -1132,12 +1143,18 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // Sort button event
-  if (sortBtn) {
-    sortBtn.addEventListener('click', function () {
-      currentSortMode = currentSortMode === 'timeDesc' ? 'timeAsc' : 'timeDesc';
+  function applySortMode() {
+    menuSortNewest.setAttribute('aria-checked', String(currentSortMode === 'timeDesc'));
+    menuSortOldest.setAttribute('aria-checked', String(currentSortMode === 'timeAsc'));
+  }
 
-      // Update button appearance and tooltip
+  function setSortMode(mode) {
+    if (mode === currentSortMode) return;
+    currentSortMode = mode;
+    applySortMode();
+
+    // Update button appearance and tooltip
+    if (sortBtn) {
       if (currentSortMode === 'timeAsc') {
         sortBtn.innerHTML = `<svg viewBox="0 0 24 24">
           <path d="M3 6h6v2H3V6zm0 5h12v2H3v-2zm0 5h18v2H3v-2z"/>
@@ -1151,10 +1168,15 @@ document.addEventListener('DOMContentLoaded', function () {
         sortBtn.title = getMessage('sortNewestFirst', 'Sort by time (newest first)');
         sortBtn.classList.remove('sort-active');
       }
+    }
 
-      sortAndDisplayPages();
-    });
+    sortAndDisplayPages();
   }
+
+  applySortMode();
+
+  // Sort button event
+  sortBtn?.addEventListener('click', () => setSortMode(currentSortMode === 'timeDesc' ? 'timeAsc' : 'timeDesc'));
 
   // Expand/collapse all currently visible page highlights
   if (expandAllBtn) {
@@ -1180,6 +1202,7 @@ document.addEventListener('DOMContentLoaded', function () {
     viewModeBtn.setAttribute('aria-pressed', String(bySite));
     viewModeBtn.title = getMessage('groupBySiteLabel', 'Group by site');
     viewModeBtn.setAttribute('aria-label', viewModeBtn.title);
+    menuViewMode.setAttribute('aria-checked', String(bySite));
     viewModeBtn.replaceChildren(createIconSvg(bySite ? siteViewIconPath : pageViewIconPath, { hidden: true }));
   }
 
@@ -1300,6 +1323,38 @@ document.addEventListener('DOMContentLoaded', function () {
       loadAllHighlightedPages();
     });
   }
+
+  // --- Toolbar on touch ---
+  // The toolbar's icons are named only by their tooltips, which a finger cannot
+  // bring up. Where touch is the main pointer they give way to items of the more
+  // menu, which carry their names. Sorting is two items there rather than one:
+  // a name that says how the list is sorted now would read as what a tap does.
+  const touchQuery = window.matchMedia('(pointer: coarse)');
+
+  function applyToolbarPointer() {
+    const touch = touchQuery.matches;
+    [sortBtn, viewModeBtn, expandAllBtn, refreshBtn, deleteAllBtn].forEach(button => {
+      if (button) button.hidden = touch;
+    });
+    moreMenu.querySelectorAll('.touch-menu-item').forEach(item => { item.hidden = !touch; });
+  }
+
+  function onMenuItem(item, action) {
+    item.addEventListener('click', () => {
+      closeMoreMenu();
+      action();
+    });
+  }
+
+  onMenuItem(menuSortNewest, () => setSortMode('timeDesc'));
+  onMenuItem(menuSortOldest, () => setSortMode('timeAsc'));
+  onMenuItem(menuViewMode, () => viewModeBtn.click());
+  onMenuItem(menuExpandAll, () => expandAllBtn.click());
+  onMenuItem(menuRefresh, () => refreshBtn.click());
+  onMenuItem(menuDeleteAll, () => deleteAllBtn.click());
+
+  applyToolbarPointer();
+  touchQuery.addEventListener('change', applyToolbarPointer);
 
   // Refresh page list via message
   browserAPI.runtime.onMessage.addListener(function (request) {

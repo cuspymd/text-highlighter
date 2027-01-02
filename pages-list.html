@@ -128,6 +128,10 @@
         fill: currentColor;
       }
 
+      .icon-btn[hidden] {
+        display: none;
+      }
+
       .icon-btn:hover,
       .page-icon-btn:hover {
         color: var(--text);
@@ -191,6 +195,36 @@
         font-size: 13px;
         text-align: left;
         white-space: nowrap;
+      }
+
+      .menu-item[hidden],
+      .menu-separator[hidden] {
+        display: none;
+      }
+
+      .menu-item:disabled {
+        cursor: default;
+        opacity: 0.4;
+      }
+
+      .menu-item-danger {
+        color: var(--danger);
+      }
+
+      .menu-item .menu-check {
+        margin-inline-start: auto;
+        color: var(--accent);
+        visibility: hidden;
+      }
+
+      .menu-item[aria-checked="true"] .menu-check {
+        visibility: visible;
+      }
+
+      .menu-separator {
+        height: 1px;
+        margin: 6px 10px;
+        background: var(--line);
       }
 
       .menu-item:hover,
@@ -677,6 +711,22 @@
           flex-basis: 36px;
         }
 
+        #more-menu-btn {
+          width: 44px;
+          height: 44px;
+        }
+
+        .menu-item {
+          height: 44px;
+          font-size: 14px;
+        }
+
+        /* The menu is long here; a phone held sideways has to scroll it. */
+        .more-menu {
+          max-height: calc(100vh - 140px);
+          overflow-y: auto;
+        }
+
         .page-icon-btn,
         .page-title-row .copy-icon-btn {
           width: 36px;
@@ -751,6 +801,33 @@
               <svg viewBox="0 0 24 24"><path d="M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg>
             </button>
             <div id="more-menu" class="more-menu" role="menu" hidden>
+              <!-- On touch the toolbar's icons have no tooltip to name them, so
+                   pages-list.js hides them and shows these named items instead. -->
+              <button id="menu-sort-newest" class="menu-item touch-menu-item" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3V6zm0 5h12v2H3v-2zm0 5h6v2H3v-2z"/></svg>
+                <span data-i18n="sortNewestFirst">Sort by time (newest first)</span>
+                <svg class="menu-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z"/></svg>
+              </button>
+              <button id="menu-sort-oldest" class="menu-item touch-menu-item" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6v2H3V6zm0 5h12v2H3v-2zm0 5h18v2H3v-2z"/></svg>
+                <span data-i18n="sortOldestFirst">Sort by time (oldest first)</span>
+                <svg class="menu-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z"/></svg>
+              </button>
+              <div class="menu-separator touch-menu-item" role="separator" hidden></div>
+              <button id="menu-view-mode" class="menu-item touch-menu-item" type="button" role="menuitemcheckbox" aria-checked="false" tabindex="-1" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2Z"/></svg>
+                <span data-i18n="groupBySiteLabel">Group by site</span>
+                <svg class="menu-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z"/></svg>
+              </button>
+              <button id="menu-expand-all" class="menu-item touch-menu-item" type="button" role="menuitem" tabindex="-1" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h10v2H7V5Zm-4 4h18v2H3V9Zm4 4h10v2H7v-2Zm-4 4h18v2H3v-2Z"/></svg>
+                <span data-i18n="expandAllHighlights">Expand all highlights</span>
+              </button>
+              <button id="menu-refresh" class="menu-item touch-menu-item" type="button" role="menuitem" tabindex="-1" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.9 6.8h-2.05A6 6 0 1 1 12 6c1.3 0 2.5.42 3.47 1.15L13 9.6h7V3l-2.35 3.35Z"/></svg>
+                <span data-i18n="refresh">Refresh</span>
+              </button>
+              <div class="menu-separator touch-menu-item" role="separator" hidden></div>
               <button id="export-markdown-btn" class="menu-item" role="menuitem" tabindex="-1" data-i18n-title="exportMarkdownTooltip" title="Export all highlights to a Markdown file">
                 <svg viewBox="0 0 24 24"><path d="M12 3 5 10h4v6h6v-6h4l-7-7Zm-7 15h14v3H5v-3Z"/></svg>
                 <span data-i18n="exportMarkdown">Export (Markdown)</span>
@@ -762,6 +839,11 @@
               <button id="import-btn" class="menu-item" role="menuitem" tabindex="-1" data-i18n-title="importHighlightsTooltip" title="Import">
                 <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2Zm7-16L5 11h4v5h6v-5h4L12 4Z"/></svg>
                 <span data-i18n="importHighlights">Import (JSON)</span>
+              </button>
+              <div class="menu-separator touch-menu-item" role="separator" hidden></div>
+              <button id="menu-delete-all" class="menu-item touch-menu-item menu-item-danger" type="button" role="menuitem" tabindex="-1" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12Zm13-15h-3.5l-1-1h-5l-1 1H5v2h14V4Z"/></svg>
+                <span data-i18n="deleteAllPages">Delete All Pages</span>
               </button>
             </div>
           </div>
