@@ -77,6 +77,9 @@
         html[data-marks-pair="received"] [data-when="received"],
         html[data-marks-pair="idle"] [data-when="idle"],
         html[data-marks-pair="failed"] [data-when="failed"] { display: block; }
+        /* Without the script, a phone: that is where a QR code opens. */
+        html[data-platform="computer"] .on-phone,
+        html:not([data-platform="computer"]) .on-computer { display: none; }
         /* Both languages show until the script below has picked one. */
         html[data-lang="ko"] [lang="en"],
         html[data-lang="en"] [lang="ko"] { display: none; }
@@ -88,42 +91,60 @@
         <h1><span lang="en">Connect this device to Cloud Sync</span> <span lang="ko">클라우드 동기화에 이 기기 연결</span></h1>
 
         <div class="card" data-when="received">
-            <p lang="en">Marks received the connection request and opens its settings, where it asks whether to connect. You don't need this page any more and can close it.</p>
-            <p lang="ko">Marks가 연결 요청을 받아 설정 화면을 열고, 거기에서 연결할지 묻습니다. 이 페이지는 더 이상 필요하지 않으니 닫아도 됩니다.</p>
+            <p lang="en">Choose whether to connect in Marks settings. <strong>Once you're connected, you can close this page.</strong></p>
+            <p lang="ko">Marks 설정 화면에서 연결할지 선택해 주세요. <strong>연결을 마쳤다면 이 페이지를 닫아도 됩니다.</strong></p>
         </div>
 
+        <!-- Coming back after connecting looks the same from here as never
+             having connected, so this has to read right for both. -->
         <div class="card" data-when="idle">
-            <p lang="en">Marks is installed in this browser, but this page no longer holds a connection request. If you have already connected, you can close this page. Otherwise, show the QR code on your other device and scan it again.</p>
-            <p lang="ko">이 브라우저에 Marks가 설치되어 있지만, 이 페이지에 남아 있는 연결 요청이 없습니다. 이미 연결했다면 이 페이지를 닫아도 됩니다. 아직이라면 다른 기기에서 QR 코드를 다시 띄워 찍어 주세요.</p>
+            <p lang="en"><strong>If you're connected, you can close this page.</strong></p>
+            <p lang="ko"><strong>연결을 마쳤다면 이 페이지를 닫아도 됩니다.</strong></p>
+            <p lang="en">If not, show the QR code on your other device again and scan it.</p>
+            <p lang="ko">아직 연결하지 않았다면 다른 기기에서 QR 코드를 다시 띄워 찍어 주세요.</p>
         </div>
 
         <div class="card" data-when="failed">
-            <p lang="en">This link doesn't hold a valid sync code. Show the QR code on your other device again and scan it.</p>
-            <p lang="ko">이 링크에 올바른 동기화 코드가 없습니다. 다른 기기에서 QR 코드를 다시 띄워 찍어 주세요.</p>
+            <p lang="en"><strong>Couldn't connect with this link.</strong></p>
+            <p lang="ko"><strong>이 링크로는 연결할 수 없습니다.</strong></p>
+            <p lang="en">Show the QR code on your other device again and scan it.</p>
+            <p lang="ko">다른 기기에서 QR 코드를 다시 띄워 찍어 주세요.</p>
         </div>
 
         <div data-when="missing">
-            <p lang="en">This page connects Marks on this device to Marks on your other device. In a browser with Marks, a question whether to connect opens by itself. It didn't open here, so <strong>nothing is connected yet</strong>.</p>
-            <p lang="ko">다른 기기의 Marks와 이 기기의 Marks를 연결하는 페이지입니다. Marks가 설치된 브라우저에서는 연결할지 묻는 창이 자동으로 열립니다. 여기서는 열리지 않았으므로 <strong>아직 연결되지 않았습니다</strong>.</p>
+            <p lang="en"><strong>You're not connected yet.</strong> Follow the steps below to sync your highlights with your other device.</p>
+            <p lang="ko"><strong>아직 연결되지 않았습니다.</strong> 아래 안내를 따라 하면 다른 기기와 하이라이트를 동기화할 수 있습니다.</p>
 
-            <section class="card">
-                <h2><span lang="en">If Marks is in another browser</span> <span lang="ko">Marks가 다른 브라우저에 있다면</span></h2>
-                <p lang="en">Open this link in that browser. On Android, Marks works in Firefox.</p>
-                <p lang="ko">그 브라우저에서 이 링크를 여세요. Android에서는 Firefox에서 Marks를 쓸 수 있습니다.</p>
-                <a class="button primary" id="open-in-firefox" hidden><span lang="en">Open in Firefox</span> <span lang="ko">Firefox에서 열기</span></a>
-                <button type="button" class="button" id="copy-link" hidden><span lang="en">Copy connection link</span> <span lang="ko">연결 링크 복사</span></button>
-                <p class="note" id="copy-note" role="status" hidden><span lang="en">Copied. Paste it into the address bar of the browser with Marks. The link holds your sync code, so don't share it with anyone.</span> <span lang="ko">복사했습니다. Marks가 있는 브라우저의 주소창에 붙여 넣으세요. 링크에 동기화 코드가 들어 있으니 다른 사람에게 보내지 마세요.</span></p>
-                <p class="note" id="no-code-note"><span lang="en">This page no longer holds the connection link. Scan the QR code again, or enter the sync code in Marks settings.</span> <span lang="ko">이 페이지에 연결 링크가 남아 있지 않습니다. QR 코드를 다시 찍거나, Marks 설정에서 동기화 코드를 입력하세요.</span></p>
+            <section class="card" id="ios-card" hidden>
+                <p lang="en">Marks isn't available on iPhone or iPad. Use Firefox on an Android phone, or Chrome or Firefox on a computer.</p>
+                <p lang="ko">iPhone과 iPad에서는 Marks를 쓸 수 없습니다. Android 휴대폰의 Firefox나 컴퓨터의 Chrome, Firefox에서 이용해 주세요.</p>
             </section>
 
-            <section class="card">
-                <h2><span lang="en">If you don't have Marks yet</span> <span lang="ko">아직 Marks를 설치하지 않았다면</span></h2>
-                <p lang="en">Install Marks, or update it if your version is older, then open this link again in that browser.</p>
-                <p lang="ko">Marks를 설치하거나, 예전 버전이라면 업데이트한 뒤 그 브라우저에서 이 링크를 다시 여세요.</p>
+            <section class="card" id="open-card">
+                <div class="on-phone">
+                    <h2><span lang="en">Open this in Firefox</span> <span lang="ko">Firefox에서 열어 주세요</span></h2>
+                    <p lang="en">On a phone, Marks works only in Firefox.</p>
+                    <p lang="ko">휴대폰에서는 Firefox에서만 Marks를 쓸 수 있습니다.</p>
+                </div>
+                <div class="on-computer">
+                    <h2><span lang="en">Open this in the browser with Marks</span> <span lang="ko">Marks가 설치된 브라우저에서 열어 주세요</span></h2>
+                    <p lang="en">Copy the link and paste it into that browser's address bar.</p>
+                    <p lang="ko">링크를 복사해 그 브라우저의 주소창에 붙여 넣으세요.</p>
+                </div>
+                <a class="button primary" id="open-in-firefox" hidden><span lang="en">Open in Firefox</span> <span lang="ko">Firefox에서 열기</span></a>
+                <button type="button" class="button" id="copy-link" hidden><span lang="en">Copy link</span> <span lang="ko">링크 복사</span></button>
+                <p class="note" id="copy-note" role="status" hidden><span lang="en">Copied. Anyone with this link can see your highlights, so don't share it.</span> <span lang="ko">복사했습니다. 이 링크가 있으면 내 하이라이트를 볼 수 있으니 다른 사람에게 보내지 마세요.</span></p>
+                <p class="note" id="no-code-note"><span lang="en">To connect, scan the QR code on your other device again.</span> <span lang="ko">연결하려면 다른 기기의 QR 코드를 다시 찍어 주세요.</span></p>
+            </section>
+
+            <section class="card" id="install-card">
+                <h2 class="on-phone"><span lang="en">No Marks in Firefox yet?</span> <span lang="ko">Firefox에 Marks가 없다면</span></h2>
+                <h2 class="on-computer"><span lang="en">No Marks yet?</span> <span lang="ko">Marks가 없다면</span></h2>
+                <p lang="en">Install Marks, then scan the QR code again. If you already have it, update it to the latest version.</p>
+                <p lang="ko">Marks를 설치한 뒤 QR 코드를 다시 찍어 주세요. 이미 설치했다면 최신 버전으로 업데이트해 주세요.</p>
                 <a class="button" id="install-firefox" href="https://addons.mozilla.org/firefox/addon/marks-text-highlighter/" target="_blank" rel="noopener noreferrer"><span lang="en">Get Marks for Firefox</span> <span lang="ko">Firefox용 Marks 설치</span></a>
-                <a class="button" id="install-chrome" href="https://chromewebstore.google.com/detail/marks-text-highlighter/bkmhconhbggfffbcahaokpljcppmlgeg" target="_blank" rel="noopener noreferrer"><span lang="en">Get Marks for Chrome (computer)</span> <span lang="ko">Chrome용 Marks 설치 (컴퓨터)</span></a>
-                <button type="button" class="button" id="retry" hidden><span lang="en">I installed Marks here: connect</span> <span lang="ko">이 브라우저에 설치했어요: 연결하기</span></button>
-                <p class="note"><span lang="en">Marks isn't available on iPhone or iPad.</span> <span lang="ko">iPhone과 iPad에서는 Marks를 쓸 수 없습니다.</span></p>
+                <a class="button" id="install-chrome" href="https://chromewebstore.google.com/detail/marks-text-highlighter/bkmhconhbggfffbcahaokpljcppmlgeg" target="_blank" rel="noopener noreferrer"><span lang="en">Get Marks for Chrome</span> <span lang="ko">Chrome용 Marks 설치</span></a>
+                <button type="button" class="button" id="retry" hidden><span lang="en">I've installed it: connect</span> <span lang="ko">설치했어요, 연결하기</span></button>
             </section>
         </div>
 
@@ -143,7 +164,13 @@
 
             const isFirefox = /Firefox\//.test(navigator.userAgent);
             const isAndroid = /Android/.test(navigator.userAgent);
+            const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent);
+            root.dataset.platform = isAndroid || isIos ? 'phone' : 'computer';
             byId('install-chrome').hidden = isFirefox || isAndroid;
+            byId('ios-card').hidden = !isIos;
+            byId('install-card').hidden = isIos;
+            // Already in Firefox on a phone: only Marks itself is missing.
+            byId('open-card').hidden = isIos || (isAndroid && isFirefox);
 
             // Opens an https address in Firefox from another Android browser.
             // `address` must hold nothing but the address: what follows
