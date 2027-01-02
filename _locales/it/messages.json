@@ -374,8 +374,74 @@
   "cloudSyncInvalidCode": {
     "message": "Questo codice di sincronizzazione non sembra corretto. Controllalo e riprova."
   },
-  "cloudSyncYourCode": {
-    "message": "Il tuo codice di sincronizzazione"
+  "cloudSyncStartTitle": {
+    "message": "Inizia su questo dispositivo"
+  },
+  "cloudSyncStartHint": {
+    "message": "Crea qui un codice di sincronizzazione, poi usalo per connettere gli altri dispositivi."
+  },
+  "cloudSyncJoinTitle": {
+    "message": "Connetti a un dispositivo già sincronizzato"
+  },
+  "cloudSyncJoinHint": {
+    "message": "Inserisci il codice di sincronizzazione di quel dispositivo. Su un telefono puoi anche scansionare il codice QR mostrato nelle impostazioni di Marks su quel dispositivo."
+  },
+  "cloudSyncDevicesTitle": {
+    "message": "Connetti un altro dispositivo"
+  },
+  "cloudSyncDevicesHint": {
+    "message": "I dispositivi con lo stesso codice di sincronizzazione condividono le evidenziazioni. Connettine uno in uno di questi due modi."
+  },
+  "cloudSyncCodeMethodTitle": {
+    "message": "Inserisci il codice di sincronizzazione"
+  },
+  "cloudSyncCodeMethodHint": {
+    "message": "Copia questo codice, poi inseriscilo in Sincronizzazione cloud nelle impostazioni di Marks sull'altro dispositivo."
+  },
+  "cloudSyncQrMethodTitle": {
+    "message": "Scansiona un codice QR con un telefono"
+  },
+  "cloudSyncNetworkError": {
+    "message": "Impossibile raggiungere il server. Verrà effettuato automaticamente un nuovo tentativo tra poco."
+  },
+  "cloudSyncPairNetworkError": {
+    "message": "Impossibile raggiungere il server, quindi questo dispositivo non è ancora connesso. Controlla la connessione a Internet e riprova."
+  },
+  "cloudSyncQrButton": {
+    "message": "Mostra codice QR"
+  },
+  "cloudSyncQrCheckLabel": {
+    "message": "Caratteri di verifica"
+  },
+  "cloudSyncQrHint": {
+    "message": "Scansionalo con la fotocamera del telefono o con il lettore QR nella barra degli indirizzi di Firefox, poi apri il link in Firefox. Marks deve essere installato in Firefox sul telefono. Connetti solo se il telefono mostra gli stessi caratteri di verifica."
+  },
+  "cloudSyncQrCountdown": {
+    "message": "Questo codice QR scompare tra $1 s."
+  },
+  "cloudSyncQrHide": {
+    "message": "Nascondi"
+  },
+  "cloudSyncQrImageLabel": {
+    "message": "Codice QR con il codice di sincronizzazione di questo dispositivo"
+  },
+  "cloudSyncPairLinkConfirm": {
+    "message": "Connettere questo dispositivo al codice di sincronizzazione del codice QR? Caratteri di verifica: $1. Connetti solo se corrispondono a quelli mostrati accanto al codice QR sull'altro dispositivo. Se questo codice QR o link ti è stato dato da qualcun altro, annulla."
+  },
+  "cloudSyncPairLinkReplace": {
+    "message": "Questo dispositivo è già connesso a un altro codice di sincronizzazione (caratteri di verifica $1). Se passi a $2, questo dispositivo non si sincronizzerà più con il vecchio codice. Cambiare?"
+  },
+  "cloudSyncPairLinkSwitch": {
+    "message": "Cambia"
+  },
+  "cloudSyncPairLinkAlready": {
+    "message": "Questo dispositivo è già connesso a questo codice di sincronizzazione."
+  },
+  "cloudSyncPairLinkDone": {
+    "message": "Connesso. Ora questo dispositivo si sincronizza con il codice di sincronizzazione del codice QR."
+  },
+  "cloudSyncPairLinkExpired": {
+    "message": "Questa richiesta di connessione è scaduta. Mostra di nuovo il codice QR sull'altro dispositivo e scansionalo."
   },
   "cloudSyncSaveCodeWarning": {
     "message": "Conserva questo codice in un posto sicuro. Se lo perdi, questi dati non potranno essere recuperati."
