@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- The sync code in this page's address is a key: tell nothing about it to
+         other sites, and keep this page out of search results. -->
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex">
+    <title>Connect a device - Marks: Text Highlighter</title>
+    <!--
+      The QR code in Marks' settings opens this page with the sync code after
+      '#'. Browsers never send that part to the server. When Marks is installed,
+      its content script (content-scripts/sync-pair-link.js) reads the code
+      before this page runs, takes it out of the address, and opens Marks'
+      settings, which ask before connecting. This page explains what to do when
+      that did not happen - usually because the phone's default browser is not
+      the one with Marks - and what happened when it did.
+
+      Nothing here may load from, or send to, another site.
+    -->
+    <style>
+        :root {
+            color-scheme: light dark;
+            --bg: #ffffff; --surface: #f5f5f7; --text: #1d1d1f; --muted: #6e6e73;
+            --border: #e1e1e6; --accent: #7c5cf0; --on-accent: #ffffff;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #1f1f22; --surface: #28282c; --text: #ededf0; --muted: #a1a1a8;
+                --border: #3c3c43; --accent: #a993ff; --on-accent: #1f1f22;
+            }
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+            line-height: 1.55;
+            background: var(--bg);
+            color: var(--text);
+            word-break: keep-all;
+            overflow-wrap: break-word;
+        }
+        main { max-width: 32rem; margin: 0 auto; padding: 2rem 1.25rem; }
+        .brand { margin: 0 0 0.25rem; color: var(--accent); font-size: 0.85rem; font-weight: 600; }
+        h1 { font-size: 1.5rem; line-height: 1.3; margin: 0 0 0.75rem; }
+        h2 { font-size: 1.05rem; margin: 0 0 0.35rem; }
+        p { margin: 0 0 0.75rem; }
+        .card { margin-top: 1rem; padding: 1.1rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+        .card > :last-child { margin-bottom: 0; }
+        .button {
+            display: block;
+            width: 100%;
+            min-height: 44px;
+            margin: 0 0 0.6rem;
+            padding: 0.6rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg);
+            color: var(--text);
+            font: inherit;
+            font-weight: 600;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .button.primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+        .button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .note { color: var(--muted); font-size: 0.875rem; }
+        footer { margin-top: 1.5rem; font-size: 0.875rem; }
+        a { color: var(--accent); }
+
+        [hidden] { display: none !important; }
+        /* What the content script left: no mark at all means no Marks here. */
+        [data-when] { display: none; }
+        html:not([data-marks-pair]) [data-when="missing"],
+        html[data-marks-pair="received"] [data-when="received"],
+        html[data-marks-pair="idle"] [data-when="idle"],
+        html[data-marks-pair="failed"] [data-when="failed"] { display: block; }
+        /* Both languages show until the script below has picked one. */
+        html[data-lang="ko"] [lang="en"],
+        html[data-lang="en"] [lang="ko"] { display: none; }
+    </style>
+</head>
+<body>
+    <main>
+        <p class="brand">Marks: Text Highlighter</p>
+        <h1><span lang="en">Connect this device to Cloud Sync</span> <span lang="ko">클라우드 동기화에 이 기기 연결</span></h1>
+
+        <div class="card" data-when="received">
+            <p lang="en">Marks received the connection request and opens its settings, where it asks whether to connect. You don't need this page any more and can close it.</p>
+            <p lang="ko">Marks가 연결 요청을 받아 설정 화면을 열고, 거기에서 연결할지 묻습니다. 이 페이지는 더 이상 필요하지 않으니 닫아도 됩니다.</p>
+        </div>
+
+        <div class="card" data-when="idle">
+            <p lang="en">Marks is installed in this browser, but this page no longer holds a connection request. If you have already connected, you can close this page. Otherwise, show the QR code on your other device and scan it again.</p>
+            <p lang="ko">이 브라우저에 Marks가 설치되어 있지만, 이 페이지에 남아 있는 연결 요청이 없습니다. 이미 연결했다면 이 페이지를 닫아도 됩니다. 아직이라면 다른 기기에서 QR 코드를 다시 띄워 찍어 주세요.</p>
+        </div>
+
+        <div class="card" data-when="failed">
+            <p lang="en">This link doesn't hold a valid sync code. Show the QR code on your other device again and scan it.</p>
+            <p lang="ko">이 링크에 올바른 동기화 코드가 없습니다. 다른 기기에서 QR 코드를 다시 띄워 찍어 주세요.</p>
+        </div>
+
+        <div data-when="missing">
+            <p lang="en">This page connects Marks on this device to Marks on your other device. In a browser with Marks, a question whether to connect opens by itself. It didn't open here, so <strong>nothing is connected yet</strong>.</p>
+            <p lang="ko">다른 기기의 Marks와 이 기기의 Marks를 연결하는 페이지입니다. Marks가 설치된 브라우저에서는 연결할지 묻는 창이 자동으로 열립니다. 여기서는 열리지 않았으므로 <strong>아직 연결되지 않았습니다</strong>.</p>
+
+            <section class="card">
+                <h2><span lang="en">If Marks is in another browser</span> <span lang="ko">Marks가 다른 브라우저에 있다면</span></h2>
+                <p lang="en">Open this link in that browser. On Android, Marks works in Firefox.</p>
+                <p lang="ko">그 브라우저에서 이 링크를 여세요. Android에서는 Firefox에서 Marks를 쓸 수 있습니다.</p>
+                <a class="button primary" id="open-in-firefox" hidden><span lang="en">Open in Firefox</span> <span lang="ko">Firefox에서 열기</span></a>
+                <button type="button" class="button" id="copy-link" hidden><span lang="en">Copy connection link</span> <span lang="ko">연결 링크 복사</span></button>
+                <p class="note" id="copy-note" role="status" hidden><span lang="en">Copied. Paste it into the address bar of the browser with Marks. The link holds your sync code, so don't share it with anyone.</span> <span lang="ko">복사했습니다. Marks가 있는 브라우저의 주소창에 붙여 넣으세요. 링크에 동기화 코드가 들어 있으니 다른 사람에게 보내지 마세요.</span></p>
+                <p class="note" id="no-code-note"><span lang="en">This page no longer holds the connection link. Scan the QR code again, or enter the sync code in Marks settings.</span> <span lang="ko">이 페이지에 연결 링크가 남아 있지 않습니다. QR 코드를 다시 찍거나, Marks 설정에서 동기화 코드를 입력하세요.</span></p>
+            </section>
+
+            <section class="card">
+                <h2><span lang="en">If you don't have Marks yet</span> <span lang="ko">아직 Marks를 설치하지 않았다면</span></h2>
+                <p lang="en">Install Marks, or update it if your version is older, then open this link again in that browser.</p>
+                <p lang="ko">Marks를 설치하거나, 예전 버전이라면 업데이트한 뒤 그 브라우저에서 이 링크를 다시 여세요.</p>
+                <a class="button" id="install-firefox" href="https://addons.mozilla.org/firefox/addon/marks-text-highlighter/" target="_blank" rel="noopener noreferrer"><span lang="en">Get Marks for Firefox</span> <span lang="ko">Firefox용 Marks 설치</span></a>
+                <a class="button" id="install-chrome" href="https://chromewebstore.google.com/detail/marks-text-highlighter/bkmhconhbggfffbcahaokpljcppmlgeg" target="_blank" rel="noopener noreferrer"><span lang="en">Get Marks for Chrome (computer)</span> <span lang="ko">Chrome용 Marks 설치 (컴퓨터)</span></a>
+                <button type="button" class="button" id="retry" hidden><span lang="en">I installed Marks here: connect</span> <span lang="ko">이 브라우저에 설치했어요: 연결하기</span></button>
+                <p class="note"><span lang="en">Marks isn't available on iPhone or iPad.</span> <span lang="ko">iPhone과 iPad에서는 Marks를 쓸 수 없습니다.</span></p>
+            </section>
+        </div>
+
+        <footer>
+            <a lang="en" href="../guide/index.en.html#cloud-sync">Cloud Sync guide</a>
+            <a lang="ko" href="../guide/index.html#cloud-sync">클라우드 동기화 가이드</a>
+        </footer>
+    </main>
+    <script>
+        (() => {
+            const root = document.documentElement;
+            const byId = id => document.getElementById(id);
+            const lang = (navigator.language || '').toLowerCase().startsWith('ko') ? 'ko' : 'en';
+            root.lang = lang;
+            root.dataset.lang = lang;
+            if (lang === 'ko') document.title = '기기 연결 - Marks: Text Highlighter';
+
+            const isFirefox = /Firefox\//.test(navigator.userAgent);
+            const isAndroid = /Android/.test(navigator.userAgent);
+            byId('install-chrome').hidden = isFirefox || isAndroid;
+
+            // Opens an https address in Firefox from another Android browser.
+            // `address` must hold nothing but the address: what follows
+            // '#Intent;' are instructions to Android.
+            const firefoxIntent = address =>
+                `intent://${address}#Intent;scheme=https;package=org.mozilla.firefox;end`;
+            if (isAndroid && !isFirefox) {
+                const install = byId('install-firefox');
+                install.href = firefoxIntent('addons.mozilla.org/android/addon/marks-text-highlighter/');
+                install.removeAttribute('target');
+                // Installing happens in Firefox, so trying again here is no use.
+                byId('retry').remove();
+            }
+
+            // With Marks the code is already out of the address. Without it,
+            // take it out here, so it does not stay in this browser's history,
+            // and keep it in memory only, for the buttons that pass the link on.
+            const code = window.location.hash.slice(1);
+            const path = window.location.pathname + window.location.search;
+            if (code) window.history.replaceState(null, '', path);
+            // A sync code is 52 letters and digits; nothing else is passed on.
+            if (!/^[0-9A-Z]{52}$/i.test(code)) return;
+
+            const link = `${window.location.origin}${window.location.pathname}#${code}`;
+            byId('no-code-note').hidden = true;
+            byId('copy-link').hidden = false;
+            byId('copy-link').addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(link);
+                    byId('copy-note').hidden = false;
+                } catch (error) {
+                    window.prompt(lang === 'ko' ? '이 링크를 복사하세요.' : 'Copy this link.', link);
+                }
+            });
+
+            if (isAndroid && !isFirefox) {
+                const open = byId('open-in-firefox');
+                open.href = firefoxIntent(link.replace(/^https?:\/\//, ''));
+                open.hidden = false;
+                return;
+            }
+
+            // Marks reads the link as the page loads, so load it again with it.
+            byId('retry').hidden = false;
+            byId('retry').addEventListener('click', () => {
+                window.history.replaceState(null, '', `${path}#${code}`);
+                window.location.reload();
+            });
+        })();
+    </script>
+</body>
+</html>
